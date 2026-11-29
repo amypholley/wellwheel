@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { P, PILLARS, PRESETS, PillarId, Preset, autoQuestion, promptIdeas } from '@/lib/data';
+import { P, PILLARS, PRESETS, PRESET_FIRST, PillarId, Preset, autoQuestion, promptIdeas } from '@/lib/data';
 import { addMonths, fmtNum, key, smartSentence, today, uid } from '@/lib/core';
 import { Icon } from './ui';
 import { useWW } from './store';
@@ -26,6 +26,12 @@ function startDraft(pillar: PillarId, pr: Preset | null): Draft {
 }
 const normalize = (g: Draft) => ({ ...g, count: Math.max(1, parseInt(String(g.count)) || 1), target: Number(g.target) || 0, title: g.title || 'my goal' });
 
+// The first page is the original hand-picked list; after that, 10 more at a time
+const PAGE = 10;
+const ideaPages = (k: PillarId) => 1 + Math.ceil((PRESETS[k].length - PRESET_FIRST[k]) / PAGE);
+const ideaRange = (k: PillarId, page: number) => (page === 0 ? { a: 1, b: PRESET_FIRST[k] } : { a: PRESET_FIRST[k] + (page - 1) * PAGE + 1, b: Math.min(PRESETS[k].length, PRESET_FIRST[k] + page * PAGE) });
+const ideaList = (k: PillarId, page: number) => { const r = ideaRange(k, page); return PRESETS[k].slice(r.a - 1, r.b); };
+
 export function Wizard() {
   const { wizard, setWizard, act, setView, toast, S, isPlus, setPlusOpen } = useWW();
   // Free accounts: goals in up to FREE_PILLAR_LIMIT pillars, preset goals only
@@ -35,6 +41,9 @@ export function Wizard() {
   const first = (S.couple?.partner_name || '').split(' ')[0];
   const [step, setStep] = useState(1);
   const [pillar, setPillar] = useState<PillarId | null>(null);
+  // Which page of ready-made ideas is showing ("Show me different ideas" loops through them all, endlessly)
+  const [ideaPage, setIdeaPage] = useState(0);
+  useEffect(() => { setIdeaPage(0); }, [pillar]);
   const [g, setG] = useState<Draft | null>(null);
   const [err, setErr] = useState('');
   const [share, setShare] = useState(false);
@@ -78,15 +87,19 @@ export function Wizard() {
     body = (<>
       <header className="top"><div>
         <div className="brand" style={{ color: `color-mix(in srgb,${p.color} 75%,var(--ink))`, display: 'flex', alignItems: 'center', gap: 6 }}><Icon id={p.id} size={16} />{p.name} · Step 2 of 3</div>
-        <h1>{t("Pick a goal to start from")}</h1><div className="sub">{PRESETS[pillar].length} ideas. You can change anything on the next step.</div></div>{back}</header>{steps}
-      <div>
-        {PRESETS[pillar].map((pr, i) => (
+        <h1>{t("Pick a goal to start from")}</h1><div className="sub">{t("Don’t see one you like? Tap “Show me different ideas.” You can change anything on the next step.")}</div></div>{back}</header>{steps}
+      <div id="ideas">
+        {ideaList(pillar, ideaPage).map((pr, i) => (
           <button key={i} className="preset" style={{ ['--c' as any]: p.color }} onClick={() => { setG(startDraft(pillar, pr)); setStep(3); }}>
             <span><b>{pr.title}</b><small>{pr.type === 'habit'
               ? (pr.count === 1 ? (pr.per === 'day' ? t('Every day') : t('Once a week')) : t(pr.per === 'day' ? '{c} {unit} a day' : '{c} {unit} a week', { c: pr.count!.toLocaleString(loc()), unit: pr.unit }))
               : pr.options!.length > 1 ? t('Choose an amount: {list}, or your own', { list: pr.options!.map((o) => fmtNum(o, pr.unit)).join(', ') }) : t('One-time goal')}</small></span>
             <span aria-hidden="true">›</span>
           </button>))}
+        <div className="ideasmore">
+          <button className="btn" onClick={() => { setIdeaPage((n) => (n + 1) % ideaPages(pillar)); document.getElementById('ideas')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{ideaPage + 1 === ideaPages(pillar) ? t('Start over from the first ideas') : t('🔄 Show me different ideas')}</button>
+          <span className="sub">{t('Ideas {a}–{b} of {n}', { ...ideaRange(pillar, ideaPage), n: PRESETS[pillar].length })}</span>
+        </div>
         <button className="preset" style={{ ['--c' as any]: p.color, borderStyle: 'dashed' }} onClick={() => { if (customLocked) { setWizard(null); setPlusOpen('custom'); return; } setG(startDraft(pillar, null)); setStep(3); }}>
           <span><b>Write my own goal{customLocked && <span className="badge" style={{ marginLeft: 6, verticalAlign: 2 }}>{t("Plus")}</span>}</b><small>{t("Start from a blank SMART goal")}</small></span><span aria-hidden="true">›</span>
         </button>
