@@ -44,6 +44,11 @@ export function Wizard() {
   // Which page of ready-made ideas is showing ("Show me different ideas" loops through them all, endlessly)
   const [ideaPage, setIdeaPage] = useState(0);
   useEffect(() => { setIdeaPage(0); }, [pillar]);
+  const moreIdeas = (where: 'top' | 'bottom') => pillar && (
+    <div className={`ideasmore ${where}`}>
+      <button className={where === 'top' ? 'btn primary' : 'btn'} onClick={() => { setIdeaPage((n) => (n + 1) % ideaPages(pillar)); document.getElementById('ideas')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{ideaPage + 1 === ideaPages(pillar) ? t('Start over from the first ideas') : t('🔄 Show me different ideas')}</button>
+      <span className="sub">{t('Ideas {a}–{b} of {n}', { ...ideaRange(pillar, ideaPage), n: PRESETS[pillar].length })}</span>
+    </div>);
   const [g, setG] = useState<Draft | null>(null);
   const [err, setErr] = useState('');
   const [share, setShare] = useState(false);
@@ -88,6 +93,7 @@ export function Wizard() {
       <header className="top"><div>
         <div className="brand" style={{ color: `color-mix(in srgb,${p.color} 75%,var(--ink))`, display: 'flex', alignItems: 'center', gap: 6 }}><Icon id={p.id} size={16} />{p.name} · Step 2 of 3</div>
         <h1>{t("Pick a goal to start from")}</h1><div className="sub">{t("Don’t see one you like? Tap “Show me different ideas.” You can change anything on the next step.")}</div></div>{back}</header>{steps}
+      {moreIdeas('top')}
       <div id="ideas">
         {ideaList(pillar, ideaPage).map((pr, i) => (
           <button key={i} className="preset" style={{ ['--c' as any]: p.color }} onClick={() => { setG(startDraft(pillar, pr)); setStep(3); }}>
@@ -96,10 +102,7 @@ export function Wizard() {
               : pr.options!.length > 1 ? t('Choose an amount: {list}, or your own', { list: pr.options!.map((o) => fmtNum(o, pr.unit)).join(', ') }) : t('One-time goal')}</small></span>
             <span aria-hidden="true">›</span>
           </button>))}
-        <div className="ideasmore">
-          <button className="btn" onClick={() => { setIdeaPage((n) => (n + 1) % ideaPages(pillar)); document.getElementById('ideas')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{ideaPage + 1 === ideaPages(pillar) ? t('Start over from the first ideas') : t('🔄 Show me different ideas')}</button>
-          <span className="sub">{t('Ideas {a}–{b} of {n}', { ...ideaRange(pillar, ideaPage), n: PRESETS[pillar].length })}</span>
-        </div>
+        {moreIdeas('bottom')}
         <button className="preset" style={{ ['--c' as any]: p.color, borderStyle: 'dashed' }} onClick={() => { if (customLocked) { setWizard(null); setPlusOpen('custom'); return; } setG(startDraft(pillar, null)); setStep(3); }}>
           <span><b>Write my own goal{customLocked && <span className="badge" style={{ marginLeft: 6, verticalAlign: 2 }}>{t("Plus")}</span>}</b><small>{t("Start from a blank SMART goal")}</small></span><span aria-hidden="true">›</span>
         </button>

@@ -408,6 +408,7 @@ details.mini summary{cursor:pointer;color:var(--plum);font-weight:600}
 .pm-sum{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px;color:var(--muted)}
 .pm-sum>span+span::before{content:'·';margin-right:12px;color:var(--line)}
 .ideasmore{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.ideasmore.top{margin:0 0 12px;scroll-margin-top:12px}
 .paynext{background:color-mix(in srgb,var(--plum) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--plum) 22%,var(--line));border-radius:14px;padding:14px;margin-top:12px}
 .paynext .k{font-size:13px;font-weight:700;color:var(--plum)}
 .paynext-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
