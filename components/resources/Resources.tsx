@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { useWW } from '../store';
+import { useWW, savePlace } from '../store';
 import { translateTree, tmsg } from '@/lib/domT';
 import { mountResources } from './engine';
 import { Goal, today } from '@/lib/core';
@@ -26,6 +26,7 @@ export function Resources({ portfolio = false }: { portfolio?: boolean }) {
       intent: portfolio ? { tool: 'money', joint: !!intent?.joint } : intent, home: portfolio ? 'money' : null, couple: L().S.couple, coupleData: L().S.coupleData, myName: (profile?.display_name || 'You').split(' ')[0],
       partnerName: () => L().S.couple?.partner_name || '',
       persistCouple: (key: string, data: any) => L().act.saveCouple(key, data),
+      onToolChange: (id: string | null) => { if (!portfolio) savePlace({ tool: id, y: 0 }); },
       isLocked, openPlus: (reason: string) => setPlusOpen(reason),
       toast: (msg: string) => L().toast(tmsg(msg)),
       persist: (tool: string, data: any) => L().act.saveTool(tool, data),

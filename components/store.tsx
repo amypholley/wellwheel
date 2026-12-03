@@ -9,6 +9,17 @@ import { setLang, startLang } from '@/lib/i18n';
 
 export type Mode = 'loading' | 'auth' | 'guest' | 'user';
 export type View = 'today' | 'pillars' | 'goals' | 'progress' | 'journal' | 'grateful' | 'portfolio' | 'resources' | 'adventures' | 'blog';
+const VIEWS: View[] = ['today', 'pillars', 'goals', 'progress', 'journal', 'grateful', 'portfolio', 'resources', 'adventures', 'blog'];
+
+// Phones often reload an app that's been in the background. Remember where you were (page, open pillar or
+// worksheet, how far down) so coming back lands you there, not on Today. Older than 12 hours starts fresh on Today.
+const PLACE_KEY = 'ww-place';
+export const savePlace = (p: { view?: View; pillar?: string | null; tool?: string | null; y?: number }) => {
+  try { const cur = JSON.parse(localStorage.getItem(PLACE_KEY) || '{}'); localStorage.setItem(PLACE_KEY, JSON.stringify({ ...cur, ...p, t: Date.now() })); } catch {}
+};
+const readPlace = (): { view: View; pillar?: string | null; tool?: string | null; y?: number } | null => {
+  try { const p = JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); if (!p || !VIEWS.includes(p.view) || Date.now() - (p.t || 0) > 12 * 3600 * 1000) return null; return p; } catch { return null; }
+};
 
 function useStoreValue() {
   const [mode, setModeRaw] = useState<Mode>('loading');
@@ -35,8 +46,25 @@ function useStoreValue() {
   const toast = useCallback((text: string) => setToastMsg((t) => ({ text, n: t.n + 1 })), []);
   // Which pillar page is open on "My pillars" (null = the grid of all nine)
   const [pillarSel, setPillarSel] = useState<PillarId | null>(null);
-  const setView = (v: View) => { if (v === 'pillars') setPillarSel(null); setViewRaw(v); if (typeof window !== 'undefined') window.scrollTo(0, 0); };
-  const openPillar = (pid: PillarId | null) => { setPillarSel(pid); setViewRaw('pillars'); if (typeof window !== 'undefined') window.scrollTo(0, 0); };
+  const setView = (v: View) => { if (v === 'pillars') setPillarSel(null); setViewRaw(v); savePlace({ view: v, pillar: null, tool: null, y: 0 }); if (typeof window !== 'undefined') window.scrollTo(0, 0); };
+  const openPillar = (pid: PillarId | null) => { setPillarSel(pid); setViewRaw('pillars'); savePlace({ view: 'pillars', pillar: pid, tool: null, y: 0 }); if (typeof window !== 'undefined') window.scrollTo(0, 0); };
+  // Open the app where you left off (see savePlace)
+  const restorePlace = () => {
+    const p = readPlace();
+    if (!p) { setViewRaw('today'); return; }
+    if (p.view === 'pillars' && p.pillar) setPillarSel(p.pillar as PillarId);
+    if (p.view === 'resources' && p.tool) setIntent({ tool: p.tool });
+    setViewRaw(p.view);
+    const y = p.y || 0;
+    if (y > 0) { let n = 0; const go = () => { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 4 && n++ < 25) setTimeout(go, 150); }; setTimeout(go, 250); }
+  };
+  // Remember how far down the page you were when you leave the app
+  useEffect(() => {
+    const away = () => { if (document.visibilityState === 'hidden') savePlace({ y: Math.round(window.scrollY) }); };
+    const hide = () => savePlace({ y: Math.round(window.scrollY) });
+    document.addEventListener('visibilitychange', away); window.addEventListener('pagehide', hide);
+    return () => { document.removeEventListener('visibilitychange', away); window.removeEventListener('pagehide', hide); };
+  }, []);
 
   // Language: start in the one picked before (or the phone's), and redraw everything when it changes
   const [lang, setLangState] = useState('en');
@@ -58,7 +86,7 @@ function useStoreValue() {
       const fixed = s.goals.filter((g) => (!g.ownerId || g.ownerId === s.me) && g.type === 'habit' && g.per === 'week' && g.count === 5 && /^phone-free first hour of the day$/i.test(g.title.trim()))
         .map((g) => ({ ...g, per: 'day' as const, count: 1 }));
       if (fixed.length) { s.goals = s.goals.map((g) => fixed.find((f) => f.id === g.id) || g); for (const g of fixed) { try { await db.updateGoal(g); } catch {} } }
-      setProfile(prof); setS(s); setMode('user'); setViewRaw('today');
+      setProfile(prof); setS(s); setMode('user'); restorePlace();
       setPlusInfo(await loadPlus());
       // Back from Stripe checkout: wait for Stripe to confirm, then unlock
       if (typeof window !== 'undefined' && /plus=success/.test(window.location.search)) {
@@ -231,7 +259,7 @@ function useStoreValue() {
         s.coupleData = { bucket: { list: [{ text: 'Take a dance class together', cat: 'Just for fun', year: '', done: false, photos: [] }, { text: 'Stay in a cabin in the mountains', cat: 'Travel', year: '2027', done: false, photos: [] }] }, couples: { entries: [] } };
       }
       setGuestFree(typeof window !== 'undefined' && /demo=free/.test(window.location.search));
-      setMode('guest'); setS(s); setProfile(null); setViewRaw('today');
+      setMode('guest'); setS(s); setProfile(null); restorePlace();
     },
     async logout() {
       setProfileOpen(false);
