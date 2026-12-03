@@ -427,6 +427,20 @@ details.mini summary{cursor:pointer;color:var(--plum);font-weight:600}
 .payp-amt{font-family:var(--display);font-size:18px;white-space:nowrap}
 .payp-f{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:6px}
 .payp .duetbl td:first-child{font-weight:400;color:var(--muted)}
+/* Paycheck planner: check off what's paid, skip a payment this time */
+.paytbl td.pchk{width:34px;padding-right:0}
+.paytbl td.pdate{white-space:nowrap;color:var(--muted)}
+.pcheck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:transparent;font-weight:700;font-size:14px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.pcheck[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#fff}
+.pcheck:disabled{cursor:default}
+.paytbl tr.paid td{text-decoration:none}
+.paytbl tr.paid td:not(.pchk){color:var(--muted)}
+.paytbl tr.paid td.num{text-decoration:line-through}
+.paytbl tr.skipped td{color:var(--muted)}
+.paytbl tr.skipped td.num{text-decoration:line-through}
+.pskip{display:block;font-size:12px;margin-top:4px;font-weight:600}
+.pskipped{display:block;font-size:12px;margin-top:4px;font-style:italic}
+.pskipped .linkish{font-style:normal;font-size:12px;margin-left:4px}
 /* Recovery Tracker and Eating Disorder Recovery */
 .recbig{display:flex;align-items:baseline;gap:10px;margin:4px 0 2px}
 .recbig b{font-family:var(--display);font-size:64px;line-height:1;color:var(--plum);font-variant-numeric:tabular-nums}

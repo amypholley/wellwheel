@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "حفظ {x} وبدء {y}؟ تبقى ميزانيتك كما هي. تُمسح مبالغ «ما أُنفق فعلًا» وعلامات الفواتير للشهر الجديد.",
 "Saved {x}. Welcome to {y}!": "تم حفظ {x}. مرحبًا بك في {y}!",
 "Delete the saved copy of {x}?": "حذف النسخة المحفوظة من {x}؟",
-"Fill in your budget first": "املأ ميزانيتك أولًا"
+"Fill in your budget first": "املأ ميزانيتك أولًا",
+"Split payment": "دفع مقسّم",
+"Pay all at once": "الدفع مرة واحدة",
+"Split across 2 paychecks": "التقسيم على راتبين",
+"Split across 3 paychecks": "التقسيم على 3 رواتب",
+"Split across 4 paychecks": "التقسيم على 4 رواتب",
+"Part {x} of {y}": "الجزء {x} من {y}",
+"for {x}": "لموعد {x}",
+"Not paying this time": "لن أدفع هذه المرة",
+"Undo": "تراجع",
+"Paid so far": "المدفوع حتى الآن",
+"Still to pay": "المتبقي للدفع"
 }

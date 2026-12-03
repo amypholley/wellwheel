@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "{x} bewaren en {y} beginnen? Je budget blijft hetzelfde. ‘Echt uitgegeven’ en afgevinkte rekeningen worden leeggemaakt voor de nieuwe maand.",
 "Saved {x}. Welcome to {y}!": "{x} bewaard. Welkom in {y}!",
 "Delete the saved copy of {x}?": "De bewaarde kopie van {x} verwijderen?",
-"Fill in your budget first": "Vul eerst je budget in"
+"Fill in your budget first": "Vul eerst je budget in",
+"Split payment": "Gesplitste betaling",
+"Pay all at once": "Alles in één keer betalen",
+"Split across 2 paychecks": "Verdelen over 2 salarissen",
+"Split across 3 paychecks": "Verdelen over 3 salarissen",
+"Split across 4 paychecks": "Verdelen over 4 salarissen",
+"Part {x} of {y}": "Deel {x} van {y}",
+"for {x}": "voor {x}",
+"Not paying this time": "Deze keer niet betalen",
+"Undo": "Ongedaan maken",
+"Paid so far": "Tot nu toe betaald",
+"Still to pay": "Nog te betalen"
 }

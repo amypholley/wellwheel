@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "{x} kaydedilip {y} başlatılsın mı? Bütçen aynı kalır. “Gerçekte harcanan” tutarlar ve fatura işaretleri yeni ay için temizlenir.",
 "Saved {x}. Welcome to {y}!": "{x} kaydedildi. {y} ayına hoş geldin!",
 "Delete the saved copy of {x}?": "{x} için kayıtlı kopya silinsin mi?",
-"Fill in your budget first": "Önce bütçeni doldur"
+"Fill in your budget first": "Önce bütçeni doldur",
+"Split payment": "Bölünmüş ödeme",
+"Pay all at once": "Hepsini tek seferde öde",
+"Split across 2 paychecks": "2 maaşa böl",
+"Split across 3 paychecks": "3 maaşa böl",
+"Split across 4 paychecks": "4 maaşa böl",
+"Part {x} of {y}": "{y} parçadan {x}.",
+"for {x}": "{x} için",
+"Not paying this time": "Bu sefer ödemiyorum",
+"Undo": "Geri al",
+"Paid so far": "Şimdiye kadar ödenen",
+"Still to pay": "Kalan ödeme"
 }

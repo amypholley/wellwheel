@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "Enregistrer {x} et commencer {y} ? Votre budget reste le même. Les montants « Réellement dépensé » et les factures cochées sont remis à zéro pour le nouveau mois.",
 "Saved {x}. Welcome to {y}!": "{x} enregistré. Bienvenue en {y} !",
 "Delete the saved copy of {x}?": "Supprimer la copie enregistrée de {x} ?",
-"Fill in your budget first": "Remplissez d’abord votre budget"
+"Fill in your budget first": "Remplissez d’abord votre budget",
+"Split payment": "Paiement fractionné",
+"Pay all at once": "Tout payer en une fois",
+"Split across 2 paychecks": "Répartir sur 2 paies",
+"Split across 3 paychecks": "Répartir sur 3 paies",
+"Split across 4 paychecks": "Répartir sur 4 paies",
+"Part {x} of {y}": "Partie {x} sur {y}",
+"for {x}": "pour le {x}",
+"Not paying this time": "Je ne paie pas cette fois",
+"Undo": "Annuler",
+"Paid so far": "Déjà payé",
+"Still to pay": "Reste à payer"
 }

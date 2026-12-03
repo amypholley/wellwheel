@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "Simpan {x} dan mulai {y}? Anggaranmu tetap sama. Jumlah “Benar-benar dibelanjakan” dan tanda tagihan dihapus untuk bulan baru.",
 "Saved {x}. Welcome to {y}!": "{x} disimpan. Selamat datang di {y}!",
 "Delete the saved copy of {x}?": "Hapus salinan tersimpan {x}?",
-"Fill in your budget first": "Isi anggaranmu dulu"
+"Fill in your budget first": "Isi anggaranmu dulu",
+"Split payment": "Pembayaran dicicil",
+"Pay all at once": "Bayar sekaligus",
+"Split across 2 paychecks": "Bagi ke 2 gajian",
+"Split across 3 paychecks": "Bagi ke 3 gajian",
+"Split across 4 paychecks": "Bagi ke 4 gajian",
+"Part {x} of {y}": "Bagian {x} dari {y}",
+"for {x}": "untuk {x}",
+"Not paying this time": "Kali ini tidak dibayar",
+"Undo": "Urungkan",
+"Paid so far": "Sudah dibayar",
+"Still to pay": "Masih harus dibayar"
 }

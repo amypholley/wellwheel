@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "保存 {x} 并开始 {y}？预算保持不变。新月份会清空“实际支出”金额和账单勾选。",
 "Saved {x}. Welcome to {y}!": "已保存 {x}。欢迎来到 {y}！",
 "Delete the saved copy of {x}?": "删除 {x} 的保存副本？",
-"Fill in your budget first": "请先填写预算"
+"Fill in your budget first": "请先填写预算",
+"Split payment": "分期付款",
+"Pay all at once": "一次付清",
+"Split across 2 paychecks": "分摊到 2 次工资",
+"Split across 3 paychecks": "分摊到 3 次工资",
+"Split across 4 paychecks": "分摊到 4 次工资",
+"Part {x} of {y}": "第 {x} 部分，共 {y} 部分",
+"for {x}": "用于 {x}",
+"Not paying this time": "这次不付",
+"Undo": "撤销",
+"Paid so far": "已付",
+"Still to pay": "还需支付"
 }

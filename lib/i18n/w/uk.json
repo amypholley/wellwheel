@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "Зберегти {x} і почати {y}? Бюджет залишиться таким самим. Суми «Справді витрачено» та позначки оплачених рахунків очистяться для нового місяця.",
 "Saved {x}. Welcome to {y}!": "{x} збережено. Ласкаво просимо в {y}!",
 "Delete the saved copy of {x}?": "Видалити збережену копію {x}?",
-"Fill in your budget first": "Спершу заповніть бюджет"
+"Fill in your budget first": "Спершу заповніть бюджет",
+"Split payment": "Платіж частинами",
+"Pay all at once": "Сплатити одразу",
+"Split across 2 paychecks": "Розділити на 2 зарплати",
+"Split across 3 paychecks": "Розділити на 3 зарплати",
+"Split across 4 paychecks": "Розділити на 4 зарплати",
+"Part {x} of {y}": "Частина {x} з {y}",
+"for {x}": "до {x}",
+"Not paying this time": "Цього разу не сплачую",
+"Undo": "Скасувати",
+"Paid so far": "Уже сплачено",
+"Still to pay": "Залишилося сплатити"
 }

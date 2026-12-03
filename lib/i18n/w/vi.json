@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "Lưu {x} và bắt đầu {y}? Ngân sách giữ nguyên. Số tiền “Thực chi” và dấu đã trả hóa đơn sẽ được xóa cho tháng mới.",
 "Saved {x}. Welcome to {y}!": "Đã lưu {x}. Chào mừng đến {y}!",
 "Delete the saved copy of {x}?": "Xóa bản sao đã lưu của {x}?",
-"Fill in your budget first": "Hãy điền ngân sách trước"
+"Fill in your budget first": "Hãy điền ngân sách trước",
+"Split payment": "Trả chia nhỏ",
+"Pay all at once": "Trả một lần",
+"Split across 2 paychecks": "Chia cho 2 kỳ lương",
+"Split across 3 paychecks": "Chia cho 3 kỳ lương",
+"Split across 4 paychecks": "Chia cho 4 kỳ lương",
+"Part {x} of {y}": "Phần {x}/{y}",
+"for {x}": "cho ngày {x}",
+"Not paying this time": "Lần này không trả",
+"Undo": "Hoàn tác",
+"Paid so far": "Đã trả",
+"Still to pay": "Còn phải trả"
 }

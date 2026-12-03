@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "{x} を保存して {y} を始めますか？予算はそのままです。新しい月のために「実際の支出」の金額と請求書のチェックはクリアされます。",
 "Saved {x}. Welcome to {y}!": "{x} を保存しました。{y} へようこそ！",
 "Delete the saved copy of {x}?": "{x} の保存コピーを削除しますか？",
-"Fill in your budget first": "先に予算を入力してください"
+"Fill in your budget first": "先に予算を入力してください",
+"Split payment": "分割払い",
+"Pay all at once": "一括で払う",
+"Split across 2 paychecks": "2回の給料に分ける",
+"Split across 3 paychecks": "3回の給料に分ける",
+"Split across 4 paychecks": "4回の給料に分ける",
+"Part {x} of {y}": "{y}回中{x}回目",
+"for {x}": "{x}の分",
+"Not paying this time": "今回は払わない",
+"Undo": "元に戻す",
+"Paid so far": "支払い済み",
+"Still to pay": "残りの支払い"
 }

@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "{x} सहेजकर {y} शुरू करें? आपका बजट वैसा ही रहेगा। नए महीने के लिए “असल खर्च” की रकम और बिलों के निशान साफ़ हो जाएँगे।",
 "Saved {x}. Welcome to {y}!": "{x} सहेजा गया। {y} में स्वागत है!",
 "Delete the saved copy of {x}?": "{x} की सहेजी गई कॉपी हटाएँ?",
-"Fill in your budget first": "पहले अपना बजट भरें"
+"Fill in your budget first": "पहले अपना बजट भरें",
+"Split payment": "किस्तों में भुगतान",
+"Pay all at once": "एक साथ पूरा भुगतान",
+"Split across 2 paychecks": "2 वेतनों में बाँटें",
+"Split across 3 paychecks": "3 वेतनों में बाँटें",
+"Split across 4 paychecks": "4 वेतनों में बाँटें",
+"Part {x} of {y}": "{y} में से भाग {x}",
+"for {x}": "{x} के लिए",
+"Not paying this time": "इस बार भुगतान नहीं",
+"Undo": "पहले जैसा करें",
+"Paid so far": "अब तक चुकाया",
+"Still to pay": "अभी चुकाना है"
 }

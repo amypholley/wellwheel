@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "{x}을(를) 저장하고 {y}을(를) 시작할까요? 예산은 그대로입니다. 새 달을 위해 ‘실제 지출’ 금액과 청구서 체크가 지워집니다.",
 "Saved {x}. Welcome to {y}!": "{x} 저장됨. {y}에 오신 걸 환영해요!",
 "Delete the saved copy of {x}?": "{x}의 저장된 사본을 삭제할까요?",
-"Fill in your budget first": "먼저 예산을 입력하세요"
+"Fill in your budget first": "먼저 예산을 입력하세요",
+"Split payment": "나눠 내기",
+"Pay all at once": "한 번에 내기",
+"Split across 2 paychecks": "급여 2번에 나누기",
+"Split across 3 paychecks": "급여 3번에 나누기",
+"Split across 4 paychecks": "급여 4번에 나누기",
+"Part {x} of {y}": "{y}회 중 {x}회",
+"for {x}": "{x}분",
+"Not paying this time": "이번에는 안 냄",
+"Undo": "실행 취소",
+"Paid so far": "지금까지 낸 금액",
+"Still to pay": "남은 금액"
 }

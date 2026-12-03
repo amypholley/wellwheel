@@ -2443,5 +2443,16 @@
 "Save {x} and start {y}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.": "Сохранить {x} и начать {y}? Бюджет останется прежним. Суммы «Реально потрачено» и отметки об оплате счетов будут очищены для нового месяца.",
 "Saved {x}. Welcome to {y}!": "{x} сохранён. Добро пожаловать в {y}!",
 "Delete the saved copy of {x}?": "Удалить сохранённую копию {x}?",
-"Fill in your budget first": "Сначала заполните бюджет"
+"Fill in your budget first": "Сначала заполните бюджет",
+"Split payment": "Платёж частями",
+"Pay all at once": "Оплатить сразу",
+"Split across 2 paychecks": "Разделить на 2 зарплаты",
+"Split across 3 paychecks": "Разделить на 3 зарплаты",
+"Split across 4 paychecks": "Разделить на 4 зарплаты",
+"Part {x} of {y}": "Часть {x} из {y}",
+"for {x}": "к {x}",
+"Not paying this time": "В этот раз не плачу",
+"Undo": "Отменить",
+"Paid so far": "Уже оплачено",
+"Still to pay": "Осталось оплатить"
 }

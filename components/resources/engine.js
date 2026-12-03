@@ -98,12 +98,12 @@ export function mountResources(root, api) {
   const weekdayName = (i) => new Date(2023, 0, 1 + i).toLocaleDateString(loc(), { weekday: 'long' });
   // The "when" boxes for a payment, which depend on how often it repeats
   const whenFields = (P, r) => { const f = freqOf(r);
-    return `<label>How often${freqSel(`${P}.freq`, r)}</label>` + (f === '' ? `<label>Due day${dueSel(`${P}.due`)}</label>`
+    return `<label>How often${freqSel(`${P}.freq`, r)}</label>` + (f === '' ? `<label>Due day${dueSel(`${P}.due`)}</label><label>Split payment<select data-b="${esc(P)}.split" data-rr aria-label="Split payment">${[['', 'Pay all at once'], ['2', 'Split across 2 paychecks'], ['3', 'Split across 3 paychecks'], ['4', 'Split across 4 paychecks']].map(([v, l]) => `<option value="${v}" ${String(r.split || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`
       : f === 'twice' ? `<label>Due day${dueSel(`${P}.due`)}</label><label>Second due day${dueSel(`${P}.due2`, 'Second due day')}</label>`
       : f === 'weekly' ? `<label>Day of the week<select data-b="${esc(P)}.wd" aria-label="Day of the week"><option value="">—</option>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<option value="${i}" ${String(r.wd ?? '') === String(i) ? 'selected' : ''} data-notr>${esc(weekdayName(i))}</option>`).join('')}</select></label>`
       : f === 'biweekly' ? `<label>Next due date<input type="date" data-b="${esc(P)}.next" value="${esc(r.next || '')}" aria-label="Next due date"></label>` : ''); };
   const hasWhen = (r) => { const f = freqOf(r); return f === 'pay' || (f === 'weekly' ? String(r.wd ?? '') !== '' : f === 'biweekly' ? !!r.next : !!String(r.due || '').trim()); };
-  const whenOf = (r) => ({ freq: freqOf(r), d: dueDay(r.due) || 99, d2: dueDay(r.due2) || 0, wd: r.wd, next: r.next, due: String(dueDay(r.due) || '') });
+  const whenOf = (r) => ({ split: freqOf(r) === '' ? Math.min(4, Math.max(1, +r.split || 1)) : 1, freq: freqOf(r), d: dueDay(r.due) || 99, d2: dueDay(r.due2) || 0, wd: r.wd, next: r.next, due: String(dueDay(r.due) || '') });
   // Does a repeating payment land on this date?
   const landsOn = (r, d) => { const L = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), dn = d.getDate(); const hit = (x) => x && x < 99 && (x === dn || (dn === L && x > L));
     if (r.freq === 'weekly') return String(r.wd ?? '') !== '' && d.getDay() === +r.wd;
@@ -115,12 +115,12 @@ export function mountResources(root, api) {
     const it = getP('spending.items') || {}, oth = getP('spending.other') || {}; const rows = [];
     const day = (v) => dueDay(v) || 99;
     SPEND_CATS.forEach(([c, items]) => {
-      items.forEach((x) => { const r = it[ik(x)]; if (r && r.on && hasWhen(r)) rows.push({ ...whenOf(r), name: (r.name || '').trim() || x, amt: num(r.cost), src: [c, (r.name || '').trim() ? x : ''] }); });
-      (oth[ik(c)] || []).forEach((r) => { if (r && hasWhen(r)) rows.push({ ...whenOf(r), name: (r.label || '').trim() || 'Other expense', amt: num(r.cost), src: [c, 'Other expense'] }); });
+      items.forEach((x) => { const r = it[ik(x)]; if (r && r.on && hasWhen(r)) rows.push({ ...whenOf(r), id: `${c}/${x}`, name: (r.name || '').trim() || x, amt: num(r.cost), src: [c, (r.name || '').trim() ? x : ''] }); });
+      (oth[ik(c)] || []).forEach((r, i) => { if (r && hasWhen(r)) rows.push({ ...whenOf(r), id: `${c}/other/${i}`, name: (r.label || '').trim() || 'Other expense', amt: num(r.cost), src: [c, 'Other expense'] }); });
     });
     const bl = budgetDebtLines();
-    (getP('debt.list') || []).forEach((r) => { if (r && String(r.due || '').trim() && !bl.some((x) => sameDebt(x, r))) rows.push({ freq: '', d: day(r.due), due: String(dueDay(r.due) || String(r.due).trim()), name: (r.name || '').trim() || 'Debt', amt: num(r.min), src: ['Debt payoff'] }); });
-    (getP('monthly.bills') || []).forEach((b) => { if (b && b.date) rows.push({ freq: '', d: +b.date.slice(8, 10) || 99, due: String(+b.date.slice(8, 10) || ''), name: (b.name || '').trim() || 'Bill', amt: num(b.amt), paid: !!b.paid, src: ['Bills'] }); });
+    (getP('debt.list') || []).forEach((r, i) => { if (r && String(r.due || '').trim() && !bl.some((x) => sameDebt(x, r))) rows.push({ id: `debt/${i}`, freq: '', d: day(r.due), due: String(dueDay(r.due) || String(r.due).trim()), name: (r.name || '').trim() || 'Debt', amt: num(r.min), src: ['Debt payoff'] }); });
+    (getP('monthly.bills') || []).forEach((b, i) => { if (b && b.date) rows.push({ id: `bill/${i}`, freq: '', d: +b.date.slice(8, 10) || 99, due: String(+b.date.slice(8, 10) || ''), name: (b.name || '').trim() || 'Bill', amt: num(b.amt), paid: !!b.paid, src: ['Bills'] }); });
     return rows;
   }
   // Where a payment was entered, shown under its name so it is easy to find and edit
@@ -144,24 +144,24 @@ export function mountResources(root, api) {
   const dayAdd = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   // One or more pay schedules (two jobs, or both partners in "Our plan"). Older single entries carry over.
   const payList = () => { const l = getP('monthly.pays'); if (Array.isArray(l) && l.length) return l; const o = getP('monthly.pay'); return [o && o.freq ? o : {}]; };
-  function paydaysOf(pay, n) {
+  function paydaysOf(pay, n, from = TODAY) {
     const f = pay.freq || '', out = [];
     if (f === 'weekly' || f === 'biweekly') {
       if (!pay.next) return out; const step = f === 'weekly' ? 7 : 14; let d = fromKey(pay.next); if (isNaN(d)) return out;
-      while (d < TODAY) d = dayAdd(d, step);
-      while (dayAdd(d, -step) >= TODAY) d = dayAdd(d, -step);
+      while (d < from) d = dayAdd(d, step);
+      while (dayAdd(d, -step) >= from) d = dayAdd(d, -step);
       for (let i = 0; i < n; i++) out.push(dayAdd(d, step * i));
     } else if (f === 'twice' || f === 'monthly') {
       const days = [dueDay(pay.d1), f === 'twice' ? dueDay(pay.d2) : 0].filter(Boolean); if (!days.length) return out;
-      for (let k = 0; out.length < n && k < 24; k++) { const y = TODAY.getFullYear(), m = TODAY.getMonth() + k; const L = dim(y, m);
-        [...new Set(days.map((x) => Math.min(x, L)))].sort((a, b) => a - b).forEach((x) => { const d = new Date(y, m, x); if (d >= TODAY && out.length < n) out.push(d); }); }
+      for (let k = 0; out.length < n && k < 24; k++) { const y = from.getFullYear(), m = from.getMonth() + k; const L = dim(y, m);
+        [...new Set(days.map((x) => Math.min(x, L)))].sort((a, b) => a - b).forEach((x) => { const d = new Date(y, m, x); if (d >= from && out.length < n) out.push(d); }); }
     }
     return out;
   }
   // Every upcoming payday across all schedules, in date order (same-day paychecks are added together)
-  function payEvents(n) {
+  function payEvents(n, from = TODAY) {
     const ev = [];
-    payList().forEach((pay) => paydaysOf(pay, n).forEach((d) => { const k = key(d); let e = ev.find((x) => x.k === k); if (!e) { e = { k, d, amt: 0, names: [] }; ev.push(e); } e.amt += num(pay.amt); const nm = (pay.name || '').trim(); if (nm && !e.names.includes(nm)) e.names.push(nm); }));
+    payList().forEach((pay) => paydaysOf(pay, n, from).forEach((d) => { const k = key(d); let e = ev.find((x) => x.k === k); if (!e) { e = { k, d, amt: 0, names: [] }; ev.push(e); } e.amt += num(pay.amt); const nm = (pay.name || '').trim(); if (nm && !e.names.includes(nm)) e.names.push(nm); }));
     return ev.sort((a, b) => a.d - b.d).slice(0, n);
   }
   function payHTML() {
@@ -178,18 +178,41 @@ export function mountResources(root, api) {
     // Paychecks often change (overtime, hours, per-load pay), so each one can hold its real amount
     const actual = (e) => { const v = getP(`monthly.payAmt.${e.k}`); return v !== undefined && String(v).trim() !== '' ? num(v) : e.amt; };
     const thisPay = (e) => `<label class="payamt">This paycheck<div class="money">${inp(`monthly.payAmt.${e.k}`, { type: 'number', ph: e.amt ? String(Math.round(e.amt * 100) / 100) : '0', rr: true })}</div></label>`;
-    const between = (a, b) => { const list = []; for (let d = new Date(a); d < b; d = dayAdd(d, 1)) rows.forEach((r) => { if (landsOn(r, d)) list.push({ ...r, on: new Date(d) }); }); return list; };
-    const tbl = (list) => `<table class="duetbl"><tbody>${list.map((r) => `<tr class="${r.paid ? 'paid' : ''}"><td>${df(r.on, { month: 'short', day: 'numeric' })}</td><td>${esc(r.name)}${srcTag(r)}</td><td class="num">${r.amt ? money(r.amt) : '—'}</td></tr>`).join('')}</tbody></table>`;
-    const now = between(TODAY, ps[0].d);
-    { const a0 = ps[0].d, amt0 = actual(ps[0]), l0 = [...everyPay, ...between(a0, ps[1].d)], t0 = l0.reduce((x, r) => x + r.amt, 0), left0 = amt0 - t0;
+    // Paid / "not paying this time", remembered for each payment on each payday
+    const stat = getP('monthly.payStat') || {};
+    const skey = (r) => `${key(r.on)}~${r.id}${r.part ? '~p' + r.part : ''}`;
+    const withStat = (list) => list.map((r) => ({ ...r, sk: skey(r), st: r.paid ? 'paid' : stat[skey(r)] || '' }));
+    // A split payment comes out of the last few paydays up to its due date, in equal parts
+    const splits = rows.filter((r) => r.split > 1 && r.d < 99), plain = rows.filter((r) => !(r.split > 1 && r.d < 99));
+    const parts = {};
+    if (splits.length) {
+      const evs = payEvents(60, new Date(TODAY.getFullYear(), TODAY.getMonth() - 2, 1));
+      splits.forEach((r) => { for (let k = -1; k < 5; k++) { const y = TODAY.getFullYear(), m = TODAY.getMonth() + k, D = new Date(y, m, Math.min(r.d, dim(y, m)));
+        const before = evs.filter((e) => e.d <= D).slice(-r.split); if (!before.length) continue;
+        const each = Math.floor((r.amt / before.length) * 100) / 100;
+        before.forEach((e, j) => { const amt = j === before.length - 1 ? Math.round((r.amt - each * (before.length - 1)) * 100) / 100 : each;
+          (parts[e.k] = parts[e.k] || []).push({ ...r, amt, on: e.d, part: j + 1, of: before.length, forD: D }); }); } });
+    }
+    const between = (a, b) => { const list = []; for (let d = new Date(a); d < b; d = dayAdd(d, 1)) plain.forEach((r) => { if (landsOn(r, d)) list.push({ ...r, on: new Date(d) }); }); return list; };
+    const periodOf = (i) => withStat([...everyPay.map((r) => ({ ...r, on: ps[i].d })), ...(parts[ps[i].k] || []), ...between(ps[i].d, ps[i + 1].d)]).sort((x, y) => x.on - y.on);
+    const sumOf = (list, f) => list.filter(f).reduce((x, r) => x + r.amt, 0);
+    const tbl = (list) => `<table class="duetbl paytbl"><tbody>${list.map((r) => `<tr class="${r.st === 'paid' ? 'paid' : r.st === 'skip' ? 'skipped' : ''}">
+      <td class="pchk">${r.st === 'skip' ? '' : `<button class="pcheck" data-r="paystat" data-k="${esc(r.sk)}" data-v="paid" aria-pressed="${r.st === 'paid'}" aria-label="Mark as paid" ${r.paid ? 'disabled' : ''}>✓</button>`}</td>
+      <td class="pdate">${df(r.on, { month: 'short', day: 'numeric' })}</td>
+      <td>${esc(r.name)}${r.part ? `<span class="duesrc"><span>Part ${r.part} of ${r.of}</span> · <span>for ${fmtDate(key(r.forD), { month: 'short', day: 'numeric' })}</span></span>` : srcTag(r)}
+        ${r.st === 'skip' ? `<span class="pskipped"><span>Not paying this time</span> <button class="linkish" data-r="paystat" data-k="${esc(r.sk)}" data-v="skip">Undo</button></span>` : r.st === 'paid' || r.paid ? '' : `<button class="linkish pskip" data-r="paystat" data-k="${esc(r.sk)}" data-v="skip">Not paying this time</button>`}</td>
+      <td class="num">${r.amt ? money(r.amt) : '—'}</td></tr>`).join('')}</tbody></table>`;
+    const foot = (list, amt, label) => { const due = sumOf(list, (r) => r.st !== 'skip'), paid = sumOf(list, (r) => r.st === 'paid'), left = amt - due;
+      return `<div class="payp-f"><span>${label}</span><b>${money(due)}</b></div>${paid ? `<div class="payp-f"><span>Paid so far</span><b style="color:var(--good)">${money(paid)}</b></div><div class="payp-f"><span>Still to pay</span><b>${money(due - paid)}</b></div>` : ''}${amt ? `<div class="payp-f"><span>${left >= 0 ? 'Left after these' : 'Short by'}</span><b style="color:${left >= 0 ? 'var(--good)' : '#B4432F'}">${money(Math.abs(left))}</b></div>` : ''}`; };
+    const now = withStat(between(TODAY, ps[0].d));
+    { const a0 = ps[0].d, amt0 = actual(ps[0]), t0 = sumOf(periodOf(0), (r) => r.st !== 'skip'), left0 = amt0 - t0;
       if (amt0) h += `<div class="paynext"><div class="k">This paycheck · ${df(a0)}</div><div class="paynext-row"><div><span>Take-home pay</span><b>${money(amt0)}</b></div><div><span>Bills before the next one</span><b>− ${money(t0)}</b></div><div><span>${left0 >= 0 ? 'You’ll have left' : 'You’ll be short'}</span><b style="color:${left0 >= 0 ? 'var(--good)' : '#B4432F'}">${money(Math.abs(left0))}</b></div></div></div>`; }
-    if (now.length) h += `<div class="payp"><div class="payp-h"><div><b>Before your next payday</b><span class="sub">From today through ${df(dayAdd(ps[0].d, -1), { month: 'short', day: 'numeric' })}</span></div></div>${tbl(now)}<div class="payp-f"><span>Still due</span><b>${money(now.filter((r) => !r.paid).reduce((x, r) => x + r.amt, 0))}</b></div></div>`;
+    if (now.length) h += `<div class="payp"><div class="payp-h"><div><b>Before your next payday</b><span class="sub">From today through ${df(dayAdd(ps[0].d, -1), { month: 'short', day: 'numeric' })}</span></div></div>${tbl(now)}${foot(now, 0, 'Still due')}</div>`;
     for (let i = 0; i < ps.length - 1; i++) {
-      const a = ps[i].d, b = ps[i + 1].d, amt = actual(ps[i]), list = [...everyPay.map((r) => ({ ...r, on: a })), ...between(a, b)];
-      const tot = list.reduce((x, r) => x + r.amt, 0), left = amt - tot;
+      const a = ps[i].d, b = ps[i + 1].d, amt = actual(ps[i]), list = periodOf(i);
       h += `<div class="payp"><div class="payp-h"><div><b>${df(a)}</b>${ps[i].names.length ? `<span class="tag" data-notr>${esc(ps[i].names.join(' + '))}</span>` : ''}<span class="sub">Covers through ${df(dayAdd(b, -1), { month: 'short', day: 'numeric' })}</span></div>${thisPay(ps[i])}</div>
         ${list.length ? tbl(list) : '<p class="sub" style="margin:6px 0">Nothing due before your next payday.</p>'}
-        <div class="payp-f"><span>Due before next payday</span><b>${money(tot)}</b></div>${amt ? `<div class="payp-f"><span>${left >= 0 ? 'Left after these' : 'Short by'}</span><b style="color:${left >= 0 ? 'var(--good)' : '#B4432F'}">${money(Math.abs(left))}</b></div>` : ''}</div>`;
+        ${foot(list, amt, 'Due before next payday')}</div>`;
     }
     return h;
   }
@@ -868,6 +891,9 @@ export function mountResources(root, api) {
     else if (a === 'efuse') { const v = num(getP('efund.ess')) * (num(getP('efund.mo')) || 3); if (v) { setP('efund.goal', String(v)); save(); rerenderKeep(); toast('Goal set to ' + money(v)); } else toast('Add your essential monthly expenses first'); }
     else if (a === 'efgoal') { const c = efCalc(); if (!c.goal) { toast('Set a goal amount first'); return; } api.addGoal({ ...(ui.tool === 'money' && ui.joint && couple ? { coupleId: couple.couple_id } : {}), id: uid(), pillar: 'financial', title: ui.tool === 'money' && ui.joint ? 'Build our emergency fund' : 'Build an emergency fund', type: 'target', count: 1, per: 'day', target: c.goal, unit: '$', why: getP('efund.why') || '', deadline: getP('efund.date') || key(addMonths(TODAY, 6)), sure: 7 }, c.cur); toast('Added to your goals'); }
     else if (a === 'debtex') { setP('debt.list', [{ name: 'Store Card', bal: '500', rate: '18', min: '25' }, { name: 'Credit Card', bal: '2000', rate: '24', min: '60' }, { name: 'Personal Loan', bal: '5000', rate: '10', min: '150' }]); setP('debt.extra', '100'); save(); rerenderKeep(); }
+    else if (a === 'paystat') { const st = { ...(getP('monthly.payStat') || {}) }, k = b.dataset.k, v = b.dataset.v; st[k] = st[k] === v ? '' : v; if (!st[k]) delete st[k];
+      const old = key(new Date(TODAY.getFullYear(), TODAY.getMonth() - 4, 1)); Object.keys(st).forEach((x) => { if (x.slice(0, 10) < old) delete st[x]; });
+      setP('monthly.payStat', st); save(); rerenderKeep(); }
     else if (a === 'savemonth') { const r = saveMonth(); if (r) { rerenderKeep(); toast(t2(r === 'updated' ? `Updated ${getP('monthly.month')}` : `Saved ${getP('monthly.month')}`)); } }
     else if (a === 'newmonth') { const cur = (getP('monthly.month') || '').trim() || TODAY.toLocaleDateString(loc(), { month: 'long', year: 'numeric' }), nx = nextMonthLabel(cur);
       if (!confirm(t2(`Save ${cur} and start ${nx}? Your budget stays the same. “Actually spent” amounts and bill checkmarks are cleared for the new month.`))) return;
