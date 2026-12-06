@@ -7,6 +7,7 @@ import { firstName, useWW } from './store';
 import { PillarReport, PlusLock } from './Plus';
 import { FeedbackButton } from './Feedback';
 import { ShareCard } from './Share';
+import { WellnessPlans } from './Plans';
 import { FREE_CHALLENGES, FREE_PORTFOLIO, FREE_TOOLS } from '@/lib/plus';
 import { INTL_LINES, US_LINES, Line } from '@/lib/hotlines';
 import { lang, loc, t } from '@/lib/i18n';
@@ -273,6 +274,7 @@ export function Today() {
         </section>
         </div>
         </div>
+        {S.goals.filter((g) => !g.example).length < 3 && <WellnessPlans />}
         <div className="tg-under">
         <section className="card">
           <div className="card-head"><h2>{t("Grateful today")}</h2><span className="sub">{t('{n} so far', { n: S.gratitude.length })}</span></div>
@@ -285,6 +287,7 @@ export function Today() {
         </section>
         <JournalTeaser />
         </div>
+        {S.goals.filter((g) => !g.example).length >= 3 && <WellnessPlans />}
       </div>
     </>
   );
