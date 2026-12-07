@@ -11,9 +11,11 @@ type Draft = {
   pillar: PillarId; title: string; type: 'habit' | 'target'; count: string | number; per: 'day' | 'week'; unit: string;
   target: string | number; why: string; deadline: string; sure: number;
   amt?: boolean; step?: number; stepLabel?: string; options?: number[] | null; weight?: boolean;
+  optFor?: 'habit' | 'target'; amt0?: boolean; // which mode the preset amounts belong to; whether the preset had a quick-add counter
   src?: string; // the ready-made goal's English name, for suggesting a question in any language
 };
-const UNIT_OPTS = ['$', 'lbs', 'books', 'hours', 'miles', 'days', 'done'];
+// Units offered for "Reach a number"; a goal's own unit (steps, walks, classes…) is always kept and listed too
+const UNIT_OPTS = ['$', 'lbs', 'miles', 'steps', 'times', 'books', 'hours', 'days', 'done'];
 
 function startDraft(pillar: PillarId, pr: Preset | null): Draft {
   const { TODAY } = today();
@@ -21,7 +23,7 @@ function startDraft(pillar: PillarId, pr: Preset | null): Draft {
   return {
     amt: !!pr.amt, step: pr.step, stepLabel: pr.stepLabel, pillar, title: pr.title, type: pr.type, count: pr.count || 1, per: pr.per || 'day', unit: pr.unit,
     target: pr.type === 'target' ? (pr.options!.length === 1 ? pr.options![0] : '') : '', why: '', deadline: key(addMonths(TODAY, pr.months || 3)), sure: 7,
-    options: pr.options || null, weight: !!pr.weight, src: (pr as any).src || pr.title,
+    options: pr.options || null, optFor: pr.type, amt0: !!pr.amt, weight: !!pr.weight, src: (pr as any).src || pr.title,
   };
 }
 const normalize = (g: Draft) => ({ ...g, count: Math.max(1, parseInt(String(g.count)) || 1), target: Number(g.target) || 0, title: g.title || 'my goal' });
@@ -63,7 +65,7 @@ export function Wizard() {
     setAskOn(null); setAskText(null);
     if (wizard.edit) { const e = wizard.edit; setPillar(e.pillar); setStep(3); setErr(''); setShare(!!e.coupleId);
       const own = (S.tools.gq || {})[e.id]; if (own !== undefined) { setAskOn(own !== ''); setAskText(own || null); }
-      setG({ pillar: e.pillar, title: e.title, type: e.type, count: e.count, per: e.per, unit: e.unit, target: e.target ?? '', why: e.why || '', deadline: e.deadline, sure: e.sure || 7, amt: e.amt, step: e.step, stepLabel: e.stepLabel, options: null });
+      setG({ pillar: e.pillar, title: e.title, type: e.type, count: e.count, per: e.per, unit: e.unit, target: e.target ?? '', why: e.why || '', deadline: e.deadline, sure: e.sure || 7, amt: e.amt, amt0: !!e.amt, step: e.step, stepLabel: e.stepLabel, options: null });
     } else { setPillar(wizard.pillar || null); setStep(wizard.pillar ? 2 : 1); setG(null); setErr(''); setShare(!!wizard.share); }
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = ''; };
@@ -111,10 +113,11 @@ export function Wizard() {
   } else if (g) {
     const p = P[g.pillar];
     const setType = (t: 'habit' | 'target') => {
-      let unit = g.unit;
-      if (t === 'target' && !UNIT_OPTS.includes(unit)) unit = '$';
+      let unit = (g.unit || '').trim();
+      // Keep the goal's own unit (steps stay steps); only a blank unit gets a default
+      if (t === 'target' && !unit) unit = g.pillar === 'financial' ? '$' : 'times';
       if (t === 'habit' && ['$', 'lbs', 'done'].includes(unit)) unit = 'times';
-      up({ type: t, amt: false, unit, target: t === 'target' && unit === 'done' ? 1 : g.target });
+      up({ type: t, amt: t === 'habit' ? !!g.amt0 : false, unit, target: t === 'target' && unit === 'done' ? 1 : g.target });
     };
     const canAsk = g.type === 'habit' && !g.amt;
     const suggestion = autoQuestion(g.src || g.title);
@@ -154,7 +157,7 @@ export function Wizard() {
           <div style={{ marginTop: 10 }}>
             {g.type === 'habit' ? (<>
               {g.amt && <div className="hint" style={{ margin: '0 0 8px' }}>You’ll log it {g.stepLabel} at a time, or type any amount.</div>}
-              {g.amt && g.options && (<>
+              {g.amt && g.options && g.optFor !== 'target' && (<>
                 <div className="chips" role="group" aria-label={t("Daily amount")}>{g.options.map((o) => <button key={o} className="chip" aria-pressed={Number(g.count) === o} onClick={() => up({ count: o })}>{o.toLocaleString(loc())} {g.unit}</button>)}</div>
                 <div className="hint">{t("Or type your own daily amount:")}</div></>)}
               <div className="grid3" style={{ marginTop: 6 }}>
@@ -163,12 +166,12 @@ export function Wizard() {
                 <select value={g.per} aria-label={t("How often")} onChange={(e) => up({ per: e.target.value as any })}><option value="day">{t("a day")}</option><option value="week">{t("a week")}</option></select>
               </div>
             </>) : (<>
-              {g.options && g.options.length > 1 && (<>
+              {g.options && g.options.length > 1 && g.optFor === 'target' && (<>
                 <div className="chips" role="group" aria-label={t("Preset amounts")}>{g.options.map((o) => <button key={o} className="chip" aria-pressed={Number(g.target) === o} onClick={() => up({ target: o })}>{fmtNum(o, g.unit)}</button>)}</div>
                 <div className="hint">{t("Or type your own amount:")}</div></>)}
               <div className="grid2" style={{ marginTop: 6 }}>
-                <select value={UNIT_OPTS.includes(g.unit) ? g.unit : '$'} aria-label={t("Unit")} onChange={(e) => up({ unit: e.target.value, target: e.target.value === 'done' ? 1 : g.target })}>
-                  {UNIT_OPTS.map((u) => <option key={u} value={u}>{u === 'done' ? 'one-time' : u}</option>)}
+                <select value={g.unit || 'times'} aria-label={t("Unit")} onChange={(e) => up({ unit: e.target.value, target: e.target.value === 'done' ? 1 : g.target })}>
+                  {[...new Set([g.unit || 'times', ...UNIT_OPTS.filter((u) => u === g.unit || t(u) !== g.unit)])].map((u) => <option key={u} value={u}>{u === 'done' ? t('one-time') : t(u)}</option>)}
                 </select>
                 <input type="number" min="0" step="any" inputMode="decimal" value={g.unit === 'done' ? '' : g.target} placeholder={t("Amount")} aria-label={t("Target amount")} disabled={g.unit === 'done'} onChange={(e) => up({ target: e.target.value })} />
               </div>
