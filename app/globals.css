@@ -414,6 +414,19 @@ details.mini summary{cursor:pointer;color:var(--plum);font-weight:600}
 .mood-face small{font-size:12px;color:var(--muted);font-weight:600}
 .mood-face[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent)}
 .mood-face[aria-pressed="true"] small{color:var(--c)}
+.ewheel svg{display:block;width:min(100%,280px);margin:4px auto 0}
+.ew-slice{cursor:pointer;outline:none}
+.ew-slice text{font-size:12px;font-weight:700;fill:#fff;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:2.5px;stroke-linejoin:round}
+.ew-slice text.ew-cnt{stroke:none}
+.ew-slice text.ew-cnt{font-size:11px}
+.ew-slice:focus-visible path{stroke:var(--ink);stroke-width:2}
+.ew-slice.on path{stroke:var(--ink);stroke-width:3}
+.ew-mid{font-size:12px;font-weight:700;fill:var(--muted)}
+.ew-words .chip[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.ew-add{margin-top:10px;gap:8px}
+.ew-add input{flex:1;min-width:0}
+.ew-picked{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.ew-tag{border:0;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:color-mix(in srgb,var(--c) 75%,var(--ink));cursor:pointer}
 .mood-today{display:flex;gap:12px;align-items:flex-start}
 .mood-big{font-size:40px;line-height:1}
 .mood-note{margin:6px 0 0;font-style:italic}
