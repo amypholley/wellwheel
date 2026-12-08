@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "已添加{x}，并加入{y}",
 "{x}’s places here": "{x}去过的地方",
 "Done {x}": "完成于 {x}",
-"Added {x}": "添加于 {x}",
+"Added {x}": "已添加 {x}",
 "Answered {x}": "应允于 {x}",
 "Debt-free in {0} months": "{0} 个月后无债",
 "Debt-free in {0} month": "{0} 个月后无债",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "这次不付",
 "Undo": "撤销",
 "Paid so far": "已付",
-"Still to pay": "还需支付"
+"Still to pay": "还需支付",
+"+ Add a one-time expense": "+ 添加一次性支出",
+"What is it? e.g. Birthday gift": "是什么？例如生日礼物",
+"One-time expense": "一次性支出",
+"One-time": "一次性",
+"Add what it is and how much": "请填写名称和金额"
 }

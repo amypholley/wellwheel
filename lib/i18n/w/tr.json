@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "{x} eklendi, ayrıca {y} içine de",
 "{x}’s places here": "{x} adlı kişinin buradaki yerleri",
 "Done {x}": "Yapıldı: {x}",
-"Added {x}": "Eklendi: {x}",
+"Added {x}": "{x} eklendi",
 "Answered {x}": "Kabul edildi: {x}",
 "Debt-free in {0} months": "{0} ay içinde borçsuz",
 "Debt-free in {0} month": "{0} ay içinde borçsuz",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "Bu sefer ödemiyorum",
 "Undo": "Geri al",
 "Paid so far": "Şimdiye kadar ödenen",
-"Still to pay": "Kalan ödeme"
+"Still to pay": "Kalan ödeme",
+"+ Add a one-time expense": "+ Tek seferlik bir gider ekle",
+"What is it? e.g. Birthday gift": "Ne için? ör. doğum günü hediyesi",
+"One-time expense": "Tek seferlik gider",
+"One-time": "Tek seferlik",
+"Add what it is and how much": "Ne olduğunu ve tutarını yaz"
 }

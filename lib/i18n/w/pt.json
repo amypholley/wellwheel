@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "{x} adicionado, e também a {y}",
 "{x}’s places here": "Lugares de {x} aqui",
 "Done {x}": "Feito em {x}",
-"Added {x}": "Adicionado em {x}",
+"Added {x}": "{x} adicionado",
 "Answered {x}": "Respondido em {x}",
 "Debt-free in {0} months": "Livre de dívidas em {0} meses",
 "Debt-free in {0} month": "Livre de dívidas em {0} mês",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "Não vou pagar desta vez",
 "Undo": "Desfazer",
 "Paid so far": "Pago até agora",
-"Still to pay": "Falta pagar"
+"Still to pay": "Falta pagar",
+"+ Add a one-time expense": "+ Adicionar um gasto avulso",
+"What is it? e.g. Birthday gift": "O que é? ex.: presente de aniversário",
+"One-time expense": "Gasto avulso",
+"One-time": "Avulso",
+"Add what it is and how much": "Informe o que é e quanto custa"
 }

@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "{x}を追加し、{y}にも追加しました",
 "{x}’s places here": "{x}の場所",
 "Done {x}": "{x}に達成",
-"Added {x}": "{x}に追加",
+"Added {x}": "{x}を追加しました",
 "Answered {x}": "{x}に応答",
 "Debt-free in {0} months": "あと{0}か月で完済",
 "Debt-free in {0} month": "あと{0}か月で完済",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "今回は払わない",
 "Undo": "元に戻す",
 "Paid so far": "支払い済み",
-"Still to pay": "残りの支払い"
+"Still to pay": "残りの支払い",
+"+ Add a one-time expense": "+ 1回だけの支出を追加",
+"What is it? e.g. Birthday gift": "何の支出？例：誕生日プレゼント",
+"One-time expense": "1回だけの支出",
+"One-time": "1回だけ",
+"Add what it is and how much": "内容と金額を入力してください"
 }

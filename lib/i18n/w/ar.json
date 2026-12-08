@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "أُضيف {x}، وكذلك إلى {y}",
 "{x}’s places here": "أماكن {x} هنا",
 "Done {x}": "تم في {x}",
-"Added {x}": "أُضيفت في {x}",
+"Added {x}": "تمت إضافة {x}",
 "Answered {x}": "استُجيبت في {x}",
 "Debt-free in {0} months": "التحرر من الديون خلال {0} أشهر",
 "Debt-free in {0} month": "التحرر من الديون خلال {0} شهر",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "لن أدفع هذه المرة",
 "Undo": "تراجع",
 "Paid so far": "المدفوع حتى الآن",
-"Still to pay": "المتبقي للدفع"
+"Still to pay": "المتبقي للدفع",
+"+ Add a one-time expense": "+ إضافة مصروف لمرة واحدة",
+"What is it? e.g. Birthday gift": "ما هو؟ مثلًا هدية عيد ميلاد",
+"One-time expense": "مصروف لمرة واحدة",
+"One-time": "لمرة واحدة",
+"Add what it is and how much": "اكتب ما هو وكم يكلّف"
 }

@@ -194,24 +194,32 @@ export function mountResources(root, api) {
           (parts[e.k] = parts[e.k] || []).push({ ...r, amt, on: e.d, part: j + 1, of: before.length, forD: D }); }); } });
     }
     const between = (a, b) => { const list = []; for (let d = new Date(a); d < b; d = dayAdd(d, 1)) plain.forEach((r) => { if (landsOn(r, d)) list.push({ ...r, on: new Date(d) }); }); return list; };
-    const periodOf = (i) => withStat([...everyPay.map((r) => ({ ...r, on: ps[i].d })), ...(parts[ps[i].k] || []), ...between(ps[i].d, ps[i + 1].d)]).sort((x, y) => x.on - y.on);
+    // One-time expenses added to a single paycheck (a gift, a repair, a school trip…)
+    const extras = getP('monthly.payExtra') || {};
+    const oneTime = (k, on) => (extras[k] || []).map((x) => ({ id: `x/${x.id}`, xid: x.id, xk: k, name: x.name, amt: num(x.amt), on, src: ['One-time'] }));
+    const periodOf = (i) => withStat([...everyPay.map((r) => ({ ...r, on: ps[i].d })), ...(parts[ps[i].k] || []), ...between(ps[i].d, ps[i + 1].d), ...oneTime(ps[i].k, ps[i].d)]).sort((x, y) => x.on - y.on);
+    const addOne = (k) => (ui.payAdd === k
+      ? `<form class="payadd" data-r-form="payextra" data-k="${esc(k)}"><input type="text" name="n" maxlength="80" placeholder="What is it? e.g. Birthday gift" aria-label="One-time expense"><div class="money"><input type="number" name="a" step="any" min="0" inputmode="decimal" placeholder="0" aria-label="Amount"></div><button class="btn primary small" type="submit">Add</button><button type="button" class="linkish" data-r="payaddx">Cancel</button></form>`
+      : `<button class="linkish payaddbtn" data-r="payadd" data-k="${esc(k)}">+ Add a one-time expense</button>`);
     const sumOf = (list, f) => list.filter(f).reduce((x, r) => x + r.amt, 0);
     const tbl = (list) => `<table class="duetbl paytbl"><tbody>${list.map((r) => `<tr class="${r.st === 'paid' ? 'paid' : r.st === 'skip' ? 'skipped' : ''}">
       <td class="pchk">${r.st === 'skip' ? '' : `<button class="pcheck" data-r="paystat" data-k="${esc(r.sk)}" data-v="paid" aria-pressed="${r.st === 'paid'}" aria-label="Mark as paid" ${r.paid ? 'disabled' : ''}>✓</button>`}</td>
       <td class="pdate">${df(r.on, { month: 'short', day: 'numeric' })}</td>
       <td>${esc(r.name)}${r.part ? `<span class="duesrc"><span>Part ${r.part} of ${r.of}</span> · <span>for ${fmtDate(key(r.forD), { month: 'short', day: 'numeric' })}</span></span>` : srcTag(r)}
-        ${r.st === 'skip' ? `<span class="pskipped"><span>Not paying this time</span> <button class="linkish" data-r="paystat" data-k="${esc(r.sk)}" data-v="skip">Undo</button></span>` : r.st === 'paid' || r.paid ? '' : `<button class="linkish pskip" data-r="paystat" data-k="${esc(r.sk)}" data-v="skip">Not paying this time</button>`}</td>
+        ${r.xid ? `<button class="linkish pskip" data-r="payextrarm" data-k="${esc(r.xk)}" data-id="${esc(r.xid)}">Remove</button>` : r.st === 'skip' ? `<span class="pskipped"><span>Not paying this time</span> <button class="linkish" data-r="paystat" data-k="${esc(r.sk)}" data-v="skip">Undo</button></span>` : r.st === 'paid' || r.paid ? '' : `<button class="linkish pskip" data-r="paystat" data-k="${esc(r.sk)}" data-v="skip">Not paying this time</button>`}</td>
       <td class="num">${r.amt ? money(r.amt) : '—'}</td></tr>`).join('')}</tbody></table>`;
     const foot = (list, amt, label) => { const due = sumOf(list, (r) => r.st !== 'skip'), paid = sumOf(list, (r) => r.st === 'paid'), left = amt - due;
       return `<div class="payp-f"><span>${label}</span><b>${money(due)}</b></div>${paid ? `<div class="payp-f"><span>Paid so far</span><b style="color:var(--good)">${money(paid)}</b></div><div class="payp-f"><span>Still to pay</span><b>${money(due - paid)}</b></div>` : ''}${amt ? `<div class="payp-f"><span>${left >= 0 ? 'Left after these' : 'Short by'}</span><b style="color:${left >= 0 ? 'var(--good)' : '#B4432F'}">${money(Math.abs(left))}</b></div>` : ''}`; };
-    const now = withStat(between(TODAY, ps[0].d));
+    const preK = `${ps[0].k}~pre`;
+    const now = withStat([...between(TODAY, ps[0].d), ...oneTime(preK, TODAY)]);
     { const a0 = ps[0].d, amt0 = actual(ps[0]), t0 = sumOf(periodOf(0), (r) => r.st !== 'skip'), left0 = amt0 - t0;
       if (amt0) h += `<div class="paynext"><div class="k">This paycheck · ${df(a0)}</div><div class="paynext-row"><div><span>Take-home pay</span><b>${money(amt0)}</b></div><div><span>Bills before the next one</span><b>− ${money(t0)}</b></div><div><span>${left0 >= 0 ? 'You’ll have left' : 'You’ll be short'}</span><b style="color:${left0 >= 0 ? 'var(--good)' : '#B4432F'}">${money(Math.abs(left0))}</b></div></div></div>`; }
-    if (now.length) h += `<div class="payp"><div class="payp-h"><div><b>Before your next payday</b><span class="sub">From today through ${df(dayAdd(ps[0].d, -1), { month: 'short', day: 'numeric' })}</span></div></div>${tbl(now)}${foot(now, 0, 'Still due')}</div>`;
+    if (now.length) h += `<div class="payp"><div class="payp-h"><div><b>Before your next payday</b><span class="sub">From today through ${df(dayAdd(ps[0].d, -1), { month: 'short', day: 'numeric' })}</span></div></div>${tbl(now)}${addOne(preK)}${foot(now, 0, 'Still due')}</div>`;
     for (let i = 0; i < ps.length - 1; i++) {
       const a = ps[i].d, b = ps[i + 1].d, amt = actual(ps[i]), list = periodOf(i);
       h += `<div class="payp"><div class="payp-h"><div><b>${df(a)}</b>${ps[i].names.length ? `<span class="tag" data-notr>${esc(ps[i].names.join(' + '))}</span>` : ''}<span class="sub">Covers through ${df(dayAdd(b, -1), { month: 'short', day: 'numeric' })}</span></div>${thisPay(ps[i])}</div>
         ${list.length ? tbl(list) : '<p class="sub" style="margin:6px 0">Nothing due before your next payday.</p>'}
+        ${addOne(ps[i].k)}
         ${foot(list, amt, 'Due before next payday')}</div>`;
     }
     return h;
@@ -891,6 +899,9 @@ export function mountResources(root, api) {
     else if (a === 'efuse') { const v = num(getP('efund.ess')) * (num(getP('efund.mo')) || 3); if (v) { setP('efund.goal', String(v)); save(); rerenderKeep(); toast('Goal set to ' + money(v)); } else toast('Add your essential monthly expenses first'); }
     else if (a === 'efgoal') { const c = efCalc(); if (!c.goal) { toast('Set a goal amount first'); return; } api.addGoal({ ...(ui.tool === 'money' && ui.joint && couple ? { coupleId: couple.couple_id } : {}), id: uid(), pillar: 'financial', title: ui.tool === 'money' && ui.joint ? 'Build our emergency fund' : 'Build an emergency fund', type: 'target', count: 1, per: 'day', target: c.goal, unit: '$', why: getP('efund.why') || '', deadline: getP('efund.date') || key(addMonths(TODAY, 6)), sure: 7 }, c.cur); toast('Added to your goals'); }
     else if (a === 'debtex') { setP('debt.list', [{ name: 'Store Card', bal: '500', rate: '18', min: '25' }, { name: 'Credit Card', bal: '2000', rate: '24', min: '60' }, { name: 'Personal Loan', bal: '5000', rate: '10', min: '150' }]); setP('debt.extra', '100'); save(); rerenderKeep(); }
+    else if (a === 'payadd') { ui.payAdd = b.dataset.k; rerenderKeep(); setTimeout(() => root.querySelector('.payadd input[name=n]')?.focus(), 50); }
+    else if (a === 'payaddx') { ui.payAdd = null; rerenderKeep(); }
+    else if (a === 'payextrarm') { const ex = { ...(getP('monthly.payExtra') || {}) }, k = b.dataset.k; ex[k] = (ex[k] || []).filter((x) => x.id !== b.dataset.id); if (!ex[k].length) delete ex[k]; setP('monthly.payExtra', ex); save(); rerenderKeep(); }
     else if (a === 'paystat') { const st = { ...(getP('monthly.payStat') || {}) }, k = b.dataset.k, v = b.dataset.v; st[k] = st[k] === v ? '' : v; if (!st[k]) delete st[k];
       const old = key(new Date(TODAY.getFullYear(), TODAY.getMonth() - 4, 1)); Object.keys(st).forEach((x) => { if (x.slice(0, 10) < old) delete st[x]; });
       setP('monthly.payStat', st); save(); rerenderKeep(); }
@@ -921,6 +932,13 @@ export function mountResources(root, api) {
     const f = e.target; if (!f.dataset.rForm) return; e.preventDefault();
     if (more.submit(f.dataset.rForm, root, f)) return;
     if (f.dataset.rForm === 'groc') { const inpEl = root.querySelector('#g-item'); const t = inpEl.value.trim(); if (!t) return; const g = getP('meals.groc') || []; const a = root.querySelector('#g-aisle').value; ui.lastAisle = a; g.push({ t, a, done: false }); setP('meals.groc', g); save(); rerenderKeep(); root.querySelector('#g-item')?.focus(); }
+    if (f.dataset.rForm === 'payextra') {
+      const n = f.querySelector('[name=n]').value.trim(), amt = num(f.querySelector('[name=a]').value);
+      if (!n || !(amt > 0)) { toast(t2('Add what it is and how much')); return; }
+      const ex = { ...(getP('monthly.payExtra') || {}) }, k = f.dataset.k; ex[k] = [...(ex[k] || []), { id: uid(), name: n, amt }];
+      const old = key(new Date(TODAY.getFullYear(), TODAY.getMonth() - 4, 1)); Object.keys(ex).forEach((x) => { if (x.slice(0, 10) < old) delete ex[x]; });
+      setP('monthly.payExtra', ex); ui.payAdd = null; save(); rerenderKeep(); toast(t2(`Added ${n}`)); return;
+    }
     if (f.dataset.rForm === 'prayreq') { const t = root.querySelector('#pr-new').value.trim(); if (!t) return; const r = getP('prayer.reqs') || []; r.push({ t, d: T, ans: '' }); setP('prayer.reqs', r); save(); rerenderKeep(); }
   };
   const onHide = () => { if (document.visibilityState === 'hidden') flush(); };

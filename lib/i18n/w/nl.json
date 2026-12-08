@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "{x} toegevoegd, en aan {y}",
 "{x}’s places here": "Plekken van {x} hier",
 "Done {x}": "Gedaan op {x}",
-"Added {x}": "Toegevoegd op {x}",
+"Added {x}": "{x} toegevoegd",
 "Answered {x}": "Verhoord op {x}",
 "Debt-free in {0} months": "Schuldenvrij over {0} maanden",
 "Debt-free in {0} month": "Schuldenvrij over {0} maand",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "Deze keer niet betalen",
 "Undo": "Ongedaan maken",
 "Paid so far": "Tot nu toe betaald",
-"Still to pay": "Nog te betalen"
+"Still to pay": "Nog te betalen",
+"+ Add a one-time expense": "+ Eenmalige uitgave toevoegen",
+"What is it? e.g. Birthday gift": "Wat is het? bijv. verjaardagscadeau",
+"One-time expense": "Eenmalige uitgave",
+"One-time": "Eenmalig",
+"Add what it is and how much": "Vul in wat het is en hoeveel"
 }

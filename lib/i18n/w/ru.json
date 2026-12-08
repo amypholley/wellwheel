@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "Добавлено: {x}, а также в {y}",
 "{x}’s places here": "Места: {x}",
 "Done {x}": "Выполнено {x}",
-"Added {x}": "Добавлено {x}",
+"Added {x}": "Добавлено: {x}",
 "Answered {x}": "Ответ {x}",
 "Debt-free in {0} months": "Без долгов через {0} мес.",
 "Debt-free in {0} month": "Без долгов через {0} мес.",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "В этот раз не плачу",
 "Undo": "Отменить",
 "Paid so far": "Уже оплачено",
-"Still to pay": "Осталось оплатить"
+"Still to pay": "Осталось оплатить",
+"+ Add a one-time expense": "+ Добавить разовый расход",
+"What is it? e.g. Birthday gift": "Что это? напр. подарок на день рождения",
+"One-time expense": "Разовый расход",
+"One-time": "Разово",
+"Add what it is and how much": "Укажите, что это и сколько стоит"
 }

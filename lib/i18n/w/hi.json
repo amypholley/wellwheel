@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "{x} जोड़ा गया, और {y} में भी",
 "{x}’s places here": "{x} की जगहें यहाँ",
 "Done {x}": "पूरा हुआ {x}",
-"Added {x}": "जोड़ा गया {x}",
+"Added {x}": "{x} जोड़ा गया",
 "Answered {x}": "उत्तर मिला {x}",
 "Debt-free in {0} months": "{0} महीने में कर्ज़-मुक्त",
 "Debt-free in {0} month": "{0} महीने में कर्ज़-मुक्त",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "इस बार भुगतान नहीं",
 "Undo": "पहले जैसा करें",
 "Paid so far": "अब तक चुकाया",
-"Still to pay": "अभी चुकाना है"
+"Still to pay": "अभी चुकाना है",
+"+ Add a one-time expense": "+ एक बार का ख़र्च जोड़ें",
+"What is it? e.g. Birthday gift": "यह क्या है? जैसे जन्मदिन का तोहफ़ा",
+"One-time expense": "एक बार का ख़र्च",
+"One-time": "एक बार",
+"Add what it is and how much": "बताएँ यह क्या है और कितने का है"
 }

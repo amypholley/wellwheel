@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "{x}을(를) 추가했고, {y}에도 추가했어요",
 "{x}’s places here": "{x}의 장소",
 "Done {x}": "{x}에 달성",
-"Added {x}": "{x}에 추가",
+"Added {x}": "{x} 추가됨",
 "Answered {x}": "{x}에 응답됨",
 "Debt-free in {0} months": "{0}개월 후 상환 완료",
 "Debt-free in {0} month": "{0}개월 후 상환 완료",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "이번에는 안 냄",
 "Undo": "실행 취소",
 "Paid so far": "지금까지 낸 금액",
-"Still to pay": "남은 금액"
+"Still to pay": "남은 금액",
+"+ Add a one-time expense": "+ 일회성 지출 추가",
+"What is it? e.g. Birthday gift": "무엇인가요? 예: 생일 선물",
+"One-time expense": "일회성 지출",
+"One-time": "일회성",
+"Add what it is and how much": "무엇인지와 금액을 입력하세요"
 }

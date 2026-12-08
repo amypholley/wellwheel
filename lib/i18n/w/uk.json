@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "Додано: {x}, а також до {y}",
 "{x}’s places here": "Місця: {x}",
 "Done {x}": "Виконано {x}",
-"Added {x}": "Додано {x}",
+"Added {x}": "Додано: {x}",
 "Answered {x}": "Відповідь {x}",
 "Debt-free in {0} months": "Без боргів через {0} міс.",
 "Debt-free in {0} month": "Без боргів через {0} міс.",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "Цього разу не сплачую",
 "Undo": "Скасувати",
 "Paid so far": "Уже сплачено",
-"Still to pay": "Залишилося сплатити"
+"Still to pay": "Залишилося сплатити",
+"+ Add a one-time expense": "+ Додати разову витрату",
+"What is it? e.g. Birthday gift": "Що це? напр. подарунок на день народження",
+"One-time expense": "Разова витрата",
+"One-time": "Разово",
+"Add what it is and how much": "Вкажіть, що це і скільки коштує"
 }

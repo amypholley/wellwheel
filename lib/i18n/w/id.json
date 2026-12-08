@@ -2315,7 +2315,7 @@
 "{x} added, and to {y}": "{x} ditambahkan, dan juga ke {y}",
 "{x}’s places here": "Tempat di {x}",
 "Done {x}": "Tercapai {x}",
-"Added {x}": "Ditambahkan {x}",
+"Added {x}": "{x} ditambahkan",
 "Answered {x}": "Dijawab {x}",
 "Debt-free in {0} months": "lunas dalam {0} bulan",
 "Debt-free in {0} month": "lunas dalam {0} bulan",
@@ -2454,5 +2454,10 @@
 "Not paying this time": "Kali ini tidak dibayar",
 "Undo": "Urungkan",
 "Paid so far": "Sudah dibayar",
-"Still to pay": "Masih harus dibayar"
+"Still to pay": "Masih harus dibayar",
+"+ Add a one-time expense": "+ Tambah pengeluaran sekali",
+"What is it? e.g. Birthday gift": "Untuk apa? mis. kado ulang tahun",
+"One-time expense": "Pengeluaran sekali",
+"One-time": "Sekali",
+"Add what it is and how much": "Isi untuk apa dan berapa"
 }
