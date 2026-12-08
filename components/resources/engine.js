@@ -214,7 +214,7 @@ export function mountResources(root, api) {
     const now = withStat([...between(TODAY, ps[0].d), ...oneTime(preK, TODAY)]);
     { const a0 = ps[0].d, amt0 = actual(ps[0]), t0 = sumOf(periodOf(0), (r) => r.st !== 'skip'), left0 = amt0 - t0;
       if (amt0) h += `<div class="paynext"><div class="k">This paycheck · ${df(a0)}</div><div class="paynext-row"><div><span>Take-home pay</span><b>${money(amt0)}</b></div><div><span>Bills before the next one</span><b>− ${money(t0)}</b></div><div><span>${left0 >= 0 ? 'You’ll have left' : 'You’ll be short'}</span><b style="color:${left0 >= 0 ? 'var(--good)' : '#B4432F'}">${money(Math.abs(left0))}</b></div></div></div>`; }
-    if (now.length) h += `<div class="payp"><div class="payp-h"><div><b>Before your next payday</b><span class="sub">From today through ${df(dayAdd(ps[0].d, -1), { month: 'short', day: 'numeric' })}</span></div></div>${tbl(now)}${addOne(preK)}${foot(now, 0, 'Still due')}</div>`;
+    if (now.length || key(TODAY) < ps[0].k) h += `<div class="payp"><div class="payp-h"><div><b>Before your next payday</b><span class="sub">From today through ${df(dayAdd(ps[0].d, -1), { month: 'short', day: 'numeric' })}</span></div></div>${now.length ? tbl(now) : '<p class="sub" style="margin:6px 0">Nothing due before your next payday.</p>'}${addOne(preK)}${foot(now, 0, 'Still due')}</div>`;
     for (let i = 0; i < ps.length - 1; i++) {
       const a = ps[i].d, b = ps[i + 1].d, amt = actual(ps[i]), list = periodOf(i);
       h += `<div class="payp"><div class="payp-h"><div><b>${df(a)}</b>${ps[i].names.length ? `<span class="tag" data-notr>${esc(ps[i].names.join(' + '))}</span>` : ''}<span class="sub">Covers through ${df(dayAdd(b, -1), { month: 'short', day: 'numeric' })}</span></div>${thisPay(ps[i])}</div>
