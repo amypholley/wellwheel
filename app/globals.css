@@ -426,6 +426,40 @@ details.mini summary{cursor:pointer;color:var(--plum);font-weight:600}
 .ew-add input{flex:1;min-width:0}
 .ew-picked{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
 .ew-tag{border:0;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:color-mix(in srgb,var(--c) 75%,var(--ink));cursor:pointer}
+.mood-list{display:flex;flex-direction:column}
+.mood-row{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.mood-list .mood-row:first-child{border-top:0;padding-top:0}
+.mood-row.editing{opacity:.5}
+.mood-row-main{flex:1;min-width:0}
+.mood-row-act{display:flex;gap:6px;align-items:center}
+.mood-dist{display:grid;gap:6px;margin-top:14px}
+.mood-dist>div{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:14px}
+.mood-dist b{text-align:end;font-variant-numeric:tabular-nums}
+.mood-dist .hb-t{display:block;height:10px;border-radius:999px;background:var(--chip);overflow:hidden}
+.mood-dist .hb-t span{display:block;height:100%;border-radius:999px}
+.mood-chart{width:100%;height:auto;display:block;margin-top:8px}
+.mcal-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.mcal-h{font-weight:700;margin-bottom:6px}
+.mcal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mcal-g b{font-size:11px;color:var(--muted);text-align:center;font-weight:600}
+.mcal-g span{aspect-ratio:1;border-radius:7px;background:var(--chip);display:grid;place-items:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);max-height:40px}
+.mcal-g span.blank{background:none}
+.mcal-g span.fut{opacity:.4}
+.feel-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.feel-list .ew-tag{cursor:default}
+.mood-day{padding:10px 0;border-top:1px solid var(--line)}
+.mood-day:first-child{border-top:0}
+.mood-day-h{font-weight:700;margin-bottom:6px}
+.mood-day .mood-row{border-top:0;padding:4px 0}
+/* Printing the Mood page (for a therapist): only the report, no menus or buttons */
+@media print{
+  body *{visibility:hidden}
+  .mood-page,.mood-page *{visibility:visible}
+  .mood-page{position:absolute;left:0;top:0;width:100%}
+  .mood-page .no-print{display:none}
+  .mood-page .card{break-inside:avoid;box-shadow:none;border:1px solid #ddd}
+  .mood-page .mcal-g span[style],.mood-page .mood-dist .hb-t span,.mood-page .ew-tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .mood-today{display:flex;gap:12px;align-items:flex-start}
 .mood-big{font-size:40px;line-height:1}
 .mood-note{margin:6px 0 0;font-style:italic}

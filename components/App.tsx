@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { StoreProvider, useWW, View } from './store';
 import { Today, Goals, Progress, Journal, Gratitude , Pillars } from './screens';
+import { MoodPage } from './Mood';
 import { Wizard } from './Wizard';
 import { Resources } from './resources/Resources';
 import { Adventures } from './adventures/Adventures';
@@ -19,6 +20,7 @@ const TABS: [View, string, string][] = [
   ['pillars', 'My pillars', '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4.5" r="1.8"/><circle cx="12" cy="19.5" r="1.8"/><circle cx="4.5" cy="12" r="1.8"/><circle cx="19.5" cy="12" r="1.8"/><circle cx="6.7" cy="6.7" r="1.5"/><circle cx="17.3" cy="17.3" r="1.5"/><circle cx="17.3" cy="6.7" r="1.5"/><circle cx="6.7" cy="17.3" r="1.5"/>'],
   ['goals', 'Goals', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>'],
   ['progress', 'Progress', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+  ['mood', 'Mood', '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/>'],
   ['journal', 'Journal', '<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h6M9 11h4"/>'],
   ['grateful', 'Gratitude', '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
   ['portfolio', 'Portfolio', '<ellipse cx="9" cy="7" rx="4.5" ry="2"/><path d="M4.5 7v4c0 1.1 2 2 4.5 2s4.5-.9 4.5-2V7"/><ellipse cx="15" cy="14" rx="4.5" ry="2"/><path d="M10.5 14v4c0 1.1 2 2 4.5 2s4.5-.9 4.5-2v-4"/>'],
@@ -88,7 +90,7 @@ function MobileMenu() {
 function Shell() {
   const { mode, view, setView, isPlus, dayKey, lang } = useWW();
   if (mode === 'loading') return <div className="loading"><LogoWheel size={64} /></div>;
-  const screen = view === 'today' ? <Today /> : view === 'pillars' ? <Pillars /> : view === 'goals' ? <Goals /> : view === 'progress' ? <Progress />
+  const screen = view === 'today' ? <Today /> : view === 'pillars' ? <Pillars /> : view === 'goals' ? <Goals /> : view === 'progress' ? <Progress /> : view === 'mood' ? <MoodPage />
     : view === 'journal' ? <Journal /> : view === 'grateful' ? <Gratitude /> : view === 'portfolio' ? <Resources key={'portfolio' + isPlus} portfolio /> : view === 'resources' ? <Resources key={'resources' + isPlus} /> : view === 'blog' ? <Blog /> : <Adventures />;
   return (
     <>
