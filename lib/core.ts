@@ -132,7 +132,10 @@ export function seedState(): State {
     },
     partner: '', hobbies: [{ name: 'Baking', goal: 'Bake bread from scratch', note: '', photos: [], sessions: {}, example: true }],
   };
-  return { ...blankState(), goals, logs, gratitude, journal, tools: { adv } };
+  const mood: Record<string, any> = {};
+  ([[1, 4, ['Calm', 'Grateful'], 'Slow morning, coffee on the porch.'], [2, 3, ['Tired'], ''], [3, 2, ['Stressed', 'Overwhelmed'], 'Too much on my plate at work.'], [4, 4, ['Hopeful'], ''], [6, 5, ['Happy', 'Loved'], 'Family dinner, everyone laughing.']] as [number, number, string[], string][])
+    .forEach(([d, v, f, n]) => { mood[key(addDays(TODAY, -d))] = { v, f, n, ex: true }; });
+  return { ...blankState(), goals, logs, gratitude, journal, tools: { adv, mood } };
 }
 
 /* ---------- goal history by week, month, year (weeks run Sunday to Saturday) ---------- */

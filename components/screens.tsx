@@ -8,6 +8,7 @@ import { PillarReport, PlusLock } from './Plus';
 import { FeedbackButton } from './Feedback';
 import { ShareCard } from './Share';
 import { WellnessPlans } from './Plans';
+import { MoodCheckin, MoodHistory } from './Mood';
 import { FREE_CHALLENGES, FREE_PORTFOLIO, FREE_TOOLS } from '@/lib/plus';
 import { INTL_LINES, US_LINES, Line } from '@/lib/hotlines';
 import { lang, loc, t } from '@/lib/i18n';
@@ -276,6 +277,7 @@ export function Today() {
         </div>
         {S.goals.filter((g) => !g.example).length < 3 && <WellnessPlans />}
         <div className="tg-under">
+        <MoodCheckin />
         <section className="card">
           <div className="card-head"><h2>{t("Grateful today")}</h2><span className="sub">{t('{n} so far', { n: S.gratitude.length })}</span></div>
           {todays ? (<><p className="prompt" style={{ margin: 0 }}>“{todays.text}”</p><button className="linkish" style={{ marginTop: 8 }} onClick={() => act.clearTodayGratitude()}>{t("Change it")}</button></>) : (
@@ -546,6 +548,7 @@ export function Progress() {
       <header className="top"><div><div className="brand">{t("Progress")}</div><h1>{t("How it’s going")}</h1><div className="sub">{t("Your goals by week, month, and year")}</div></div></header>
       <div className="stack">
         <GoalHistory />
+        <MoodHistory />
         <section className="card"><div className="card-head"><h2>{t("Gratitude")}</h2></div><p style={{ margin: 0 }}>{t(thisMonth === 1 ? '{n} line this month, {all} all time.' : '{n} lines this month, {all} all time.', { n: thisMonth, all: S.gratitude.length })}</p></section>
         {isPlus ? <PillarReport /> : <PlusLock reason="report" title={t("Monthly pillar report")} text={t("See which pillars got your energy this month, which ones got left out, and a suggested focus for next month. Includes every 30-day challenge and all worksheets.")} />}
         <section className="card"><div className="card-head"><h2>{t("Help make WellWheel better")}</h2></div>

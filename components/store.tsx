@@ -227,7 +227,8 @@ function useStoreValue() {
         const goals = s.goals.filter((g) => !g.example);
         const logs = Object.fromEntries(Object.entries(s.logs).filter(([k]) => goals.some((g) => g.id === k)));
         const journal = Object.fromEntries(Object.entries(s.journal).filter(([, v]) => !v.example));
-        return { ...s, goals, logs, gratitude: s.gratitude.filter((x) => !x.example), journal, tools: advNoExamples(s.tools) };
+        const tools = advNoExamples(s.tools); if (tools.mood) tools.mood = Object.fromEntries(Object.entries(tools.mood).filter(([, v]: any) => !v.ex));
+        return { ...s, goals, logs, gratitude: s.gratitude.filter((x) => !x.example), journal, tools };
       });
       persist(() => db.removeExamples());
       if (S.tools.adv) persist(() => db.saveTool('adv', advNoExamples(S.tools).adv));
