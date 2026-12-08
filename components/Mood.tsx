@@ -14,17 +14,21 @@ export const MOODS: [number, string, string, string][] = [
   [4, 'Good', '🙂', '#5FA05A'],
   [5, 'Great', '😄', '#2E8B6E'],
 ];
-// Emotion wheel: seven core emotions, each with more specific feelings
-export const WHEEL: { name: string; color: string; words: string[] }[] = [
-  { name: 'Happy', color: '#E3A92B', words: ['Joyful', 'Grateful', 'Hopeful', 'Proud', 'Excited', 'Content', 'Playful', 'Confident', 'Loved', 'Energized'] },
-  { name: 'Peaceful', color: '#5FA05A', words: ['Calm', 'Relaxed', 'Safe', 'Centered', 'Rested', 'Patient', 'Accepted', 'Comforted'] },
-  { name: 'Sad', color: '#4A7FC1', words: ['Lonely', 'Hurt', 'Disappointed', 'Grieving', 'Hopeless', 'Empty', 'Guilty', 'Ashamed', 'Homesick'] },
-  { name: 'Angry', color: '#C8553D', words: ['Frustrated', 'Annoyed', 'Irritated', 'Resentful', 'Jealous', 'Betrayed', 'Disrespected', 'Bitter'] },
-  { name: 'Afraid', color: '#8E6BBF', words: ['Anxious', 'Worried', 'Nervous', 'Insecure', 'Overwhelmed', 'Helpless', 'Rejected', 'Panicked'] },
-  { name: 'Surprised', color: '#D9708F', words: ['Amazed', 'Moved', 'Curious', 'Confused', 'Shocked', 'Startled', 'Eager', 'Unsure'] },
-  { name: 'Drained', color: '#7E8794', words: ['Tired', 'Stressed', 'Burned out', 'Bored', 'Numb', 'Restless', 'Unmotivated', 'Sick'] },
+// Feelings wheel: six core emotions, then more specific feelings, then the most specific words (three rings).
+// Based on the widely used Parrott-style feelings wheel.
+type Family = { name: string; color: string; groups: [string, string[]][] };
+export const WHEEL: Family[] = [
+  { name: 'Anger', color: '#D2588F', groups: [['Rage', ['Hate', 'Hostile']], ['Exasperated', ['Agitated', 'Frustrated']], ['Irritable', ['Annoyed', 'Aggravated']], ['Envy', ['Resentful', 'Jealous']], ['Disgust', ['Contempt', 'Revolted']]] },
+  { name: 'Sadness', color: '#7D83D6', groups: [['Suffering', ['Agony', 'Hurt']], ['Sadness', ['Depressed', 'Sorrow']], ['Disappointed', ['Dismayed', 'Displeased']], ['Shameful', ['Regretful', 'Guilty']], ['Neglected', ['Isolated', 'Lonely']], ['Despair', ['Grief', 'Powerless']]] },
+  { name: 'Surprise', color: '#4FB3BF', groups: [['Stunned', ['Shocked', 'Taken aback']], ['Confused', ['Disillusioned', 'Perplexed']], ['Amazed', ['Astonished', 'Awe-struck']], ['Overcome', ['Speechless', 'Astounded']], ['Moved', ['Stimulated', 'Touched']]] },
+  { name: 'Joy', color: '#7FB55A', groups: [['Content', ['Pleased', 'Satisfied']], ['Happy', ['Amused', 'Delighted']], ['Cheerful', ['Jovial', 'Blissful']], ['Proud', ['Triumphant', 'Accomplished']], ['Optimistic', ['Eager', 'Hopeful']], ['Enthusiastic', ['Excited', 'Zeal']], ['Elation', ['Euphoric', 'Jubilant']], ['Enthralled', ['Enchanted', 'Rapture']]] },
+  { name: 'Love', color: '#D9B23A', groups: [['Affectionate', ['Romantic', 'Fondness']], ['Longing', ['Sentimental', 'Attracted']], ['Desire', ['Passion', 'Infatuation']], ['Tenderness', ['Caring', 'Compassionate']], ['Peaceful', ['Relieved', 'Calm']]] },
+  { name: 'Fear', color: '#E2735F', groups: [['Scared', ['Helpless', 'Frightened']], ['Terror', ['Hysterical', 'Panic']], ['Insecure', ['Inferior', 'Inadequate']], ['Nervous', ['Worried', 'Anxious']], ['Horror', ['Mortified', 'Dread']]] },
 ];
-// Tap a slice to see its feelings; selections show as a count on each slice
+const famWords = (g: Family) => [g.name, ...g.groups.flatMap(([m, o]) => [m, ...o])];
+export const famOfWord = (x: string) => WHEEL.findIndex((g) => famWords(g).includes(x));
+const tint = (c: string, p: number) => `color-mix(in srgb, ${c} ${p}%, #fff)`;
+
 function EmotionWheel({ f, setF }: { f: string[]; setF: (fn: (l: string[]) => string[]) => void }) {
   const { S, act } = useWW();
   const own: string[] = S.tools.moodOwn || [];
@@ -33,45 +37,94 @@ function EmotionWheel({ f, setF }: { f: string[]; setF: (fn: (l: string[]) => st
   const toggle = (x: string) => setF((l) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]));
   const addOwn = () => {
     const w = word.trim().replace(/\s+/g, ' ').slice(0, 30); if (!w) return;
-    const known = [...WHEEL.flatMap((g) => [g.name, ...g.words]), ...own].find((x) => x.toLowerCase() === w.toLowerCase() || t(x).toLowerCase() === w.toLowerCase());
-    const pick = known || w;
+    const known = [...WHEEL.flatMap(famWords), ...own].find((x) => x.toLowerCase() === w.toLowerCase() || t(x).toLowerCase() === w.toLowerCase());
     if (!known) act.saveTool('moodOwn', [...own, w]);
-    setF((l) => (l.includes(pick) ? l : [...l, pick])); setWord('');
+    const pick = known || w; setF((l) => (l.includes(pick) ? l : [...l, pick])); setWord('');
   };
-  const R = 120, r0 = 46, c = 130, n = WHEEL.length;
-  const pt = (rad: number, a: number) => [c + rad * Math.sin(a), c - rad * Math.cos(a)];
-  const arc = (i: number) => { const a0 = (i / n) * 2 * Math.PI + 0.012, a1 = ((i + 1) / n) * 2 * Math.PI - 0.012; const [x0, y0] = pt(R, a0), [x1, y1] = pt(R, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0);
-    return `M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`; };
-  const famOf = (x: string) => WHEEL.findIndex((g) => g.name === x || g.words.includes(x));
+
+  // ---- drawing ----
+  const C = 200, TAU = Math.PI * 2;
+  const P = (r: number, a: number) => [C + r * Math.sin(a), C - r * Math.cos(a)];
+  const seg = (r0: number, r1: number, a0: number, a1: number) => {
+    const g = Math.min(0.006, (a1 - a0) / 6), b0 = a0 + g, b1 = a1 - g, big = b1 - b0 > Math.PI ? 1 : 0;
+    if (a1 - a0 >= TAU - 1e-6) return `M${C} ${C - r1}A${r1} ${r1} 0 1 1 ${C - 0.01} ${C - r1}Z M${C} ${C - r0}A${r0} ${r0} 0 1 0 ${C + 0.01} ${C - r0}Z`;
+    const [x0, y0] = P(r1, b0), [x1, y1] = P(r1, b1), [x2, y2] = P(r0, b1), [x3, y3] = P(r0, b0);
+    return `M${x0} ${y0}A${r1} ${r1} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`;
+  };
+  // Text along the radius (reads outward), flipped on the left half so it's never upside down
+  const radial = (s: string, a: number, r0: number, r1: number, size: number, fill: string, bold = false) => {
+    const [x, y] = P((r0 + r1) / 2, a); let deg = (a * 180) / Math.PI - 90; if (a > Math.PI) deg += 180;
+    const avail = r1 - r0 - 8, est = s.length * size * 0.55;
+    return <text x={x} y={y} transform={`rotate(${deg} ${x} ${y})`} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={bold ? 700 : 500} fill={fill} {...(est > avail ? { textLength: avail, lengthAdjust: 'spacingAndGlyphs' } : {})}>{s}</text>;
+  };
+  const flat = (s: string, x: number, y: number, size: number, fill: string, max: number) => (
+    <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={700} fill={fill} {...(s.length * size * 0.58 > max ? { textLength: max, lengthAdjust: 'spacingAndGlyphs' } : {})}>{s}</text>);
+  const act2 = (fn: () => void) => ({ role: 'button', tabIndex: 0, onClick: fn, onKeyDown: (e: any) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } } });
+  const on = (x: string) => f.includes(x);
+  const ink = '#3B3340';
+
+  let body: any;
+  if (fam === null) {
+    // Whole wheel: each emotion's slice is sized by how many words it has. Tap anywhere on a color to zoom in.
+    const total = WHEEL.reduce((a, g) => a + g.groups.length * 2, 0); let a = 0;
+    const R0 = 30, R1 = 92, R2 = 152, R3 = 198;
+    body = WHEEL.map((g, gi) => {
+      const span = (g.groups.length * 2 / total) * TAU, a0 = a, a1 = a + span; a += span;
+      const cnt = f.filter((x) => famOfWord(x) === gi).length, mid = (a0 + a1) / 2, [cx, cy] = P((R0 + R1) / 2 + 4, mid);
+      const gs = span / g.groups.length;
+      return (
+        <g key={g.name} className="ew-fam" {...act2(() => setFam(gi))} aria-label={t(g.name)}>
+          <path d={seg(R0, R1, a0, a1)} fill={g.color} />
+          {flat(t(g.name), cx, cy, 13, '#fff', 54)}
+          {cnt > 0 && (() => { const [bx, by] = P(R1 - 10, mid); return <><circle cx={bx} cy={by} r="9" fill="#fff" /><text x={bx} y={by} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill={g.color}>{cnt}</text></>; })()}
+          {g.groups.map(([m, outs], mi) => { const m0 = a0 + mi * gs, m1 = m0 + gs, os = gs / outs.length;
+            return (<g key={m}>
+              <path d={seg(R1, R2, m0, m1)} fill={on(m) ? g.color : tint(g.color, 55)} />
+              {radial(t(m), (m0 + m1) / 2, R1, R2, 10, on(m) ? '#fff' : ink)}
+              {outs.map((o, oi) => { const o0 = m0 + oi * os, o1 = o0 + os; return (<g key={o}>
+                <path d={seg(R2, R3, o0, o1)} fill={on(o) ? g.color : tint(g.color, 30)} />
+                {radial(t(o), (o0 + o1) / 2, R2, R3, 8.5, on(o) ? '#fff' : ink)}</g>); })}
+            </g>); })}
+        </g>);
+    });
+    body = <>{body}<circle cx={C} cy={C} r={R0 - 2} fill="var(--surface)" />{flat(t('Tap a color'), C, C - 6, 9, 'var(--muted)', 50)}{flat(t('to zoom in'), C, C + 6, 9, 'var(--muted)', 50)}</>;
+  } else {
+    // Zoomed in on one emotion: its feelings fill the circle, big enough to tap. Tap a word to pick it.
+    const g = WHEEL[fam], R0 = 44, R1 = 124, R2 = 198, gs = TAU / g.groups.length;
+    body = <>
+      {g.groups.map(([m, outs], mi) => { const m0 = mi * gs, m1 = m0 + gs, os = gs / outs.length;
+        return (<g key={m}>
+          <g className="ew-word" {...act2(() => toggle(m))} aria-pressed={on(m)} aria-label={t(m)}>
+            <path d={seg(R0, R1, m0, m1)} fill={on(m) ? g.color : tint(g.color, 55)} />{radial(t(m), (m0 + m1) / 2, R0, R1, 13, on(m) ? '#fff' : ink, true)}</g>
+          {outs.map((o, oi) => { const o0 = m0 + oi * os, o1 = o0 + os; return (
+            <g key={o} className="ew-word" {...act2(() => toggle(o))} aria-pressed={on(o)} aria-label={t(o)}>
+              <path d={seg(R1, R2, o0, o1)} fill={on(o) ? g.color : tint(g.color, 28)} />{radial(t(o), (o0 + o1) / 2, R1, R2, 12, on(o) ? '#fff' : ink)}</g>); })}
+        </g>); })}
+      <g className="ew-word" {...act2(() => toggle(g.name))} aria-pressed={on(g.name)} aria-label={t(g.name)}>
+        <circle cx={C} cy={C} r={R0 - 2} fill={on(g.name) ? g.color : tint(g.color, 80)} />{flat(t(g.name), C, C, 14, '#fff', 72)}</g>
+    </>;
+  }
   return (
     <div className="ewheel">
-      <svg viewBox="0 0 260 260" role="group" aria-label={t('Emotion wheel')}>
-        {WHEEL.map((g, i) => { const mid = ((i + 0.5) / n) * 2 * Math.PI, [tx, ty] = pt((R + r0) / 2, mid), cnt = f.filter((x) => famOf(x) === i).length;
-          return (
-            <g key={g.name} className={`ew-slice ${fam === i ? 'on' : ''}`} role="button" tabIndex={0} aria-pressed={fam === i} aria-label={t(g.name)}
-              onClick={() => setFam(fam === i ? null : i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFam(fam === i ? null : i); } }}>
-              <path d={arc(i)} fill={g.color} />
-              <text x={tx} y={ty + 4} textAnchor="middle" {...(t(g.name).length > 10 ? { textLength: 66, lengthAdjust: 'spacingAndGlyphs' } : {})}>{t(g.name)}</text>
-              {cnt > 0 && <><circle cx={pt(R - 8, mid)[0]} cy={pt(R - 8, mid)[1]} r="9" fill="#fff" /><text className="ew-cnt" x={pt(R - 8, mid)[0]} y={pt(R - 8, mid)[1] + 4} textAnchor="middle" style={{ fill: g.color }}>{cnt}</text></>}
-            </g>); })}
-        {(() => { const mid = fam === null ? t('Tap a feeling') : t(WHEEL[fam].name); return <text className="ew-mid" x={c} y={c + 4} textAnchor="middle" {...(mid.length > 12 ? { textLength: 82, lengthAdjust: 'spacingAndGlyphs' } : {})}>{mid}</text>; })()}
-      </svg>
+      <svg viewBox="0 0 400 400" role="group" aria-label={t('Emotion wheel')}>{body}</svg>
+      {fam !== null && <div className="ew-nav"><button className="linkish" onClick={() => setFam(null)}>‹ {t('All emotions')}</button><span className="sub">{t('Tap any word that fits. Tap again to undo.')}</span></div>}
       {fam !== null && (
         <div className="chips ew-words" style={{ ['--c' as any]: WHEEL[fam].color }}>
-          {[WHEEL[fam].name, ...WHEEL[fam].words].map((x) => <button key={x} className="chip" aria-pressed={f.includes(x)} onClick={() => toggle(x)}>{t(x)}</button>)}
+          {famWords(WHEEL[fam]).map((x) => <button key={x} className="chip" aria-pressed={on(x)} onClick={() => toggle(x)}>{t(x)}</button>)}
         </div>
       )}
       {own.length > 0 && <><div className="lbl" style={{ marginTop: 10 }}>{t('My own words')}</div>
-        <div className="chips">{own.map((x) => <button key={x} className="chip" aria-pressed={f.includes(x)} onClick={() => toggle(x)} data-notr>{x}</button>)}</div></>}
+        <div className="chips">{own.map((x) => <button key={x} className="chip" aria-pressed={on(x)} onClick={() => toggle(x)} data-notr>{x}</button>)}</div></>}
       <form className="row ew-add" onSubmit={(e) => { e.preventDefault(); addOwn(); }}>
         <input type="text" value={word} maxLength={30} placeholder={t('Name it in your own words')} aria-label={t('Add your own feeling')} onChange={(e) => setWord(e.target.value)} />
         <button className="btn small" type="submit">{t('Add')}</button>
       </form>
-      {f.length > 0 && <div className="ew-picked"><span className="sub">{t('You picked:')}</span> {f.map((x) => { const i = famOf(x); return (
+      {f.length > 0 && <div className="ew-picked"><span className="sub">{t('You picked:')}</span> {f.map((x) => { const i = famOfWord(x); return (
         <button key={x} className="ew-tag" style={{ ['--c' as any]: i >= 0 ? WHEEL[i].color : 'var(--plum)' }} onClick={() => toggle(x)} aria-label={t('Remove {x}', { x: t(x) })}>{t(x)} ×</button>); })}</div>}
     </div>
   );
 }
+
 const moodOf = (v: number) => MOODS.find((m) => m[0] === v) || MOODS[2];
 const useMood = () => { const { S } = useWW(); return (S.tools.mood || {}) as Record<string, MoodEntry>; };
 const topOf = (lists: (string[] | undefined)[], n = 3) => {
