@@ -54,8 +54,52 @@ const BIBLE_PLANS = [['John', 'Gospel of John', 21, 'John'], ['Mark', 'Gospel of
 const OT = [['Genesis', 50], ['Exodus', 40], ['Leviticus', 27], ['Numbers', 36], ['Deuteronomy', 34], ['Joshua', 24], ['Judges', 21], ['Ruth', 4], ['1 Samuel', 31], ['2 Samuel', 24], ['1 Kings', 22], ['2 Kings', 25], ['1 Chronicles', 29], ['2 Chronicles', 36], ['Ezra', 10], ['Nehemiah', 13], ['Esther', 10], ['Job', 42], ['Psalms', 150], ['Proverbs', 31], ['Ecclesiastes', 12], ['Song of Solomon', 8], ['Isaiah', 66], ['Jeremiah', 52], ['Lamentations', 5], ['Ezekiel', 48], ['Daniel', 12], ['Hosea', 14], ['Joel', 3], ['Amos', 9], ['Obadiah', 1], ['Jonah', 4], ['Micah', 7], ['Nahum', 3], ['Habakkuk', 3], ['Zephaniah', 3], ['Haggai', 2], ['Zechariah', 14], ['Malachi', 4]];
 const NT = [['Matthew', 28], ['Mark', 16], ['Luke', 24], ['John', 21], ['Acts', 28], ['Romans', 16], ['1 Corinthians', 16], ['2 Corinthians', 13], ['Galatians', 6], ['Ephesians', 6], ['Philippians', 4], ['Colossians', 4], ['1 Thessalonians', 5], ['2 Thessalonians', 3], ['1 Timothy', 6], ['2 Timothy', 4], ['Titus', 3], ['Philemon', 1], ['Hebrews', 13], ['James', 5], ['1 Peter', 5], ['2 Peter', 3], ['1 John', 5], ['2 John', 1], ['3 John', 1], ['Jude', 1], ['Revelation', 22]];
 const BOOKS = [...OT, ...NT];
+// Sacred texts from many traditions, for the reading tracker. Each: [id, name, sections, unit word, section names?]
+// Bible books use their own names as ids (so earlier progress keeps working).
+const DEUTERO = [['Tobit', 14], ['Judith', 16], ['Wisdom', 19], ['Sirach', 51], ['Baruch', 6], ['1 Maccabees', 16], ['2 Maccabees', 15]];
+const HEBREW = { Genesis: 'Bereshit', Exodus: 'Shemot', Leviticus: 'Vayikra', Numbers: 'Bamidbar', Deuteronomy: 'Devarim', Psalms: 'Tehillim', Proverbs: 'Mishlei', Ecclesiastes: 'Kohelet', 'Song of Solomon': 'Shir HaShirim', Lamentations: 'Eichah' };
+const SURAHS = ['Al-Fatiha', 'Al-Baqarah', 'Al Imran', 'An-Nisa', 'Al-Maidah', 'Al-Anam', 'Al-Araf', 'Al-Anfal', 'At-Tawbah', 'Yunus', 'Hud', 'Yusuf', 'Ar-Rad', 'Ibrahim', 'Al-Hijr', 'An-Nahl', 'Al-Isra', 'Al-Kahf', 'Maryam', 'Ta-Ha', 'Al-Anbiya', 'Al-Hajj', 'Al-Muminun', 'An-Nur', 'Al-Furqan', 'Ash-Shuara', 'An-Naml', 'Al-Qasas', 'Al-Ankabut', 'Ar-Rum', 'Luqman', 'As-Sajdah', 'Al-Ahzab', 'Saba', 'Fatir', 'Ya-Sin', 'As-Saffat', 'Sad', 'Az-Zumar', 'Ghafir', 'Fussilat', 'Ash-Shura', 'Az-Zukhruf', 'Ad-Dukhan', 'Al-Jathiyah', 'Al-Ahqaf', 'Muhammad', 'Al-Fath', 'Al-Hujurat', 'Qaf', 'Adh-Dhariyat', 'At-Tur', 'An-Najm', 'Al-Qamar', 'Ar-Rahman', 'Al-Waqiah', 'Al-Hadid', 'Al-Mujadila', 'Al-Hashr', 'Al-Mumtahanah', 'As-Saff', 'Al-Jumuah', 'Al-Munafiqun', 'At-Taghabun', 'At-Talaq', 'At-Tahrim', 'Al-Mulk', 'Al-Qalam', 'Al-Haqqah', 'Al-Maarij', 'Nuh', 'Al-Jinn', 'Al-Muzzammil', 'Al-Muddaththir', 'Al-Qiyamah', 'Al-Insan', 'Al-Mursalat', 'An-Naba', 'An-Naziat', 'Abasa', 'At-Takwir', 'Al-Infitar', 'Al-Mutaffifin', 'Al-Inshiqaq', 'Al-Buruj', 'At-Tariq', 'Al-Ala', 'Al-Ghashiyah', 'Al-Fajr', 'Al-Balad', 'Ash-Shams', 'Al-Layl', 'Ad-Duha', 'Ash-Sharh', 'At-Tin', 'Al-Alaq', 'Al-Qadr', 'Al-Bayyinah', 'Az-Zalzalah', 'Al-Adiyat', 'Al-Qariah', 'At-Takathur', 'Al-Asr', 'Al-Humazah', 'Al-Fil', 'Quraysh', 'Al-Maun', 'Al-Kawthar', 'Al-Kafirun', 'An-Nasr', 'Al-Masad', 'Al-Ikhlas', 'Al-Falaq', 'An-Nas'];
+const BOM = [['1 Nephi', 22], ['2 Nephi', 33], ['Jacob', 7], ['Enos', 1], ['Jarom', 1], ['Omni', 1], ['Words of Mormon', 1], ['Mosiah', 29], ['Alma', 63], ['Helaman', 16], ['3 Nephi', 30], ['4 Nephi', 1], ['Mormon', 9], ['Ether', 15], ['Moroni', 10]];
+const TEXT_GROUPS = [
+  ['Hebrew Bible / Old Testament', OT.map(([b, n]) => [b, b, n, 'chapter'])],
+  ['New Testament', NT.map(([b, n]) => [b, b, n, 'chapter'])],
+  ['Catholic & Orthodox books', DEUTERO.map(([b, n]) => [b, b, n, 'chapter'])],
+  ['Judaism', [['avot', 'Pirkei Avot (Ethics of the Fathers)', 6, 'chapter']]],
+  ['Islam', [['quran-juz', 'Quran, by juz (30 parts)', 30, 'juz'], ['quran-surah', 'Quran, by surah', 114, 'surah', SURAHS], ['nawawi40', 'An-Nawawi’s Forty Hadith', 42, 'hadith']]],
+  ['Hinduism', [['gita', 'Bhagavad Gita', 18, 'chapter'], ['upanishads', 'The principal Upanishads', 11, 'Upanishad', ['Isha', 'Kena', 'Katha', 'Prashna', 'Mundaka', 'Mandukya', 'Taittiriya', 'Aitareya', 'Chandogya', 'Brihadaranyaka', 'Shvetashvatara']], ['ramayana', 'Ramayana (Valmiki)', 7, 'book', ['Bala Kanda', 'Ayodhya Kanda', 'Aranya Kanda', 'Kishkindha Kanda', 'Sundara Kanda', 'Yuddha Kanda', 'Uttara Kanda']], ['yogasutras', 'Yoga Sutras of Patanjali', 4, 'chapter', ['Samadhi Pada', 'Sadhana Pada', 'Vibhuti Pada', 'Kaivalya Pada']]]],
+  ['Buddhism', [['dhammapada', 'Dhammapada', 26, 'chapter'], ['diamond', 'Diamond Sutra', 32, 'section'], ['lotus', 'Lotus Sutra', 28, 'chapter']]],
+  ['Sikhism', [['japji', 'Japji Sahib', 40, 'part', ['Mool Mantar', ...Array.from({ length: 38 }, (_, i) => `Pauri ${i + 1}`), 'Salok']], ['sggs', 'Sri Guru Granth Sahib', 1430, 'ang']]],
+  ['Latter-day Saints', [...BOM.map(([b, n]) => [b, `Book of Mormon: ${b}`, n, 'chapter']), ['dc', 'Doctrine and Covenants', 138, 'section']]],
+  ['Baháʼí Faith', [['hw-arabic', 'The Hidden Words (Arabic)', 71, 'verse'], ['hw-persian', 'The Hidden Words (Persian)', 82, 'verse'], ['aqdas', 'Kitáb-i-Aqdas', 190, 'paragraph']]],
+  ['Jainism', [['tattvartha', 'Tattvartha Sutra', 10, 'chapter']]],
+  ['Taoism', [['taote', 'Tao Te Ching', 81, 'chapter'], ['zhuangzi', 'Zhuangzi (Inner Chapters)', 7, 'chapter']]],
+  ['Confucianism', [['analects', 'Analects of Confucius', 20, 'book']]],
+  ['Shinto', [['kojiki', 'Kojiki', 3, 'volume']]],
+];
+const TEXTS = Object.fromEntries(TEXT_GROUPS.flatMap(([g, l]) => l.map(([id, name, n, unit, names]) => [id, { id, name, n, unit, names, group: g }])));
+// Your tradition shapes the examples, quick picks and a few words (e.g. "prayer" or "reflection"). Nothing is required.
+// [id, name, quick picks, example reference, speaker example, believes in God (for wording)]
+const TRADS = [
+  ['christian', 'Christian', ['John', 'Psalms30', 'Proverbs', 'Mark', 'Philippians', 'Romans'], 'Joshua 1:9', 'Pastor Mike, Grace Church', 'god'],
+  ['catholic', 'Catholic', ['Mark', 'John', 'Psalms30', 'Wisdom', 'Sirach', 'Tobit'], 'Psalm 23', 'Fr. Joseph, St. Mary’s', 'god'],
+  ['orthodox', 'Orthodox Christian', ['John', 'Psalms30', 'Sirach', 'Wisdom', 'Matthew'], 'Psalm 51', 'Fr. Nicholas, St. George', 'god'],
+  ['jewish', 'Jewish', ['Genesis', 'Exodus', 'Psalms30', 'Proverbs', 'avot'], 'Psalm 23 (Tehillim 23)', 'Rabbi Cohen, Temple Beth El', 'god'],
+  ['muslim', 'Muslim', ['quran-juz', 'quran-surah', 'nawawi40'], 'Quran 2:286', 'Imam Ahmed, Friday khutbah', 'god'],
+  ['hindu', 'Hindu', ['gita', 'upanishads', 'ramayana', 'yogasutras'], 'Bhagavad Gita 2:47', 'Swami ji, Sunday satsang', 'divine'],
+  ['buddhist', 'Buddhist', ['dhammapada', 'diamond', 'lotus'], 'Dhammapada, verse 1', 'Dharma talk, Zen center', ''],
+  ['sikh', 'Sikh', ['japji', 'sggs'], 'Japji Sahib, Pauri 1', 'Katha at the gurdwara', 'god'],
+  ['lds', 'Latter-day Saint', ['1 Nephi', 'Alma', 'dc', 'John'], 'Alma 37:6', 'Sacrament meeting talk', 'god'],
+  ['bahai', 'Baháʼí', ['hw-arabic', 'hw-persian', 'aqdas'], 'The Hidden Words (Arabic) 1', 'Devotional gathering', 'god'],
+  ['jain', 'Jain', ['tattvartha'], 'Tattvartha Sutra 1.1', 'Pravachan at the derasar', ''],
+  ['taoist', 'Taoist', ['taote', 'zhuangzi'], 'Tao Te Ching, chapter 8', 'A teacher or study group', ''],
+  ['confucian', 'Confucian', ['analects'], 'Analects 2.4', 'A teacher or study group', ''],
+  ['shinto', 'Shinto', ['kojiki'], 'Kojiki, volume 1', 'A visit to the shrine', ''],
+  ['sbnr', 'Spiritual but not religious', ['taote', 'dhammapada', 'gita', 'Psalms30'], 'A line that moves me', 'A podcast, book, or teacher', ''],
+  ['other', 'Something else', [], 'A passage that matters to me', 'A teacher, community, or podcast', ''],
+];
+const tradOf = (id) => TRADS.find((x) => x[0] === id);
 const biblePlan = (id) => BIBLE_PLANS.find((p) => p[0] === id) || (BOOKS.find((b) => b[0] === id) ? [id, id, BOOKS.find((b) => b[0] === id)[1], id] : BIBLE_PLANS[0]);
-const STUDY_QS = ['What does this passage say? Retell it in your own words.', 'What does it show me about God?', 'What does it show me about people, or about me?', 'Is there a promise to hold, a command to follow, or a warning to heed?', 'How can I live this out this week?'];
+const studyQs = (god) => ['What does this passage say? Retell it in your own words.', god === 'god' ? 'What does it show me about God?' : god === 'divine' ? 'What does it show me about the Divine?' : 'What does it teach about living wisely?', 'What does it show me about people, or about me?', god ? 'Is there a promise to hold, a command to follow, or a warning to heed?' : 'Is there a teaching to hold onto, a practice to try, or a warning to heed?', 'How can I live this out this week?'];
 
 const STRENGTHS = ['Curious', 'Creative', 'Organized', 'Patient', 'Kind', 'Brave', 'Honest', 'Funny', 'Hardworking', 'Good listener', 'Leader', 'Problem solver', 'Encourager', 'Adaptable', 'Detail-oriented', 'Calm under pressure', 'Generous', 'Disciplined'];
 const LEARN_TYPES = ['Book', 'Course', 'Podcast', 'Skill', 'Class', 'Videos'];
@@ -242,35 +286,77 @@ export function makeMore(h) {
     },
   };
 
-  /* ---------- Bible study ---------- */
-  const bibleReading = () => { const r = getP('bible.reading'); if (Array.isArray(r)) return r; const old = getP('bible.plan'); return old ? [old] : ['John']; };
+  /* ---------- Scripture & sacred texts (was the Bible Study Workbook; data stays under "bible") ---------- */
+  // No tradition chosen yet, but already reading the Bible: treat as Christian (nothing is saved until they choose)
+  const tradId = () => getP('bible.trad') || (getP('bible.read') || getP('bible.reading') ? 'christian' : '');
+  const trad = () => tradOf(tradId()) || ['', '', ['John', 'Psalms30', 'quran-juz', 'gita', 'dhammapada', 'taote'], 'John 3:16, Quran 2:286, Gita 2:47', 'A teacher, community, or podcast', 'god'];
+  const ownTexts = () => getP('bible.custom') || [];
+  const textPlan = (id) => {
+    const bp = BIBLE_PLANS.find((p) => p[0] === id);
+    if (bp) return { id, name: bp[1], n: bp[2], unit: 'chapter', ref: (c) => `${bp[3]} ${c}` };
+    const tx = TEXTS[id];
+    if (tx) {
+      const bible = /Testament|Catholic/.test(tx.group), heb = tradId() === 'jewish' && HEBREW[id];
+      const name = heb ? `${HEBREW[id]} (${id})` : tx.name;
+      const ref = (c) => (id === 'quran-surah' ? `Surah ${c} (${SURAHS[c - 1]})` : tx.names ? tx.names[c - 1] : bible || BOM.some((x) => x[0] === id) ? `${heb ? HEBREW[id] : id} ${c}` : `${tx.name}, ${tx.unit} ${c}`);
+      return { id, name, n: tx.n, unit: tx.unit, names: id === 'quran-surah' ? null : tx.names, tip: id === 'quran-surah' ? SURAHS : null, ref };
+    }
+    const own = ownTexts().find((x) => x.id === id);
+    if (own) return { id, name: own.name, n: own.n, unit: 'part', ref: (c) => `${own.name}, part ${c}` };
+    return null;
+  };
+  // The texts on your list. Before a list was ever saved: anything you've made progress in, or a first pick for your tradition.
+  const bibleReading = () => {
+    const r = getP('bible.reading'); if (Array.isArray(r)) return r;
+    const old = getP('bible.plan'); if (old) return [old];
+    const started = Object.keys(getP('bible.read') || {}).filter((k) => (getP(`bible.read.${k}`) || []).length);
+    if (started.length) return started;
+    const t = tradOf(tradId()); return t ? t[2].slice(0, 1) : getP('bible.trad') ? [] : ['John'];
+  };
+  const BIG = 150; // longer than this: track "how far I've read" instead of a button per section
   const BIBLE = {
     render() {
-      const reading = bibleReading();
-      const books = reading.map((id) => { const pl = biblePlan(id), read = getP(`bible.read.${pl[0]}`) || []; return { pl, read, nxt: Array.from({ length: pl[2] }, (_, i) => i + 1).find((c) => !read.includes(c)) }; });
+      const tr = trad(), god = tr[5], tid = tradId();
+      const reading = bibleReading().filter((id) => textPlan(id));
+      const books = reading.map((id) => { const pl = textPlan(id); const big = pl.n > BIG; const read = big ? Array.from({ length: Math.min(pl.n, num(getP(`bible.cnt.${id}`))) }, (_, i) => i + 1) : getP(`bible.read.${id}`) || []; return { pl, big, read, nxt: Array.from({ length: pl.n }, (_, i) => i + 1).find((c) => !read.includes(c)) }; });
       const cur = books.find((x) => x.nxt) || books[0];
       const vs = getP('bible.verses') || [];
-      const bookCard = ({ pl, read, nxt }) => `<div class="bbook"><div class="card-head" style="margin:0 0 6px"><b>${esc(pl[1])}</b><span class="row" style="gap:4px;align-items:center"><span class="sub" ${nxt ? '' : 'style="color:var(--good);font-weight:600"'}>${nxt ? `${read.length} of ${pl[2]}` : '✓ Finished'}</span><button class="x" data-r="brm" data-v="${esc(pl[0])}" aria-label="Remove ${esc(pl[1])} from my list">×</button></span></div>
-        <div class="bar" style="height:8px;margin:0 0 10px"><span style="width:${(read.length / pl[2]) * 100}%;background:${P.spiritual.color}"></span></div>
-        <div class="chips">${Array.from({ length: pl[2] }, (_, i) => i + 1).map((c) => `<button class="chip" style="min-width:42px;justify-content:center" data-r="bch" data-p="${esc(pl[0])}" data-v="${c}" aria-pressed="${read.includes(c)}" aria-label="${esc(pl[3])} chapter ${c}">${c}</button>`).join('')}</div>
-        ${nxt ? `<p class="hint" style="margin-bottom:0">Next up: <b>${esc(pl[3])} ${nxt}</b></p>` : ''}</div>`;
+      const unitPl = (u, n) => (n === 1 ? u : u === 'juz' ? 'juz' : u === 'hadith' ? 'hadith' : u + 's');
+      const bookCard = ({ pl, big, read, nxt }) => `<div class="bbook"><div class="card-head" style="margin:0 0 6px"><b data-notr>${esc(pl.name)}</b><span class="row" style="gap:4px;align-items:center"><span class="sub" ${nxt ? '' : 'style="color:var(--good);font-weight:600"'}>${nxt ? `${read.length} / ${pl.n} <span>${unitPl(pl.unit, pl.n)}</span>` : '✓ Finished'}</span><button class="x" data-r="brm" data-v="${esc(pl.id)}" aria-label="Remove ${esc(pl.name)} from my list">×</button></span></div>
+        <div class="bar" style="height:8px;margin:0 0 10px"><span style="width:${(read.length / pl.n) * 100}%;background:${P.spiritual.color}"></span></div>
+        ${big ? `<label class="lbl" style="font-weight:600">How far I’ve read <span class="sub" style="font-weight:400">(${unitPl(pl.unit, 2)} 1–${pl.n})</span></label><div style="max-width:160px">${inp(`bible.cnt.${pl.id}`, { type: 'number', ph: '0', rr: true })}</div>`
+          : `<div class="chips">${Array.from({ length: pl.n }, (_, i) => i + 1).map((c) => `<button class="chip" style="min-width:42px;justify-content:center" data-notr data-r="bch" data-p="${esc(pl.id)}" data-v="${c}" aria-pressed="${read.includes(c)}" aria-label="${esc(pl.ref(c))}"${pl.tip ? ` title="${esc(pl.tip[c - 1])}"` : ''}>${pl.names ? esc(pl.names[c - 1]) : c}</button>`).join('')}</div>`}
+        ${nxt ? `<p class="hint" style="margin-bottom:0">Next up: <b data-notr>${esc(pl.ref(nxt))}</b></p>` : ''}</div>`;
+      // The tradition's own texts come first in the list; everything else is still there
+      const mine = { christian: ['Hebrew Bible / Old Testament', 'New Testament'], catholic: ['New Testament', 'Hebrew Bible / Old Testament', 'Catholic & Orthodox books'], orthodox: ['New Testament', 'Hebrew Bible / Old Testament', 'Catholic & Orthodox books'], jewish: ['Hebrew Bible / Old Testament', 'Judaism'], muslim: ['Islam'], hindu: ['Hinduism'], buddhist: ['Buddhism'], sikh: ['Sikhism'], lds: ['Latter-day Saints', 'New Testament', 'Hebrew Bible / Old Testament'], bahai: ['Baháʼí Faith'], jain: ['Jainism'], taoist: ['Taoism'], confucian: ['Confucianism'], shinto: ['Shinto'] }[tid] || [];
+      const groups = [...TEXT_GROUPS.filter(([g]) => mine.includes(g)).sort((a, b) => mine.indexOf(a[0]) - mine.indexOf(b[0])), ...TEXT_GROUPS.filter(([g]) => !mine.includes(g))];
+      const label = (id, name, n, unit) => `${tid === 'jewish' && HEBREW[id] ? `${HEBREW[id]} (${id})` : name} (${n} ${unitPl(unit, n)})`;
+      const picks = tr[2].filter((id) => textPlan(id) && !reading.includes(id));
+      const goalTitle = { christian: 'Read my Bible', catholic: 'Read my Bible', orthodox: 'Read my Bible', jewish: 'Read Torah or Tanakh', muslim: 'Read the Quran', hindu: 'Read the Gita or scripture', sikh: 'Read Gurbani', lds: 'Read the scriptures' }[tid] || 'Read a sacred or spiritual text';
+      const ownForm = ui.bOwn ? `<form class="row ew-add" data-r-form="bown" style="flex-wrap:wrap"><input type="text" id="bo-name" maxlength="60" placeholder="Name of the text" aria-label="Name of the text" style="flex:2;min-width:160px"><input type="number" id="bo-n" min="1" max="2000" inputmode="numeric" placeholder="How many parts" aria-label="How many chapters or parts" style="flex:1;min-width:110px"><button class="btn primary small" type="submit">Add</button><button type="button" class="linkish" data-r="bownx">Cancel</button></form>` : '';
       return `<div class="stack">
-    ${card('Books I’m reading', `${books.length ? `<p class="sub" style="margin-top:0">Tap a chapter when you’ve read it.</p>${books.map(bookCard).join('')}` : '<p class="empty" style="margin-top:0">Add a book below to start reading.</p>'}
-      <label class="lbl" for="bb-add" style="margin-top:14px">Add a book</label>
-      <select id="bb-add" data-bible-add><option value="">Choose a book…</option>${[['Old Testament', OT], ['New Testament', NT]].map(([g, l]) => `<optgroup label="${g}">${l.map(([bk, n]) => `<option value="${esc(bk)}" ${reading.includes(bk) ? 'disabled' : ''}>${esc(bk)} (${n} chapter${n === 1 ? '' : 's'})${reading.includes(bk) ? ' ✓' : ''}</option>`).join('')}</optgroup>`).join('')}</select>
-      ${goalBtn({ pillar: 'spiritual', title: 'Read my Bible', type: 'habit', count: 1, per: 'day', unit: 'chapters', months: 2 }, 'Add a daily reading goal')}`)}
-    ${card('Study a passage (SOAP)', `<p class="sub" style="margin-top:0">A simple way to study: Scripture, Observation, Application, Prayer.</p>
-      ${lbl('Passage', 1)}${inp('bible.draft.ref', { ph: cur ? `e.g. ${cur.pl[3]} ${cur.nxt || 1}` : 'e.g. John 3' })}
-      ${lbl('<span class="letter">S</span>Scripture: the verse that stood out')}${area('bible.draft.s', 'Write it out word for word', 2)}
+    ${card('My tradition', `<p class="sub" style="margin-top:0">Optional. It picks texts and examples that fit you. Every text from every tradition is still here for anyone to read.</p>
+      <select data-b="bible.trad" data-rr aria-label="My tradition"><option value="">Choose (optional)</option>${TRADS.map(([id, name]) => `<option value="${id}" ${tid === id ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>`)}
+    ${card('Texts I’m reading', `${books.length ? `<p class="sub" style="margin-top:0">Tap each part when you’ve read it.</p>${books.map(bookCard).join('')}` : '<p class="empty" style="margin-top:0">Add a text below to start reading.</p>'}
+      ${picks.length ? `<label class="lbl" style="margin-top:14px">Quick picks</label><div class="chips">${picks.map((id) => `<button class="chip" data-r="badd" data-v="${esc(id)}" data-notr>+ ${esc(textPlan(id).name)}</button>`).join('')}</div>` : ''}
+      <label class="lbl" for="bb-add" style="margin-top:14px">Add a text</label>
+      <select id="bb-add" data-bible-add><option value="">Choose a text…</option>${groups.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([id, name, n, unit]) => `<option value="${esc(id)}" ${reading.includes(id) ? 'disabled' : ''} data-notr>${esc(label(id, name, n, unit))}${reading.includes(id) ? ' ✓' : ''}</option>`).join('')}</optgroup>`).join('')}
+        ${ownTexts().length ? `<optgroup label="My own texts">${ownTexts().map((x) => `<option value="${esc(x.id)}" ${reading.includes(x.id) ? 'disabled' : ''} data-notr>${esc(x.name)} (${x.n})${reading.includes(x.id) ? ' ✓' : ''}</option>`).join('')}</optgroup>` : ''}
+        <option value="__own">+ Add my own text…</option></select>
+      ${ownForm}
+      ${goalBtn({ pillar: 'spiritual', title: goalTitle, type: 'habit', count: 1, per: 'day', unit: tid === 'muslim' ? 'pages' : tid === 'sikh' ? 'times' : 'chapters', months: 2 }, 'Add a daily reading goal')}`)}
+    ${card(god === 'god' && ['christian', 'catholic', 'orthodox', 'lds', ''].includes(tid) ? 'Study a passage (SOAP)' : 'Study a passage', `<p class="sub" style="margin-top:0">${god ? 'A simple way to study: Scripture, Observation, Application, Prayer.' : 'A simple way to study: the passage, what you notice, how it applies, and a reflection.'}</p>
+      ${lbl('Passage', 1)}${inp('bible.draft.ref', { ph: cur ? `e.g. ${cur.pl.ref(cur.nxt || 1)}` : `e.g. ${tr[3]}` })}
+      ${lbl(`<span class="letter">S</span>${god ? 'Scripture: the verse that stood out' : 'Sacred text: the line that stood out'}`)}${area('bible.draft.s', 'Write it out word for word', 2)}
       ${lbl('<span class="letter">O</span>Observation: what does it say?')}${area('bible.draft.o', 'Who, what, when, where, why?', 2)}
       ${lbl('<span class="letter">A</span>Application: how does it apply to my life?')}${area('bible.draft.a', '', 2)}
-      ${lbl('<span class="letter">P</span>Prayer')}${area('bible.draft.p', 'A short prayer in response', 2)}
+      ${lbl(`<span class="letter">P</span>${god ? 'Prayer' : 'Reflection'}`)}${area('bible.draft.p', god ? 'A short prayer in response' : 'A short reflection or intention', 2)}
       ${saveBtn('bible', 'Save study')}`)}
-    ${card('Sermon & study notes', `<p style="margin-top:0">Taking notes at church, in a Bible study, or from a podcast? They have their own page now.</p><button class="btn" data-r="opentool" data-v="sermons">Open Sermon & Study Notes →</button>`)}
-    ${card('Questions to ask any passage', `<ol class="principles">${STUDY_QS.map((q) => `<li>${q}</li>`).join('')}</ol>`)}
-    ${card('Memory verses', `<form class="stack" style="gap:8px" data-r-form="bverse"><input type="text" id="bv-ref" placeholder="Reference, e.g. Joshua 1:9" aria-label="Verse reference"><textarea id="bv-txt" rows="2" placeholder="The verse" aria-label="Verse text"></textarea><button class="btn primary" type="submit" style="align-self:flex-start">Add verse</button></form>
-      ${vs.map((v, i) => `<div class="bk ${v.m ? 'done' : ''}"><button class="bkchk" data-r="bmem" data-i="${i}" aria-pressed="${!!v.m}" aria-label="Mark memorized">${v.m ? '✓' : ''}</button><div class="bkmain"><div class="bkt">${esc(v.r)}</div>${v.t ? `<p style="margin:4px 0 0">${esc(v.t)}</p>` : ''}${v.m ? '<div class="sk-meta"><span class="tag used">Memorized</span></div>' : ''}</div><button class="x" data-r="del" data-path="bible.verses" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}`)}
-    ${card('Past studies', entriesList('bible', (e) => `${e.ref ? `<p class="prompt" style="margin:0 0 4px;font-size:15px">${esc(e.ref)}</p>` : ''}${kv('Scripture', e.s)}${kv('Application', e.a)}${kv('Prayer', e.p)}`, 'Your studies will show up here.'))}</div>`;
+    ${card('Sermon, talk & study notes', `<p style="margin-top:0">Taking notes at a service, a study group, a class, or from a podcast? They have their own page.</p><button class="btn" data-r="opentool" data-v="sermons">Open Sermon, Talk & Study Notes →</button>`)}
+    ${card('Questions to ask any passage', `<ol class="principles">${studyQs(god).map((q) => `<li>${q}</li>`).join('')}</ol>`)}
+    ${card(god === 'god' ? 'Memory verses' : 'Passages to remember', `<form class="stack" style="gap:8px" data-r-form="bverse"><input type="text" id="bv-ref" placeholder="Reference, e.g. ${esc(tr[3])}" aria-label="Reference"><textarea id="bv-txt" rows="2" placeholder="The words themselves" aria-label="Passage text"></textarea><button class="btn primary" type="submit" style="align-self:flex-start">Add</button></form>
+      ${vs.map((v, i) => `<div class="bk ${v.m ? 'done' : ''}"><button class="bkchk" data-r="bmem" data-i="${i}" aria-pressed="${!!v.m}" aria-label="Mark memorized">${v.m ? '✓' : ''}</button><div class="bkmain"><div class="bkt" data-notr>${esc(v.r)}</div>${v.t ? `<p style="margin:4px 0 0">${esc(v.t)}</p>` : ''}${v.m ? '<div class="sk-meta"><span class="tag used">Memorized</span></div>' : ''}</div><button class="x" data-r="del" data-path="bible.verses" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}`)}
+    ${card('Past studies', entriesList('bible', (e) => `${e.ref ? `<p class="prompt" style="margin:0 0 4px;font-size:15px" data-notr>${esc(e.ref)}</p>` : ''}${kv(god ? 'Scripture' : 'Sacred text', e.s)}${kv('Application', e.a)}${kv(god ? 'Prayer' : 'Reflection', e.p)}`, 'Your studies will show up here.'))}</div>`;
     },
   };
 
@@ -279,17 +365,17 @@ export function makeMore(h) {
     render() {
       return `<div class="stack">
     ${(() => { const sd = getP('bible.sd') || {}, ser = getP('bible.sermons') || [], ed = ui.sermEdit != null;
-      return card(ed ? 'Edit notes' : 'Sermon & study notes', `<p class="sub" style="margin-top:0">For church, a Bible study group, a podcast, or your own reading. Write as much as you like.</p>
-      <div class="grid2b"><label>Date<input type="date" data-b="bible.sd.d" value="${esc(sd.d || T)}"></label><label>Passage${inp('bible.sd.ref', { ph: 'e.g. Romans 8:28-39' })}</label></div>
+      return card(ed ? 'Edit notes' : 'Sermon, talk & study notes', `<p class="sub" style="margin-top:0">For a sermon, khutbah, dharma talk, satsang, class, study group, podcast, or your own reading. Write as much as you like.</p>
+      <div class="grid2b"><label>Date<input type="date" data-b="bible.sd.d" value="${esc(sd.d || T)}"></label><label>Passage${inp('bible.sd.ref', { ph: `e.g. ${trad()[3]}` })}</label></div>
       ${lbl('Title or topic')}${inp('bible.sd.title', { ph: 'e.g. Faith over fear' })}
-      ${lbl('Speaker, church, or group')}${inp('bible.sd.who', { ph: 'e.g. Pastor Mike, Grace Church' })}
+      ${lbl('Speaker, place of worship, or group')}${inp('bible.sd.who', { ph: `e.g. ${trad()[4]}` })}
       ${lbl('Notes')}${area('bible.sd.notes', 'Main points, verses, quotes, anything that stood out…', 8)}
       ${lbl('Key takeaway')}${area('bible.sd.take', 'The one thing I want to remember', 2)}
       ${lbl('This week I will…')}${inp('bible.sd.apply', { ph: 'One way to live it out' })}
-      ${lbl('Prayer')}${area('bible.sd.prayer', 'A short prayer in response', 2)}
+      ${lbl(trad()[5] ? 'Prayer' : 'Reflection')}${area('bible.sd.prayer', trad()[5] ? 'A short prayer in response' : 'A short reflection or intention', 2)}
       <div class="row" style="justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:8px">${ed ? '<button class="btn ghost small" data-r="sermcancel">Cancel</button>' : '<span></span>'}<button class="btn primary" data-r="sermsave">${ed ? 'Save changes' : 'Save notes'}</button></div>
       ${ser.length ? `<h3 class="h3" style="margin-top:20px">My notes (${ser.length})</h3>${ser.map((x, i) => [x, i]).reverse().map(([x, i]) => `<details class="card fold sermon"><summary><span><b>${esc(x.title || x.ref || 'Notes')}</b><small class="sub" style="display:block">${fmtDate(x.d, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}${x.who ? ' · ' + esc(x.who) : ''}${x.ref && x.title ? ' · ' + esc(x.ref) : ''}</small></span></summary>
-        ${x.notes ? `<p style="white-space:pre-wrap;margin:0 0 8px">${esc(x.notes)}</p>` : ''}${kv('Key takeaway', x.take)}${kv('This week I will', x.apply)}${kv('Prayer', x.prayer)}
+        ${x.notes ? `<p style="white-space:pre-wrap;margin:0 0 8px">${esc(x.notes)}</p>` : ''}${kv('Key takeaway', x.take)}${kv('This week I will', x.apply)}${kv(trad()[5] ? 'Prayer' : 'Reflection', x.prayer)}
         <div class="row" style="justify-content:space-between;margin-top:10px"><button class="linkish" data-r="del" data-path="bible.sermons" data-i="${i}">Delete</button><button class="btn small" data-r="sermedit" data-i="${i}">Edit</button></div></details>`).join('')}` : ''}`); })()}</div>`;
     },
   };
@@ -501,8 +587,8 @@ export function makeMore(h) {
     { id: 'eating', pillar: 'mental', title: 'Eating Disorder Recovery', desc: 'Regular eating, urges, and answering back, with no calories or weight.', tool: EATING },
     { id: 'fitness', pillar: 'physical', title: 'Fitness Planner', desc: 'Plan your week, log workouts, and track minutes and personal bests.', tool: FITNESS },
     { id: 'datenight', pillar: 'relationships', title: 'Date Night Planner', desc: 'Idea bank, a “surprise me” button, a date list, budget, and memories.', tool: DATENIGHT },
-    { id: 'sermons', pillar: 'spiritual', title: 'Sermon & Study Notes', desc: 'Notes from church, Bible study, or podcasts, with takeaways and prayer.', tool: SERMONS },
-    { id: 'bible', pillar: 'spiritual', title: 'Bible Study Workbook', desc: 'Reading plans, SOAP study, and memory verses.', tool: BIBLE },
+    { id: 'sermons', pillar: 'spiritual', title: 'Sermon, Talk & Study Notes', desc: 'Notes from a sermon, khutbah, dharma talk, class, or podcast, with your takeaways.', tool: SERMONS },
+    { id: 'bible', pillar: 'spiritual', title: 'Scripture & Sacred Texts', desc: 'Read the Bible, Torah, Quran, Bhagavad Gita, Dhammapada, Guru Granth Sahib and more, with study notes and passages to remember.', tool: BIBLE },
     { id: 'growth', pillar: 'intellectual', title: 'Personal Development Workbook', desc: 'Your strengths, a 90-day growth goal, a learning list, and weekly reflection.', tool: GROWTH },
     { id: 'env', pillar: 'environmental', title: 'Environment in Balance', desc: 'A peaceful home, time with nature, and caring for the world, with a weekly balance check.', tool: ENV },
     { id: 'home', pillar: 'environmental', title: 'Home Reset Checklist', desc: 'A daily 10-minute reset, room-by-room checklists, and a declutter tally.', tool: HOME },
@@ -534,6 +620,8 @@ export function makeMore(h) {
     if (a === 'dncat') { ui.dnCat = b.dataset.v; rerenderKeep(); return true; }
     if (a === 'dnrand') { const all = Object.values(DATE_IDEAS).flat(); let t; do { t = all[Math.floor(Math.random() * all.length)]; } while (t === ui.dnIdea); ui.dnIdea = t; rerenderKeep(); return true; }
     if (a === 'dnadd') { const l = getP('datenight.list') || []; const t = b.dataset.v; const i = l.findIndex((x) => x.t === t && !x.done); if (i >= 0) { l.splice(i, 1); toast('Removed from your list'); } else { l.push({ t }); toast('Added to your list'); } if (ui.dnIdea === t) ui.dnIdea = ''; setP('datenight.list', l); save(); rerenderKeep(); return true; }
+    if (a === 'badd') { const r = bibleReading(); if (!r.includes(b.dataset.v)) r.push(b.dataset.v); setP('bible.reading', r); save(); rerenderKeep(); return true; }
+    if (a === 'bownx') { ui.bOwn = false; rerenderKeep(); return true; }
     if (a === 'bch') { const p = `bible.read.${b.dataset.p}`; const r = [...(getP(p) || [])]; const c = +b.dataset.v, i = r.indexOf(c); i < 0 ? r.push(c) : r.splice(i, 1); setP(p, r); save(); rerenderKeep(); return true; }
     if (a === 'brm') { setP('bible.reading', bibleReading().filter((x) => x !== b.dataset.v)); save(); rerenderKeep(); toast('Removed. Your progress is kept if you add it back.'); return true; }
     if (a === 'bmem') { const v = getP('bible.verses'); const x = v[+b.dataset.i]; x.m = !x.m; setP('bible.verses', v); save(); rerenderKeep(); if (x.m) toast('Memorized!'); return true; }
@@ -550,11 +638,13 @@ export function makeMore(h) {
     if (form === 'garea') { const t = val('ga-new'); if (t) { const old = (getP('growth.areas') || '').trim(); const l = getP('growth.areaList') || (old ? [old] : []); l.push(t); setP('growth.areaList', l); save(); rerenderKeep(); root.querySelector('#ga-new')?.focus(); } return true; }
     if (form === 'worry') { const t = val('wr-new'); if (t) push('anxiety.worries', { t, d: T }); root.querySelector('#wr-new')?.focus(); return true; }
     if (form === 'dn') { const t = val('dn-new'); if (t) push('datenight.list', { t }); return true; }
+    if (form === 'bown') { const name = val('bo-name'), n = Math.round(num(val('bo-n'))); if (!name || !(n >= 1)) { toast('Add a name and how many parts it has'); return true; } const id = 'own-' + uid(); setP('bible.custom', [...ownTexts(), { id, name, n: Math.min(n, 2000) }]); const r = bibleReading(); r.push(id); setP('bible.reading', r); ui.bOwn = false; save(); rerenderKeep(); return true; }
     if (form === 'bverse') { const r = val('bv-ref'), t = val('bv-txt'); if (r || t) push('bible.verses', { r: r || 'Verse', t }); return true; }
     if (form === 'learn') { const t = val('ln-new'); if (t) push('growth.learn', { t, type: val('ln-type'), s: 'Want' }); root.querySelector('#ln-new')?.focus(); return true; }
     return false;
   };
   const change = (el) => {
+    if (el.hasAttribute('data-bible-add') && el.value === '__own') { ui.bOwn = true; rerenderKeep(); setTimeout(() => document.getElementById('bo-name')?.focus(), 50); return true; }
     if (el.hasAttribute('data-bible-add') && el.value) { const r = bibleReading(); if (!r.includes(el.value)) r.push(el.value); setP('bible.reading', r); save(); rerenderKeep(); return true; }
     return false;
   };

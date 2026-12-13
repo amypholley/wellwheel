@@ -301,7 +301,7 @@ const PILLAR_TOOLS: Record<PillarId, [string, string][]> = {
   physical: [['sleep', 'Sleep Journal'], ['meals', 'Meal & Grocery Planner'], ['fitness', 'Fitness Planner']],
   mental: [['coping', 'Coping Skills Library'], ['cbt', 'CBT Thought Record'], ['anxiety', 'Anxiety Management Workbook'], ['dbt', 'DBT Skills Workbook'], ['recovery', 'Recovery Tracker'], ['eating', 'Eating Disorder Recovery']],
   emotional: [['burnout', 'Burnout Source Worksheet'], ['selfc', 'Self-Compassion Journal']],
-  spiritual: [['prayer', 'Prayer Journal'], ['bible', 'Bible Study Workbook'], ['sermons', 'Sermon & Study Notes']],
+  spiritual: [['prayer', 'Prayer Journal'], ['bible', 'Scripture & Sacred Texts'], ['sermons', 'Sermon, Talk & Study Notes']],
   intellectual: [['growth', 'Personal Development Workbook']],
   environmental: [['env', 'Environment in Balance'], ['home', 'Home Reset Checklist']],
   financial: [['money', 'Financial Wellness Planner']],

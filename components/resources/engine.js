@@ -597,7 +597,7 @@ export function mountResources(root, api) {
     <section class="card"><h2>Today’s prayer</h2><div class="rule"></div>
       <label class="lbl">Praise & thanks</label>${area('prayer.draft.praise', 'What am I thankful for today?', 2)}
       <label class="lbl" style="margin-top:10px">Confession & letting go</label>${area('prayer.draft.conf', 'What do I need to release?', 2)}
-      <label class="lbl" style="margin-top:10px">Scripture or verse</label>${inp('prayer.draft.verse', { ph: 'e.g. Psalm 46:10' })}
+      <label class="lbl" style="margin-top:10px">Scripture or passage</label>${inp('prayer.draft.verse', { ph: 'e.g. ' + ({ muslim: 'Quran 2:286', hindu: 'Bhagavad Gita 2:47', buddhist: 'Dhammapada, verse 1', sikh: 'Japji Sahib, Pauri 1', bahai: 'The Hidden Words (Arabic) 1', lds: 'Alma 37:6', jewish: 'Tehillim 23', taoist: 'Tao Te Ching, chapter 8' }[getP('bible.trad')] || 'Psalm 46:10') })}
       <label class="lbl" style="margin-top:10px">What’s on my heart</label>${area('prayer.draft.heart', '', 3)}
       ${saveBtn('prayer')}</section>
     <section class="card"><div class="card-head"><h2>Prayer requests</h2><span class="sub">${ans} answered</span></div>
