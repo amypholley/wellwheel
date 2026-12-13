@@ -541,6 +541,13 @@ details.mini summary{cursor:pointer;color:var(--plum);font-weight:600}
 .payadd{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin:10px 0 4px}
 .payadd .btn{justify-self:start}
 @media (min-width:560px){.payadd{grid-template-columns:minmax(0,1fr) 120px auto auto}}
+.payamtbtn{background:none;border:0;padding:2px 4px;margin:-2px -4px;font:inherit;color:inherit;border-bottom:1px dashed var(--line);cursor:pointer;border-radius:4px}
+.payamtbtn:hover{background:var(--chip)}
+.payamtbtn.changed{color:var(--plum);font-weight:700}
+.payusual{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.payedit{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:120px}
+.payedit .money{width:120px}
+.payedit .linkish{font-size:12px}
 .pskip{display:block;font-size:12px;margin-top:4px;font-weight:600}
 .pskipped{display:block;font-size:12px;margin-top:4px;font-style:italic}
 .pskipped .linkish{font-style:normal;font-size:12px;margin-left:4px}
