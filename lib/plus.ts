@@ -10,7 +10,7 @@ export const PLUS_LINKS = {
 export const PLUS_PRICE = { individual: '$5.99/month', couple: '$8.99/month' };
 
 // ---------- What free accounts get ----------
-export const FREE_PILLAR_LIMIT = 2;          // free: goals in up to 2 pillars
+export const FREE_PILLAR_LIMIT = 3;          // free: goals in up to 3 pillars
 export const FREE_CUSTOM_GOALS = false;      // free: preset goals only ("Write my own goal" is Plus)
 export const FREE_CHALLENGES = false;        // free: regular daily prompt; 30-day challenge prompts are Plus
 export const FREE_COUPLE = false;            // free: couple connection is Plus (a couples plan covers both)

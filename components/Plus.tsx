@@ -9,7 +9,7 @@ import { useWW } from './store';
 import { lang, loc, t } from '@/lib/i18n';
 
 const REASONS: Record<string, string> = {
-  pillars: 'Free accounts can set goals in 2 pillars. Plus opens all 9.',
+  pillars: 'Free accounts can set goals in 3 pillars. Plus opens all 9.',
   custom: 'Writing your own goals is part of Plus.',
   challenge: 'The 30-day challenges are part of Plus.',
   tool: 'This worksheet is part of Plus.',
