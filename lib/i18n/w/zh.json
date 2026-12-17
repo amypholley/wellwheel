@@ -2547,5 +2547,7 @@
 "Amount this time": "这次的金额",
 "Use usual {x}": "恢复平常金额：{x}",
 "usually {x}": "平常 {x}",
-"Change the amount this time": "修改这次的金额"
+"Change the amount this time": "修改这次的金额",
+"✎ Edit amount": "✎ 修改金额",
+"Edit amount": "修改金额"
 }

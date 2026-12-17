@@ -2547,5 +2547,7 @@
 "Amount this time": "이번 금액",
 "Use usual {x}": "평소 금액 사용: {x}",
 "usually {x}": "보통 {x}",
-"Change the amount this time": "이번 금액 바꾸기"
+"Change the amount this time": "이번 금액 바꾸기",
+"✎ Edit amount": "✎ 금액 수정",
+"Edit amount": "금액 수정"
 }

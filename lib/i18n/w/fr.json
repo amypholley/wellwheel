@@ -2547,5 +2547,7 @@
 "Amount this time": "Montant cette fois",
 "Use usual {x}": "Revenir au montant habituel : {x}",
 "usually {x}": "d’habitude {x}",
-"Change the amount this time": "Modifier le montant cette fois"
+"Change the amount this time": "Modifier le montant cette fois",
+"✎ Edit amount": "✎ Modifier le montant",
+"Edit amount": "Modifier le montant"
 }

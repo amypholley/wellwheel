@@ -2547,5 +2547,7 @@
 "Amount this time": "今回の金額",
 "Use usual {x}": "いつもの金額に戻す：{x}",
 "usually {x}": "通常 {x}",
-"Change the amount this time": "今回の金額を変更"
+"Change the amount this time": "今回の金額を変更",
+"✎ Edit amount": "✎ 金額を変更",
+"Edit amount": "金額を変更"
 }
