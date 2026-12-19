@@ -590,6 +590,43 @@ details.mini summary{cursor:pointer;color:var(--plum);font-weight:600}
 .fw-bar span{width:100%;background:var(--plum);border-radius:6px 6px 0 0}
 .food-week b{font-size:11px;font-variant-numeric:tabular-nums}
 .food-week button>span:last-child{font-size:11px;color:var(--muted)}
+.food-row.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.food-row.two label,.fg-sort{font-size:12px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px}
+.food-info{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+.food-info .sub{font-size:12px;margin-top:2px}
+.food-goto{display:flex;align-items:center;gap:6px}
+.food-goto input{width:auto;padding:4px 8px;font-size:14px}
+.rb-plate.small{max-width:140px}
+.rb-fold{border-top:1px solid var(--line);padding:8px 0}
+.rb-fold:first-of-type{margin-top:12px}
+.rb-fold summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;list-style:none}
+.rb-fold summary::-webkit-details-marker{display:none}
+.rb-fold summary::after{content:'▾';margin-inline-start:auto;color:var(--muted)}
+.rb-fold[open] summary::after{content:'▴'}
+.rb-fold .chip[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.fg-group{margin-bottom:8px}
+.fg-group .lbl{display:block;margin-bottom:4px}
+.fg-sort{flex-direction:row;align-items:center;gap:8px;margin:6px 0 4px}
+.fg-sort select{width:auto}
+.fg-list .food-item .btn{flex:none}
+.fr-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fr-table{border-collapse:collapse;font-size:13px;min-width:100%}
+.fr-table th,.fr-table td{text-align:start;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fr-table th{font-weight:600;color:var(--muted)}
+.fr-table .sub{font-size:inherit}
+.fr-table.wide td:not(:first-child),.fr-table.wide th:not(:first-child){text-align:end}
+.fr-day{margin-top:8px;font-size:14px}
+.fr-day ul{margin:4px 0 0;padding-inline-start:18px}
+@media print{
+  .food-report,.food-report *{visibility:visible}
+  .food-report{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0}
+  .food-report .fr-scroll{overflow:visible}
+  .food-report .fr-table{font-size:10px}
+  .food-report .fr-table th,.food-report .fr-table td{padding:3px 4px}
+  .food-report .fr-day{break-inside:avoid}
+  .food-page>header,.food-page .stack>*:not(.food-report){display:none!important}
+  body:has(.food-report) nav,body:has(.food-report) aside,body:has(.food-report) footer{display:none!important}
+}
 .rb-top{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:16px;align-items:center}
 @media (max-width:440px){.rb-top{grid-template-columns:1fr;justify-items:center}}
 .rb-plate{width:100%;max-width:220px;height:auto;display:block}

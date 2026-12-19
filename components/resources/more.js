@@ -1,5 +1,6 @@
 import { hotlinesHTML } from '@/lib/hotlines';
 import { loc } from '@/lib/i18n';
+import { RAINBOW } from '@/lib/rainbow';
 // The seven worksheets that used to say "Coming soon".
 // makeMore() gets the engine's helpers and returns the tools plus their click and form handlers.
 
@@ -237,14 +238,6 @@ export function makeMore(h) {
 
   /* ---------- Fitness ---------- */
   /* ---------- Rainbow Plate: eat a variety of colorful fruits and vegetables ---------- */
-  const RAINBOW = [
-    { id: 'red', name: 'Red', color: '#D64545', why: 'Often rich in lycopene and anthocyanins, linked to heart health.', foods: ['Tomatoes', 'Strawberries', 'Raspberries', 'Cherries', 'Watermelon', 'Red apples', 'Red bell peppers', 'Radishes', 'Red grapes', 'Pomegranate', 'Cranberries', 'Beets', 'Red onions', 'Pink grapefruit', 'Rhubarb'] },
-    { id: 'orange', name: 'Orange', color: '#EE8A2B', why: 'Full of beta-carotene (your body makes vitamin A from it) for eyes, skin and immunity.', foods: ['Carrots', 'Oranges', 'Sweet potatoes', 'Pumpkin', 'Butternut squash', 'Cantaloupe', 'Mango', 'Apricots', 'Peaches', 'Papaya', 'Orange bell peppers', 'Tangerines', 'Nectarines', 'Persimmons'] },
-    { id: 'yellow', name: 'Yellow', color: '#E9C232', why: 'Often high in vitamin C and potassium, and good for digestion.', foods: ['Bananas', 'Pineapple', 'Lemons', 'Corn', 'Yellow squash', 'Yellow bell peppers', 'Golden beets', 'Yellow apples', 'Yellow tomatoes', 'Spaghetti squash', 'Golden kiwi', 'Yellow watermelon'] },
-    { id: 'green', name: 'Green', color: '#5FA34A', why: 'Packed with folate, vitamin K and fiber. Leafy greens support bones and the heart.', foods: ['Spinach', 'Broccoli', 'Kale', 'Kiwi', 'Green apples', 'Avocado', 'Peas', 'Green beans', 'Cucumber', 'Zucchini', 'Asparagus', 'Brussels sprouts', 'Lettuce', 'Celery', 'Green grapes', 'Limes', 'Edamame', 'Bok choy', 'Honeydew', 'Green bell peppers'] },
-    { id: 'purple', name: 'Blue & purple', color: '#6F4BA8', why: 'Rich in anthocyanins, antioxidants linked to brain health and memory.', foods: ['Blueberries', 'Blackberries', 'Plums', 'Eggplant', 'Purple cabbage', 'Purple grapes', 'Figs', 'Prunes', 'Purple carrots', 'Purple potatoes', 'Raisins', 'Elderberries', 'Purple cauliflower'] },
-    { id: 'white', name: 'White & tan', color: '#B9A68E', why: 'Foods like garlic, onions and mushrooms contain compounds that support the heart and immune system.', foods: ['Cauliflower', 'Garlic', 'Onions', 'Mushrooms', 'Potatoes', 'Parsnips', 'Turnips', 'Jicama', 'Ginger', 'Pears', 'White peaches', 'Coconut', 'Dates', 'Leeks', 'White beans'] },
-  ];
   const RAINBOW_TOOL = {
     render() {
       const day = ui.rbDay || T, eaten = getP(`rainbow.days.${day}`) || [], own = getP('rainbow.own') || {};
