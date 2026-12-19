@@ -9,6 +9,7 @@ import { FeedbackButton } from './Feedback';
 import { ShareCard } from './Share';
 import { WellnessPlans } from './Plans';
 import { MoodCheckin, MoodHistory } from './Mood';
+import { FoodQuickAdd } from './Food';
 import { FREE_CHALLENGES, FREE_PORTFOLIO, FREE_TOOLS } from '@/lib/plus';
 import { INTL_LINES, US_LINES, Line } from '@/lib/hotlines';
 import { lang, loc, t } from '@/lib/i18n';
@@ -278,6 +279,7 @@ export function Today() {
         {S.goals.filter((g) => !g.example).length < 3 && <WellnessPlans />}
         <div className="tg-under">
         <MoodCheckin />
+        <FoodQuickAdd />
         <section className="card">
           <div className="card-head"><h2>{t("Grateful today")}</h2><span className="sub">{t('{n} so far', { n: S.gratitude.length })}</span></div>
           {todays ? (<><p className="prompt" style={{ margin: 0 }}>“{todays.text}”</p><button className="linkish" style={{ marginTop: 8 }} onClick={() => act.clearTodayGratitude()}>{t("Change it")}</button></>) : (

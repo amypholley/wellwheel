@@ -8,8 +8,8 @@ import { PillarId } from '@/lib/data';
 import { setLang, startLang } from '@/lib/i18n';
 
 export type Mode = 'loading' | 'auth' | 'guest' | 'user';
-export type View = 'today' | 'pillars' | 'goals' | 'progress' | 'mood' | 'journal' | 'grateful' | 'portfolio' | 'resources' | 'adventures' | 'blog';
-const VIEWS: View[] = ['today', 'pillars', 'goals', 'progress', 'mood', 'journal', 'grateful', 'portfolio', 'resources', 'adventures', 'blog'];
+export type View = 'today' | 'pillars' | 'goals' | 'progress' | 'mood' | 'food' | 'journal' | 'grateful' | 'portfolio' | 'resources' | 'adventures' | 'blog';
+const VIEWS: View[] = ['today', 'pillars', 'goals', 'progress', 'mood', 'food', 'journal', 'grateful', 'portfolio', 'resources', 'adventures', 'blog'];
 
 // Phones often reload an app that's been in the background. Remember where you were (page, open pillar or
 // worksheet, how far down) so coming back lands you there, not on Today. Older than 12 hours starts fresh on Today.

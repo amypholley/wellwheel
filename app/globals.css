@@ -561,6 +561,35 @@ details.mini summary{cursor:pointer;color:var(--plum);font-weight:600}
 .recbig span{font-size:18px;color:var(--muted);font-weight:600}
 .chip.rec-m{cursor:default;color:var(--muted);font-size:13px}
 .chip.rec-m.on{background:var(--chip);color:var(--plum);border-color:transparent}
+.food-form{display:flex;flex-direction:column;gap:8px}
+.food-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.food-form label{font-size:12px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px}
+.food-size{margin-top:4px}
+.food-form label .sub,.food-nuts label .sub{font-size:inherit;font-weight:400}
+.food-nuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.food-nuts label{font-size:12px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px}
+.food-daynav{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.food-daynav b{min-width:130px;text-align:center}
+.food-big{display:flex;align-items:baseline;gap:8px}
+.food-big b{font-family:var(--display);font-size:40px;color:var(--plum);font-variant-numeric:tabular-nums}
+.food-big span{color:var(--muted)}
+.food-bars{display:grid;gap:7px;margin-top:10px}
+.food-bars>div{display:grid;grid-template-columns:120px 1fr 120px;gap:8px;align-items:center;font-size:14px}
+.food-bars b{text-align:end;font-variant-numeric:tabular-nums;font-size:13px}
+.food-bars .hb-t{display:block;height:9px;border-radius:999px;background:var(--chip);overflow:hidden}
+.food-bars .hb-t span{display:block;height:100%;border-radius:999px}
+@media (max-width:440px){.food-bars>div{grid-template-columns:96px 1fr 98px;font-size:13px}}
+.food-meal{padding:10px 0;border-top:1px solid var(--line)}
+.food-meal:first-of-type{border-top:0;padding-top:0}
+.food-item{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:6px 0}
+.food-item-main{min-width:0;flex:1}
+.food-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+.food-week button{border:0;background:none;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;border-radius:10px}
+.food-week button.on{background:var(--chip)}
+.fw-bar{height:90px;width:60%;display:flex;align-items:flex-end;background:var(--chip);border-radius:6px;overflow:hidden}
+.fw-bar span{width:100%;background:var(--plum);border-radius:6px 6px 0 0}
+.food-week b{font-size:11px;font-variant-numeric:tabular-nums}
+.food-week button>span:last-child{font-size:11px;color:var(--muted)}
 .rb-top{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:16px;align-items:center}
 @media (max-width:440px){.rb-top{grid-template-columns:1fr;justify-items:center}}
 .rb-plate{width:100%;max-width:220px;height:auto;display:block}
