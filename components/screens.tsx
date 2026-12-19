@@ -298,7 +298,7 @@ export function Today() {
 /* ---------- My pillars: a personal page for each of the nine ---------- */
 // The worksheets that belong to each pillar (same ids as Resources)
 const PILLAR_TOOLS: Record<PillarId, [string, string][]> = {
-  physical: [['sleep', 'Sleep Journal'], ['meals', 'Meal & Grocery Planner'], ['fitness', 'Fitness Planner']],
+  physical: [['sleep', 'Sleep Journal'], ['rainbow', 'Rainbow Plate'], ['meals', 'Meal & Grocery Planner'], ['fitness', 'Fitness Planner']],
   mental: [['coping', 'Coping Skills Library'], ['cbt', 'CBT Thought Record'], ['anxiety', 'Anxiety Management Workbook'], ['dbt', 'DBT Skills Workbook'], ['recovery', 'Recovery Tracker'], ['eating', 'Eating Disorder Recovery']],
   emotional: [['burnout', 'Burnout Source Worksheet'], ['selfc', 'Self-Compassion Journal']],
   spiritual: [['prayer', 'Prayer Journal'], ['bible', 'Scripture & Sacred Texts'], ['sermons', 'Sermon, Talk & Study Notes']],

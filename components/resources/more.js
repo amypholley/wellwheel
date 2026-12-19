@@ -1,4 +1,5 @@
 import { hotlinesHTML } from '@/lib/hotlines';
+import { loc } from '@/lib/i18n';
 // The seven worksheets that used to say "Coming soon".
 // makeMore() gets the engine's helpers and returns the tools plus their click and form handlers.
 
@@ -235,6 +236,47 @@ export function makeMore(h) {
   };
 
   /* ---------- Fitness ---------- */
+  /* ---------- Rainbow Plate: eat a variety of colorful fruits and vegetables ---------- */
+  const RAINBOW = [
+    { id: 'red', name: 'Red', color: '#D64545', why: 'Often rich in lycopene and anthocyanins, linked to heart health.', foods: ['Tomatoes', 'Strawberries', 'Raspberries', 'Cherries', 'Watermelon', 'Red apples', 'Red bell peppers', 'Radishes', 'Red grapes', 'Pomegranate', 'Cranberries', 'Beets', 'Red onions', 'Pink grapefruit', 'Rhubarb'] },
+    { id: 'orange', name: 'Orange', color: '#EE8A2B', why: 'Full of beta-carotene (your body makes vitamin A from it) for eyes, skin and immunity.', foods: ['Carrots', 'Oranges', 'Sweet potatoes', 'Pumpkin', 'Butternut squash', 'Cantaloupe', 'Mango', 'Apricots', 'Peaches', 'Papaya', 'Orange bell peppers', 'Tangerines', 'Nectarines', 'Persimmons'] },
+    { id: 'yellow', name: 'Yellow', color: '#E9C232', why: 'Often high in vitamin C and potassium, and good for digestion.', foods: ['Bananas', 'Pineapple', 'Lemons', 'Corn', 'Yellow squash', 'Yellow bell peppers', 'Golden beets', 'Yellow apples', 'Yellow tomatoes', 'Spaghetti squash', 'Golden kiwi', 'Yellow watermelon'] },
+    { id: 'green', name: 'Green', color: '#5FA34A', why: 'Packed with folate, vitamin K and fiber. Leafy greens support bones and the heart.', foods: ['Spinach', 'Broccoli', 'Kale', 'Kiwi', 'Green apples', 'Avocado', 'Peas', 'Green beans', 'Cucumber', 'Zucchini', 'Asparagus', 'Brussels sprouts', 'Lettuce', 'Celery', 'Green grapes', 'Limes', 'Edamame', 'Bok choy', 'Honeydew', 'Green bell peppers'] },
+    { id: 'purple', name: 'Blue & purple', color: '#6F4BA8', why: 'Rich in anthocyanins, antioxidants linked to brain health and memory.', foods: ['Blueberries', 'Blackberries', 'Plums', 'Eggplant', 'Purple cabbage', 'Purple grapes', 'Figs', 'Prunes', 'Purple carrots', 'Purple potatoes', 'Raisins', 'Elderberries', 'Purple cauliflower'] },
+    { id: 'white', name: 'White & tan', color: '#B9A68E', why: 'Foods like garlic, onions and mushrooms contain compounds that support the heart and immune system.', foods: ['Cauliflower', 'Garlic', 'Onions', 'Mushrooms', 'Potatoes', 'Parsnips', 'Turnips', 'Jicama', 'Ginger', 'Pears', 'White peaches', 'Coconut', 'Dates', 'Leeks', 'White beans'] },
+  ];
+  const RAINBOW_TOOL = {
+    render() {
+      const day = ui.rbDay || T, eaten = getP(`rainbow.days.${day}`) || [], own = getP('rainbow.own') || {};
+      const foodsOf = (c) => [...c.foods, ...(own[c.id] || [])];
+      const colorOf = (f) => RAINBOW.find((c) => foodsOf(c).includes(f));
+      const done = RAINBOW.filter((c) => eaten.some((f) => foodsOf(c).includes(f)));
+      // The plate: six slices, each filled once you've had something that color
+      const C = 110, R = 100, r0 = 34, n = RAINBOW.length, P0 = (rad, a) => [C + rad * Math.sin(a), C - rad * Math.cos(a)];
+      const slice = (i) => { const a0 = (i / n) * 2 * Math.PI + 0.02, a1 = ((i + 1) / n) * 2 * Math.PI - 0.02; const [x0, y0] = P0(R, a0), [x1, y1] = P0(R, a1), [x2, y2] = P0(r0, a1), [x3, y3] = P0(r0, a0); return `M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`; };
+      const plate = `<svg class="rb-plate" viewBox="0 0 220 220" role="img" aria-label="${done.length} of 6 colors"><circle cx="${C}" cy="${C}" r="108" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>
+        ${RAINBOW.map((c, i) => { const on = done.includes(c); return `<path d="${slice(i)}" fill="${c.color}" opacity="${on ? 1 : 0.16}"/>`; }).join('')}
+        <circle cx="${C}" cy="${C}" r="${r0 - 3}" fill="var(--surface)"/><text x="${C}" y="${C - 2}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${done.length}/6</text><text x="${C}" y="${C + 16}" text-anchor="middle" font-size="10" fill="var(--muted)">colors</text></svg>`;
+      const wk = Array.from({ length: 7 }, (_, i) => { const d = new Date(TODAY); d.setDate(d.getDate() - d.getDay() + i); return d; });
+      const colorsOn = (k) => { const l = getP(`rainbow.days.${k}`) || []; return RAINBOW.filter((c) => l.some((f) => foodsOf(c).includes(f))); };
+      const isToday = day === T;
+      return `<div class="stack">
+    <section class="card"><p style="margin:0">Different colors in fruits and vegetables come from different nutrients, so eating a rainbow is an easy way to get a wide mix. Aim for a few colors a day, not perfection. Fresh, frozen, canned and dried all count.</p></section>
+    ${card(isToday ? 'Today’s plate' : `Plate for ${fmtDate(day, { weekday: 'long', month: 'short', day: 'numeric' })}`, `<div class="rb-top">${plate}
+      <div class="rb-legend">${RAINBOW.map((c) => `<div class="${done.includes(c) ? 'on' : ''}"><i style="background:${c.color}"></i><span>${c.name}</span>${done.includes(c) ? '<b>✓</b>' : ''}</div>`).join('')}</div></div>
+      <p class="hint" style="margin:10px 0 0">${done.length >= 5 ? 'A colorful day. Well done!' : done.length ? `<span>Still to add:</span> ${RAINBOW.filter((c) => !done.includes(c)).map((c) => `<span>${c.name}</span>`).join(', ')}. <span>Tap a food below when you eat it.</span>` : 'Tap a food below each time you eat it, and watch your plate fill in.'}</p>
+      ${eaten.length ? `<div class="rb-eaten">${eaten.map((f) => { const c = colorOf(f); return `<button class="ew-tag" style="--c:${c ? c.color : 'var(--plum)'}" data-r="rbfood" data-v="${esc(f)}" aria-label="Remove ${esc(f)}"><span>${esc(f)}</span> ×</button>`; }).join('')}</div>` : ''}
+      <div class="recweek" aria-label="This week">${wk.map((d) => { const k = key(d), cs = colorsOn(k), fut = d > TODAY; return `<button class="rb-day ${k === day ? 'today' : ''} ${fut ? 'fut' : ''}" ${fut ? 'disabled' : `data-r="rbday" data-v="${k}"`} aria-label="${fmtDate(k, { weekday: 'long' })}: ${cs.length} colors"><b>${fut ? '' : cs.length}</b><span class="rb-dots">${cs.map((c) => `<i style="background:${c.color}"></i>`).join('')}</span><span>${d.toLocaleDateString(loc(), { weekday: 'narrow' })}</span></button>`; }).join('')}</div>
+      <p class="hint" style="margin:6px 0 0">${isToday ? 'Forgot a day? Tap it to fill it in.' : `<button class="linkish" data-r="rbday" data-v="${T}">Back to today</button>`}</p>
+      ${goalBtn({ pillar: 'physical', title: 'Eat 5 colors of fruits and vegetables', type: 'habit', count: 1, per: 'day', unit: 'days', months: 2 }, 'Add “5 colors a day” to my goals')}`)}
+    ${RAINBOW.map((c) => `<section class="card rb-color" style="--c:${c.color}"><div class="card-head"><h2><i class="rb-sw"></i>${c.name}</h2>${eaten.some((f) => foodsOf(c).includes(f)) ? '<span class="tag used">✓ On your plate</span>' : ''}</div>
+      <p class="sub" style="margin:0 0 10px">${c.why}</p>
+      <div class="chips">${foodsOf(c).map((f) => `<button class="chip" data-r="rbfood" data-v="${esc(f)}" aria-pressed="${eaten.includes(f)}">${esc(f)}</button>`).join('')}</div>
+      <form class="row ew-add" data-r-form="rbown" data-c="${c.id}"><input type="text" maxlength="40" placeholder="Add another food" aria-label="Add another food"><button class="btn small" type="submit">Add</button></form></section>`).join('')}
+  </div>`;
+    },
+  };
+
   const FITNESS = {
     render() {
       const es = getP('fitness.entries') || [], m = weekStartKey();
@@ -585,6 +627,7 @@ export function makeMore(h) {
     { id: 'dbt', pillar: 'mental', title: 'DBT Skills Workbook', desc: 'Diary card, the four DBT skill sets, and a DEAR MAN script builder.', tool: DBT },
     { id: 'recovery', pillar: 'mental', title: 'Recovery Tracker', desc: 'For cutting back or quitting: count your days, log urges, and keep a plan for hard moments.', tool: RECOVERY },
     { id: 'eating', pillar: 'mental', title: 'Eating Disorder Recovery', desc: 'Regular eating, urges, and answering back, with no calories or weight.', tool: EATING },
+    { id: 'rainbow', pillar: 'physical', title: 'Rainbow Plate', desc: 'Eat the rainbow: fruits and vegetables sorted by color, and a plate that fills in as you go.', tool: RAINBOW_TOOL },
     { id: 'fitness', pillar: 'physical', title: 'Fitness Planner', desc: 'Plan your week, log workouts, and track minutes and personal bests.', tool: FITNESS },
     { id: 'datenight', pillar: 'relationships', title: 'Date Night Planner', desc: 'Idea bank, a “surprise me” button, a date list, budget, and memories.', tool: DATENIGHT },
     { id: 'sermons', pillar: 'spiritual', title: 'Sermon, Talk & Study Notes', desc: 'Notes from a sermon, khutbah, dharma talk, class, or podcast, with your takeaways.', tool: SERMONS },
@@ -620,6 +663,8 @@ export function makeMore(h) {
     if (a === 'dncat') { ui.dnCat = b.dataset.v; rerenderKeep(); return true; }
     if (a === 'dnrand') { const all = Object.values(DATE_IDEAS).flat(); let t; do { t = all[Math.floor(Math.random() * all.length)]; } while (t === ui.dnIdea); ui.dnIdea = t; rerenderKeep(); return true; }
     if (a === 'dnadd') { const l = getP('datenight.list') || []; const t = b.dataset.v; const i = l.findIndex((x) => x.t === t && !x.done); if (i >= 0) { l.splice(i, 1); toast('Removed from your list'); } else { l.push({ t }); toast('Added to your list'); } if (ui.dnIdea === t) ui.dnIdea = ''; setP('datenight.list', l); save(); rerenderKeep(); return true; }
+    if (a === 'rbfood') { const day = ui.rbDay || T, p = `rainbow.days.${day}`, l = [...(getP(p) || [])], v = b.dataset.v, i = l.indexOf(v); i < 0 ? l.push(v) : l.splice(i, 1); setP(p, l); save(); rerenderKeep(); return true; }
+    if (a === 'rbday') { ui.rbDay = b.dataset.v === T ? null : b.dataset.v; rerenderKeep(); return true; }
     if (a === 'badd') { const r = bibleReading(); if (!r.includes(b.dataset.v)) r.push(b.dataset.v); setP('bible.reading', r); save(); rerenderKeep(); return true; }
     if (a === 'bownx') { ui.bOwn = false; rerenderKeep(); return true; }
     if (a === 'bch') { const p = `bible.read.${b.dataset.p}`; const r = [...(getP(p) || [])]; const c = +b.dataset.v, i = r.indexOf(c); i < 0 ? r.push(c) : r.splice(i, 1); setP(p, r); save(); rerenderKeep(); return true; }
@@ -638,6 +683,8 @@ export function makeMore(h) {
     if (form === 'garea') { const t = val('ga-new'); if (t) { const old = (getP('growth.areas') || '').trim(); const l = getP('growth.areaList') || (old ? [old] : []); l.push(t); setP('growth.areaList', l); save(); rerenderKeep(); root.querySelector('#ga-new')?.focus(); } return true; }
     if (form === 'worry') { const t = val('wr-new'); if (t) push('anxiety.worries', { t, d: T }); root.querySelector('#wr-new')?.focus(); return true; }
     if (form === 'dn') { const t = val('dn-new'); if (t) push('datenight.list', { t }); return true; }
+    if (form === 'rbown') { const el = f.querySelector('input'), v = el.value.trim().replace(/\s+/g, ' '); if (!v) return true; const c = f.dataset.c, own = { ...(getP('rainbow.own') || {}) }; const all = RAINBOW.flatMap((x) => [...x.foods, ...(own[x.id] || [])]);
+      if (!all.some((x) => x.toLowerCase() === v.toLowerCase())) own[c] = [...(own[c] || []), v]; setP('rainbow.own', own); const day = ui.rbDay || T, p = `rainbow.days.${day}`, l = [...(getP(p) || [])], pick = all.find((x) => x.toLowerCase() === v.toLowerCase()) || v; if (!l.includes(pick)) l.push(pick); setP(p, l); save(); rerenderKeep(); return true; }
     if (form === 'bown') { const name = val('bo-name'), n = Math.round(num(val('bo-n'))); if (!name || !(n >= 1)) { toast('Add a name and how many parts it has'); return true; } const id = 'own-' + uid(); setP('bible.custom', [...ownTexts(), { id, name, n: Math.min(n, 2000) }]); const r = bibleReading(); r.push(id); setP('bible.reading', r); ui.bOwn = false; save(); rerenderKeep(); return true; }
     if (form === 'bverse') { const r = val('bv-ref'), t = val('bv-txt'); if (r || t) push('bible.verses', { r: r || 'Verse', t }); return true; }
     if (form === 'learn') { const t = val('ln-new'); if (t) push('growth.learn', { t, type: val('ln-type'), s: 'Want' }); root.querySelector('#ln-new')?.focus(); return true; }
