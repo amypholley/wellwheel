@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "Pure chocolade",
 "Caramel Latte": "Karamel latte",
 "Cold Brew Coffee": "Cold brew-koffie",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "De waarden komen van het etiket van elk merk, afgerond. Merken passen soms hun recept aan, dus kijk op je fles."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "De waarden komen van het etiket van elk merk, afgerond. Merken passen soms hun recept aan, dus kijk op je fles.",
+"From the label for this flavor.": "Van het etiket van deze smaak.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "We hebben het etiket van deze smaak nog niet, dus dit zijn de gebruikelijke waarden van dit drankje. Controleer je fles.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "De waarden komen van het voedingsetiket van elke smaak (via de database Open Food Facts), afgerond. Merken veranderen soms hun recept, dus controleer je fles."
 }

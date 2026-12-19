@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "Zartbitterschokolade",
 "Caramel Latte": "Caramel Latte",
 "Cold Brew Coffee": "Cold-Brew-Kaffee",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Die Werte stammen vom Etikett der jeweiligen Marke, gerundet. Marken ändern manchmal ihre Rezepturen, also schau auf deine Flasche."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Die Werte stammen vom Etikett der jeweiligen Marke, gerundet. Marken ändern manchmal ihre Rezepturen, also schau auf deine Flasche.",
+"From the label for this flavor.": "Vom Etikett dieser Sorte.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "Wir haben das Etikett dieser Sorte noch nicht, daher sind dies die üblichen Werte dieses Getränks. Prüfe deine Flasche.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "Die Werte stammen vom Nährwertetikett jeder Sorte (über die Datenbank Open Food Facts), gerundet. Marken ändern manchmal ihre Rezepturen, prüfe also deine Flasche."
 }

@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "ダークチョコレート",
 "Caramel Latte": "キャラメルラテ",
 "Cold Brew Coffee": "コールドブリューコーヒー",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "数値は各ブランドの表示ラベルを丸めたものです。配合が変わることもあるので、ボトルを確認してください。"
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "数値は各ブランドの表示ラベルを丸めたものです。配合が変わることもあるので、ボトルを確認してください。",
+"From the label for this flavor.": "このフレーバーのラベルより。",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "このフレーバーのラベルはまだないため、このドリンクの標準的な数値を表示しています。ボトルをご確認ください。",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "数値は各フレーバーの栄養成分表示（Open Food Facts データベース経由）を四捨五入したものです。メーカーがレシピを変更することもあるので、ボトルをご確認ください。"
 }

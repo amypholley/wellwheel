@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { addDays, fmtDate, fromKey, key, today, uid } from '@/lib/core';
 import { loc, t } from '@/lib/i18n';
-import { GUIDE, GUIDE_GROUPS, GuideFood } from '@/lib/foods';
+import { GUIDE, GUIDE_GROUPS, GuideFood, withFlavor, hasLabel } from '@/lib/foods';
 import { RAINBOW } from '@/lib/rainbow';
 import { useWW } from './store';
 import { WeightCard, useWeight } from './Weight';
@@ -85,8 +85,11 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
     if (!val) { setPick(null); return; }
     const [c, i] = val.split(':').map(Number), f = GUIDE[c].foods[i];
     const fl = f.flavors?.[0] || ''; setFlavor(fl);
-    setPick(f); fill({ name: nameOf(f, fl), size: sizeOf(f), ...guideNums(f) }); up('servings', '1');
+    setPick(f); fill({ name: nameOf(f, fl), size: sizeOf(f), ...guideNums(withFlavor(f, fl)) }); up('servings', '1');
   };
+  // A new flavor brings that flavor's own label numbers
+  const pickFlavor = (fl: string) => { if (!pick) return; setFlavor(fl); fill({ name: nameOf(pick, fl), size: sizeOf(pick), ...guideNums(withFlavor(pick, fl)) }); };
+  const shown = pick ? withFlavor(pick, flavor) : null;
   const save = (e?: any) => {
     e?.preventDefault();
     if (!v.name.trim()) { toast(t('What did you eat?')); return; }
@@ -111,9 +114,9 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
           </select></label>)}
       {pick && (
         <div className="food-info"><b>{t(pick.name)}</b> · {sizeOf(pick)}
-          {!set.hide && <div>{n0(pick.cal)} {t('calories')} · <b>{n1(pick.protein)} g</b> {t('protein')} · <b>{n1(pick.sugar)} g</b> {t('sugar')}{pick.fiber != null && <> · {n1(pick.fiber)} g {t('fiber')}</>}</div>}
-          {pick.flavors && <label className="food-flavor">{t('Flavor')}<select value={flavor} onChange={(e) => { setFlavor(e.target.value); up('name', nameOf(pick, e.target.value)); }}>{pick.flavors.map((x) => <option key={x} value={x}>{t(x)}</option>)}<option value="">{t('Other flavor')}</option></select></label>}
-          <div className="sub">{pick.flavors ? t('From the label. Flavors are usually within a few calories of each other, so check your bottle if you want it exact.') : t('Approximate, for one typical serving. Change any number to match your label.')}</div></div>)}
+          {!set.hide && shown && <div>{n0(shown.cal)} {t('calories')} · <b>{n1(shown.protein)} g</b> {t('protein')} · <b>{n1(shown.sugar)} g</b> {t('sugar')}{shown.fiber != null && <> · {n1(shown.fiber)} g {t('fiber')}</>}</div>}
+          {pick.flavors && <label className="food-flavor">{t('Flavor')}<select value={flavor} onChange={(e) => pickFlavor(e.target.value)}>{pick.flavors.map((x) => <option key={x} value={x}>{t(x)}</option>)}<option value="">{t('Other flavor')}</option></select></label>}
+          <div className="sub">{!pick.flavors ? t('Approximate, for one typical serving. Change any number to match your label.') : hasLabel(pick, flavor) ? t('From the label for this flavor.') : t('We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.')}</div></div>)}
       <input type="text" list="food-mine" maxLength={80} value={v.name} placeholder={t('What did you eat? e.g. Oatmeal with berries')} aria-label={t('Food')} onChange={(e) => pickName(e.target.value)} />
       <datalist id="food-mine">{mine.map((m) => <option key={m.name} value={m.name} />)}</datalist>
       <div className="food-row">
@@ -202,14 +205,14 @@ function FoodGuide({ onAdd, hide }: { onAdd: (f: GuideFood, flavor?: string) => 
           <div className="chips">{ids.map((id) => <button key={id} className="chip" aria-pressed={cat === id} onClick={() => setCat(id)}>{t(GUIDE.find((x) => x.id === id)!.name)}</button>)}</div></div>))}
       {!hide && <label className="fg-sort">{t('Sort by')}<select value={sort} onChange={(e) => setSort(e.target.value)}>
         <option value="az">{t('Name')}</option><option value="protein">{t('Most protein')}</option><option value="sugar">{t('Least sugar')}</option><option value="fiber">{t('Most fiber')}</option></select></label>}
-      <div className="fg-list">{foods.map((f) => (
+      <div className="fg-list">{foods.map((f0) => { const sel = f0.flavors ? (fl[f0.name] ?? f0.flavors[0]) : undefined, f = withFlavor(f0, sel); return (
         <div key={f.name} className="food-item">
           <div className="food-item-main"><div><b>{t(f.name)}</b> <span className="sub">{sizeOf(f)}</span></div>
             {!hide && <div className="sub">{n0(f.cal)} {t('calories')} · <b>{n1(f.protein)} g</b> {t('protein')} · <b>{n1(f.sugar)} g</b> {t('sugar')}{f.fiber != null && <> · {n1(f.fiber)} g {t('fiber')}</>}</div>}</div>
-          <div className="fg-add">{f.flavors && <select value={fl[f.name] ?? f.flavors[0]} onChange={(e) => setFl({ ...fl, [f.name]: e.target.value })} aria-label={t('Flavor')}>{f.flavors.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select>}
-            <button className="btn small" onClick={() => onAdd(f, f.flavors ? (fl[f.name] ?? f.flavors[0]) : undefined)}>+ {t('Add')}</button></div>
-        </div>))}</div>
-      {cat === 'drinks' ? <p className="hint" style={{ margin: '10px 0 0' }}>{t('Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.')}</p> : <p className="hint" style={{ margin: '10px 0 0' }}>{t('Values are rounded from USDA nutrition data. Meat, fish, beans and grains are cooked. Brands and recipes vary, and canned foods often have more sodium unless labeled “no salt added.”')}</p>}
+          <div className="fg-add">{f.flavors && <select value={sel} onChange={(e) => setFl({ ...fl, [f.name]: e.target.value })} aria-label={t('Flavor')}>{f.flavors.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select>}
+            <button className="btn small" onClick={() => onAdd(f0, sel)}>+ {t('Add')}</button></div>
+        </div>); })}</div>
+      {cat === 'drinks' ? <p className="hint" style={{ margin: '10px 0 0' }}>{t('Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.')}</p> : <p className="hint" style={{ margin: '10px 0 0' }}>{t('Values are rounded from USDA nutrition data. Meat, fish, beans and grains are cooked. Brands and recipes vary, and canned foods often have more sodium unless labeled “no salt added.”')}</p>}
     </section>
   );
 }
@@ -356,7 +359,7 @@ export function FoodPage() {
   const del = (id: string) => { if (!confirm(t('Delete this food?'))) return; saveDay(day, list.filter((x) => x.id !== id)); };
   const add = (e: FoodEntry, rb?: string) => { saveDay(day, [...list, e]); remember({ ...e, rb }); tickRb(day, rb); toast(t('Added {x}', { x: e.name })); };
   const again = (m: Mine) => { const e = { ...m, id: uid(), meal: mealNow(), servings: 1, at: new Date().toISOString() } as FoodEntry & Mine; delete e.n; delete e.rb; add(e, m.rb); };
-  const addGuide = (f: GuideFood, flavor?: string) => add({ id: uid(), name: nameOf(f, flavor), meal: mealNow(), servings: 1, size: sizeOf(f), at: new Date().toISOString(), ...guideNums(f) }, f.rb);
+  const addGuide = (f: GuideFood, flavor?: string) => add({ id: uid(), name: nameOf(f, flavor), meal: mealNow(), servings: 1, size: sizeOf(f), at: new Date().toISOString(), ...guideNums(withFlavor(f, flavor)) }, f.rb);
   const week = Array.from({ length: 7 }, (_, i) => addDays(TODAY, i - 6));
   const wkCal = week.map((d) => total(log[key(d)] || [], 'cal')), wkMax = Math.max(goals.cal || 0, ...wkCal, 1);
   const logged = wkCal.filter((_, i) => (log[key(week[i])] || []).length);

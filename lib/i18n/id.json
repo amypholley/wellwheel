@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "Cokelat hitam",
 "Caramel Latte": "Karamel latte",
 "Cold Brew Coffee": "Kopi cold brew",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Nilai diambil dari label tiap merek dan dibulatkan. Merek kadang mengubah resepnya, jadi cek botolmu."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Nilai diambil dari label tiap merek dan dibulatkan. Merek kadang mengubah resepnya, jadi cek botolmu.",
+"From the label for this flavor.": "Dari label rasa ini.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "Kami belum punya label rasa ini, jadi ini adalah angka umum minuman ini. Periksa botol Anda.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "Angka berasal dari label gizi setiap rasa (melalui database Open Food Facts), dibulatkan. Merek terkadang mengubah resep, jadi periksa botol Anda."
 }

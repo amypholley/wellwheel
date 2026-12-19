@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "डार्क चॉकलेट",
 "Caramel Latte": "कैरामल लाटे",
 "Cold Brew Coffee": "कोल्ड ब्रू कॉफ़ी",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "मान हर ब्रांड के लेबल से लिए गए हैं और गोल किए गए हैं। ब्रांड कभी-कभी अपनी रेसिपी बदलते हैं, इसलिए अपनी बोतल देखें।"
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "मान हर ब्रांड के लेबल से लिए गए हैं और गोल किए गए हैं। ब्रांड कभी-कभी अपनी रेसिपी बदलते हैं, इसलिए अपनी बोतल देखें।",
+"From the label for this flavor.": "इस फ़्लेवर के लेबल से।",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "हमारे पास अभी इस फ़्लेवर का लेबल नहीं है, इसलिए ये इस ड्रिंक के सामान्य आंकड़े हैं। अपनी बोतल देखें।",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "आंकड़े हर फ़्लेवर के पोषण लेबल से लिए गए हैं (Open Food Facts डेटाबेस के ज़रिए), पूर्णांकित। ब्रांड कभी-कभी अपनी रेसिपी बदलते हैं, इसलिए अपनी बोतल देखें।"
 }

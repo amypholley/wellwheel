@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "Sô cô la đen",
 "Caramel Latte": "Latte caramen",
 "Cold Brew Coffee": "Cà phê ủ lạnh",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Số liệu lấy từ nhãn của từng hãng và đã làm tròn. Các hãng đôi khi đổi công thức, nên hãy xem chai của bạn."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Số liệu lấy từ nhãn của từng hãng và đã làm tròn. Các hãng đôi khi đổi công thức, nên hãy xem chai của bạn.",
+"From the label for this flavor.": "Theo nhãn của hương vị này.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "Chúng tôi chưa có nhãn của hương vị này, nên đây là các số liệu thông thường của loại đồ uống này. Hãy kiểm tra chai của bạn.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "Số liệu lấy từ nhãn dinh dưỡng của từng hương vị (qua cơ sở dữ liệu Open Food Facts), đã làm tròn. Các thương hiệu đôi khi thay đổi công thức, nên hãy kiểm tra chai của bạn."
 }

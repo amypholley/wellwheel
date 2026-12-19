@@ -6,7 +6,16 @@ export type GuideFood = {
   name: string; serving: string; g: number;
   cal: number; fat: number; sat: number; carbs: number; fiber: number | null; sugar: number; protein: number; sodium: number;
   unsat: number; rb?: string; flavors?: string[]; ml?: boolean;
+  fnum?: Record<string, number[]>; // label numbers for each flavor (protein drinks)
 };
+const fromN8 = (name: string, [cal, fat, sat, carbs, fiber, sugar, protein, sodium]: number[]) =>
+  ({ name, serving: '', g: 0, cal, fat, sat, carbs, fiber, sugar, protein, sodium, unsat: Math.max(0, Math.round((fat - sat) * 10) / 10) });
+// The same drink with a flavor's own label numbers, when we have them
+export const withFlavor = (f: GuideFood, flavor?: string): GuideFood => {
+  const n = flavor && f.fnum?.[flavor];
+  return n ? { ...f, ...fromN8(f.name, n), serving: f.serving, g: f.g } : f;
+};
+export const hasLabel = (f: GuideFood, flavor?: string) => !!(flavor && f.fnum?.[flavor]);
 
 // name, serving, grams, calories, fat, saturated fat, carbs, fiber, sugars, protein, sodium (mg), rainbow name
 type Row = [string, string, number, number, number, number, number, number | null, number, number, number, string?];
@@ -163,25 +172,76 @@ const CATS: [string, string, Row[]][] = [
   ]],
 ];
 
-// Ready-to-drink protein shakes, per bottle, from the brands' labels (rounded; flavors of the same drink are usually within a few calories).
-// name, serving, milliliters, calories, fat, saturated fat, carbs, fiber, sugars, protein, sodium (mg), flavors
-type DRow = [string, string, number, number, number, number, number, number, number, number, number, string[]];
-const DRINKS: DRow[] = [
-  ['Premier Protein shake', '1 bottle', 340, 160, 3, 1, 5, 1, 1, 30, 210, ['Chocolate', 'Vanilla', 'Caramel', 'Cookies & Cream', 'Café Latte', 'Bananas & Cream', 'Strawberries & Cream', 'Cake Batter', 'Peaches & Cream']],
-  ['Oikos Pro drink', '1 bottle', 207, 130, 2, 1.5, 9, 0, 5, 23, 125, ['Vanilla', 'Strawberry', 'Mixed Berry', 'Peach', 'Chocolate']],
-  ['Lean Body protein shake', '1 bottle', 500, 270, 9, 3, 10, 4, 1, 40, 450, ['Chocolate', 'Vanilla', 'Salted Caramel', 'Cookies & Cream', 'Banana', 'Strawberry']],
-  ['Core Power', '1 bottle', 414, 170, 4.5, 2.5, 9, 1, 6, 26, 230, ['Chocolate', 'Vanilla', 'Strawberry Banana', 'Banana']],
-  ['Core Power Elite', '1 bottle', 414, 230, 4.5, 2.5, 8, 1, 6, 42, 280, ['Chocolate', 'Vanilla']],
-  ['fairlife Nutrition Plan', '1 bottle', 340, 150, 2.5, 1.5, 4, 2, 2, 30, 240, ['Chocolate', 'Vanilla', 'Salted Caramel', 'Strawberry', 'Coffee']],
-  ['Jocko Molk protein shake', '1 bottle', 325, 150, 3.5, 2, 6, 1, 1, 30, 250, ['Chocolate', 'Vanilla', 'Salted Caramel']],
-  ['Chobani Complete shake', '1 bottle', 296, 140, 2.5, 1.5, 13, 3, 6, 20, 180, ['Vanilla', 'Chocolate', 'Mixed Berry', 'Strawberry Banana', 'Cookies & Cream']],
-  ['Muscle Milk protein shake', '1 bottle', 325, 160, 4.5, 1, 9, 2, 0, 25, 260, ['Chocolate', 'Vanilla', 'Cookies & Cream', 'Banana', 'Strawberry']],
-  ['Ensure Max Protein', '1 bottle', 325, 150, 1.5, 0.5, 6, 1, 1, 30, 300, ['Chocolate', 'Vanilla', 'Café Mocha', 'Berry']],
-  ['Quest protein shake', '1 bottle', 325, 160, 3.5, 2, 4, 1, 1, 30, 260, ['Chocolate', 'Vanilla', 'Salted Caramel', 'Cookies & Cream', 'Banana']],
-  ['Atkins protein shake', '1 bottle', 325, 160, 9, 1.5, 5, 2, 1, 15, 230, ['Chocolate', 'Vanilla', 'Dark Chocolate', 'Strawberry', 'Caramel']],
-  ['SlimFast Advanced Nutrition shake', '1 bottle', 325, 180, 9, 1.5, 6, 5, 1, 20, 330, ['Chocolate', 'Vanilla', 'Caramel Latte', 'Strawberries & Cream']],
-  ['OWYN plant protein shake', '1 bottle', 355, 180, 7, 0.5, 9, 5, 4, 20, 300, ['Dark Chocolate', 'Vanilla', 'Cold Brew Coffee', 'Cookies & Cream', 'Strawberry Banana']],
-  ['Orgain plant protein shake', '1 bottle', 325, 150, 4, 0.5, 15, 3, 2, 16, 270, ['Chocolate', 'Vanilla', 'Café Mocha']],
+// Ready-to-drink protein shakes, one bottle each. Numbers are from the brands' nutrition labels as listed in
+// Open Food Facts (openfoodfacts.org), rounded, checked December 2026. Each flavor has its own label numbers;
+// a flavor with `null` had no label listed, so it uses the drink's typical numbers.
+// [calories, fat, saturated fat, carbs, fiber, sugars, protein, sodium mg]
+type N8 = [number, number, number, number, number, number, number, number];
+type Drink = { name: string; ml: number; base: N8; flavors: [string, N8 | null][] };
+const DRINKS: Drink[] = [
+  { name: 'Premier Protein shake', ml: 325, base: [160, 3, 1, 4, 1, 1, 30, 230], flavors: [
+    ['Chocolate', [160, 3, 1, 4, 2, 1, 30, 230]], ['Vanilla', [160, 3, 0.5, 3, 0, 1, 30, 250]], ['Caramel', [160, 3, 0.5, 3, 1, 1, 30, 350]],
+    ['Cookies & Cream', [160, 2.5, 1, 4, 1, 1, 30, 230]], ['Café Latte', [160, 3, 1, 5, 2, 1, 30, 220]], ['Bananas & Cream', [160, 3, 1, 4, 1, 1, 30, 230]],
+    ['Strawberries & Cream', [160, 3, 0.5, 3, 0, 1, 30, 230]], ['Peaches & Cream', [160, 3, 0.5, 3, 1, 1, 30, 230]], ['Cake Batter', [160, 3, 0.5, 3, 1, 1, 30, 370]],
+    ['Chocolate Peanut Butter', [160, 3, 1, 6, 3, 1, 30, 380]], ['Cinnamon Roll', [160, 3, 0.5, 2, 0, 1, 30, 230]], ['Cookie Dough', [160, 3, 1, 3, 1, 1, 30, 330]],
+    ['Chocolate Mint', [160, 3, 1, 4, 2, 1, 30, 180]], ['Coffeehouse Mocha', [160, 3, 1, 5, 2, 1, 30, 230]], ['Caramel Macchiato', [160, 3, 1, 3, 1, 1, 30, 280]],
+    ['Salted Caramel Popcorn', [160, 3, 1, 4, 1, 1, 30, 370]], ['Root Beer Float', [160, 3, 0.5, 3, 1, 1, 30, 230]], ['Orange Cream Swirl', [160, 3, 0.5, 3, 0, 1, 30, 250]],
+    ['Lemon Bar', [160, 3, 0.5, 3, 0, 1, 30, 250]], ['Pumpkin Spice', [160, 3, 0.5, 2, 0, 1, 30, 230]], ['Winter Mint Chocolate', [160, 3, 1, 5, 3, 1, 30, 180]],
+    ['Decadent Dark Chocolate', [170, 3, 1, 7, 2, 3, 30, 310]], ['White Chocolate Raspberry', [170, 3, 1, 5, 1, 3, 30, 230]],
+    ['Chocolate Covered Strawberry', [170, 3, 1, 6, 2, 3, 30, 240]], ['Salted Caramel Truffle', [170, 3, 1, 7, 2, 3, 30, 350]]] },
+  { name: 'Oikos Pro drink', ml: 207, base: [120, 1.5, 1, 5, 0, 4, 23, 120], flavors: [
+    ['Strawberry Banana', [120, 1.5, 1, 5, 0, 4, 23, 120]], ['Peach', [120, 1.5, 1, 5, 0, 4, 23, 100]], ['Mango Pineapple', [140, 1.5, 1, 8, 0, 4, 23, 120]],
+    ['Vanilla', null], ['Mixed Berry', null]] },
+  { name: 'Lean Body protein shake', ml: 500, base: [270, 8, 1, 9, 3, 0, 40, 360], flavors: [
+    ['Chocolate', [270, 8, 1, 9, 3, 0, 40, 360]], ['Vanilla', [270, 8, 1, 9, 3, 0, 40, 360]], ['Salted Caramel', [280, 9, 1, 9, 3, 0, 40, 520]],
+    ['Cookies & Cream', [270, 8, 1, 9, 3, 0, 40, 420]], ['Banana', [260, 9, 1, 5, 3, 0, 40, 360]], ['Café Mocha', [270, 8, 1, 9, 3, 0, 40, 360]],
+    ['Chocolate Peanut Butter', [270, 8, 1, 9, 3, 0, 40, 360]], ['Orange Creamsicle', [270, 8, 1, 9, 3, 0, 40, 360]], ['Piña Colada', [270, 8, 1, 9, 5, 0, 40, 360]],
+    ['Strawberry', null]] },
+  { name: 'Core Power', ml: 414, base: [170, 4.5, 3, 8, 2, 5, 26, 260], flavors: [
+    ['Chocolate', [170, 4.5, 3, 8, 2, 5, 26, 260]], ['Vanilla', [170, 4.5, 3, 6, 1, 5, 26, 260]], ['Strawberry Banana', [170, 4.5, 3, 7, 1, 6, 26, 280]],
+    ['Banana', [170, 4.5, 2.5, 8, 1, 7, 26, 280]]] },
+  { name: 'Core Power Elite', ml: 414, base: [230, 3.5, 2, 9, 2, 7, 42, 260], flavors: [
+    ['Chocolate', [230, 3.5, 2, 9, 2, 7, 42, 260]], ['Strawberry Banana', [230, 3.5, 2, 8, 0, 7, 42, 250]], ['Vanilla', null]] },
+  { name: 'fairlife Nutrition Plan', ml: 340, base: [150, 2.5, 1.5, 4, 1, 2, 30, 230], flavors: [
+    ['Chocolate', [150, 2.5, 1.5, 4, 1, 2, 30, 230]], ['Vanilla', [150, 2.5, 1.5, 3, 0, 2, 30, 220]], ['Salted Caramel', null], ['Strawberry', null]] },
+  { name: 'Jocko Molk protein shake', ml: 330, base: [180, 4.5, 1, 5, 1, 2, 30, 250], flavors: [
+    ['Chocolate', null], ['Vanilla', [180, 4.5, 1, 5, 1, 2, 30, 250]], ['Sweet Cream Coffee', [180, 5, 1, 5, 1, 2, 30, 150]],
+    ['Banana Cream', [180, 4.5, 1, 4, 1, 2, 30, 250]], ['Raspberry Gelato', [180, 4.5, 1, 5, 1, 2, 30, 160]], ['Fruity Cereal', [180, 4.5, 1, 5, 1, 2, 30, 160]]] },
+  { name: 'Chobani Complete shake', ml: 296, base: [170, 2.5, 1.5, 16, 3, 12, 20, 120], flavors: [
+    ['Vanilla', [170, 2.5, 1.5, 16, 3, 12, 20, 120]], ['Mixed Berry Vanilla', [170, 2.5, 1.5, 16, 3, 12, 20, 120]], ['Chocolate', null], ['Strawberry Banana', null]] },
+  { name: 'Muscle Milk protein shake', ml: 330, base: [160, 4.5, 1, 8, 4, 0, 25, 200], flavors: [
+    ['Knockout Chocolate', [160, 4.5, 1, 9, 5, 0, 25, 230]], ['Vanilla Crème', [160, 4.5, 1, 8, 6, 0, 25, 210]], ['Strawberries ’N Crème', [160, 4.5, 1, 8, 4, 0, 25, 190]],
+    ['Cookies ’N Crème', [170, 4.5, 1, 9, 4, 0, 25, 190]], ['Banana Crème', null]] },
+  { name: 'Muscle Milk Pro Series (40 g)', ml: 414, base: [210, 2.5, 0.5, 11, 6, 1, 40, 230], flavors: [
+    ['Knockout Chocolate', null], ['Intense Vanilla', [210, 2.5, 0, 10, 6, 1, 40, 230]], ['Chocolate Peanut Butter', [210, 2, 0.5, 11, 6, 1, 40, 230]],
+    ['Cookies ’N Crème', [200, 2.5, 1, 9, 5, 1, 40, 290]], ['Slammin’ Strawberry', null]] },
+  { name: 'Ensure Max Protein', ml: 330, base: [150, 1.5, 0.5, 6, 4, 1, 30, 230], flavors: [
+    ['Milk Chocolate', [160, 1.5, 0.5, 7, 4, 1, 30, 240]], ['French Vanilla', [150, 1.5, 0.5, 6, 2, 1, 30, 140]], ['Café Mocha', [150, 1, 0.5, 6, 2, 1, 30, 250]],
+    ['Creamy Strawberry', [150, 2, 0.5, 6, 4, 1, 30, 230]], ['Mixed Berry', [150, 1.5, 0.5, 6, 2, 1, 30, 140]], ['Birthday Cake', [150, 2, 0.5, 6, 4, 1, 30, 230]],
+    ['Dreamsicle', [160, 2, 0.5, 7, 4, 1, 30, 240]]] },
+  { name: 'Quest protein shake', ml: 325, base: [170, 3, 0.5, 4, 1, 1, 30, 250], flavors: [
+    ['Chocolate', [170, 3.5, 1, 4, 1, 1, 30, 280]], ['Vanilla', [170, 3, 0.5, 3, 0, 1, 30, 250]], ['Coffee', [170, 3, 0.5, 4, 0, 1, 30, 250]],
+    ['Salted Caramel', null], ['Cookies & Cream', null]] },
+  { name: 'Quest Protein Milkshake (45 g)', ml: 414, base: [230, 4, 1, 4, 0, 2, 45, 300], flavors: [
+    ['Chocolate', [230, 4, 1.5, 6, 2, 2, 45, 400]], ['Vanilla', [230, 4, 1, 3, 0, 2, 45, 300]], ['Strawberry', [230, 4, 1, 4, 0, 2, 45, 300]]] },
+  { name: 'Atkins protein shake', ml: 325, base: [160, 9, 1.5, 6, 3, 1, 15, 230], flavors: [
+    ['Milk Chocolate Delight', null], ['French Vanilla', null], ['Dark Chocolate Royale', [160, 9, 2, 6, 4, 1, 15, 260]],
+    ['Creamy Cinnamon Swirl', [160, 9, 2, 7, 5, 1, 15, 190]], ['Strawberry', null], ['Café Caramel', null], ['Pumpkin Spice Latte', [170, 10, 2, 6, 3, 1, 15, 250]]] },
+  { name: 'Atkins Plus protein shake (30 g)', ml: 325, base: [170, 5, 1, 9, 7, 1, 30, 250], flavors: [
+    ['Milk Chocolate', [170, 5, 1, 9, 7, 1, 30, 250]], ['Chocolate Peanut Butter', [190, 5, 1, 9, 7, 1, 30, 260]], ['Café Latte', [170, 3, 0.5, 9, 7, 1, 30, 380]],
+    ['Creamy Vanilla', null]] },
+  { name: 'SlimFast Advanced Nutrition shake', ml: 325, base: [180, 9, 1.5, 7, 5, 1, 20, 180], flavors: [
+    ['Vanilla Cream', [180, 9, 1.5, 7, 5, 1, 20, 150]], ['Creamy Chocolate', null], ['Strawberries & Cream', null], ['Mocha Cappuccino', null]] },
+  { name: 'OWYN plant protein shake', ml: 355, base: [180, 7, 1, 8, 3, 4, 20, 270], flavors: [
+    ['Dark Chocolate', [180, 7, 1, 8.5, 4, 4, 20, 300]], ['Cold Brew Coffee', [180, 7, 1, 8, 3, 4, 20, 270]], ['Pumpkin Spice', [180, 7, 1, 8, 3, 4, 20, 270]],
+    ['Cookies & Creamless', [170, 7, 1, 9, 3, 4, 20, 250]], ['Smooth Vanilla', null], ['Strawberry Banana', null]] },
+  { name: 'OWYN Pro Elite (32 g)', ml: 355, base: [200, 6.5, 1, 5.5, 4.5, 0, 32, 340], flavors: [
+    ['Chocolate', [200, 6.5, 1, 5.5, 4.5, 0, 32, 340]], ['Vanilla', [200, 7, 1, 3, 3, 0, 30, 270]]] },
+  { name: 'Orgain 30 g protein shake', ml: 330, base: [160, 3, 0.5, 7, 2, 1, 30, 280], flavors: [
+    ['Chocolate Fudge', [160, 3, 0.5, 7, 2, 1, 30, 280]], ['Vanilla Bean', [160, 3, 0.5, 4, 2, 1, 30, 350]], ['Café Latte', [170, 3, 0.5, 6, 2, 1, 30, 340]],
+    ['Fruity Cereal', [160, 3, 0.5, 3, 2, 1, 30, 200]]] },
+  { name: 'Orgain plant protein shake', ml: 330, base: [140, 4.5, 1, 7, 3, 0, 20, 540], flavors: [
+    ['Creamy Chocolate', [140, 4.5, 1, 7, 3, 0, 20, 540]], ['Vanilla Bean', null]] },
 ];
 CATS.splice(5, 0, ['drinks', 'Protein drinks', []]);
 
@@ -190,11 +250,10 @@ export const GUIDE: { id: string; name: string; foods: GuideFood[] }[] = CATS.ma
   foods: rows.map(([name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, rb]): GuideFood => ({
     name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, rb,
     unsat: Math.max(0, Math.round((fat - sat) * 10) / 10), // approximate: total fat minus saturated
-  })).concat(id === 'drinks' ? DRINKS.map(([name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, flavors]): GuideFood => ({
-    name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, flavors, ml: true,
-    unsat: Math.max(0, Math.round((fat - sat) * 10) / 10),
-  })) : []),
-}));
+  })).concat(id === 'drinks' ? DRINKS.map((d): GuideFood => ({
+    ...fromN8(d.name, d.base), serving: '1 bottle', g: d.ml, ml: true, flavors: d.flavors.map(([f]) => f),
+    fnum: Object.fromEntries(d.flavors.filter(([, n]) => n).map(([f, n]) => [f, n!])),
+  })) : [])}));
 // Chip groups on the Food tab
 export const GUIDE_GROUPS: [string, string[]][] = [
   ['Proteins', ['meat', 'fish', 'dairy', 'beans', 'nuts', 'drinks']],

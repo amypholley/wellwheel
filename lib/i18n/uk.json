@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "Чорний шоколад",
 "Caramel Latte": "Карамельне лате",
 "Cold Brew Coffee": "Кава колд брю",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Значення взяті з етикетки кожної марки й округлені. Виробники іноді змінюють рецептуру, тож звіряйтеся з пляшкою."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Значення взяті з етикетки кожної марки й округлені. Виробники іноді змінюють рецептуру, тож звіряйтеся з пляшкою.",
+"From the label for this flavor.": "За етикеткою цього смаку.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "У нас ще немає етикетки цього смаку, тому тут звичайні значення для цього напою. Перевірте свою пляшку.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "Значення взято з етикетки харчової цінності кожного смаку (через базу даних Open Food Facts) і округлено. Виробники іноді змінюють рецептуру, тож перевірте свою пляшку."
 }

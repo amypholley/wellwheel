@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "شوكولاتة داكنة",
 "Caramel Latte": "كراميل لاتيه",
 "Cold Brew Coffee": "قهوة باردة التخمير",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "القيم مأخوذة من ملصق كل علامة تجارية ومقرّبة. قد تغيّر العلامات وصفاتها أحيانًا، فتحقق من زجاجتك."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "القيم مأخوذة من ملصق كل علامة تجارية ومقرّبة. قد تغيّر العلامات وصفاتها أحيانًا، فتحقق من زجاجتك.",
+"From the label for this flavor.": "من ملصق هذه النكهة.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "ليس لدينا ملصق هذه النكهة بعد، لذا هذه هي القيم المعتادة لهذا المشروب. تحقق من الزجاجة.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "الأرقام مأخوذة من ملصق القيم الغذائية لكل نكهة (عبر قاعدة بيانات Open Food Facts) ومقرّبة. قد تغيّر العلامات التجارية وصفاتها أحيانًا، لذا تحقق من الزجاجة."
 }

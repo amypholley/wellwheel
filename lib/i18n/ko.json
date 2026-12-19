@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "다크 초콜릿",
 "Caramel Latte": "캐러멜 라테",
 "Cold Brew Coffee": "콜드브루 커피",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "값은 각 브랜드 라벨을 반올림한 것이에요. 브랜드가 가끔 성분을 바꾸니 병을 확인하세요."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "값은 각 브랜드 라벨을 반올림한 것이에요. 브랜드가 가끔 성분을 바꾸니 병을 확인하세요.",
+"From the label for this flavor.": "이 맛의 라벨 기준입니다.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "이 맛의 라벨 정보가 아직 없어 이 음료의 일반적인 수치를 보여 드립니다. 병을 확인하세요.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "수치는 각 맛의 영양 성분 라벨(Open Food Facts 데이터베이스 기준)을 반올림한 것입니다. 브랜드가 가끔 제조법을 바꾸니 병을 확인하세요."
 }

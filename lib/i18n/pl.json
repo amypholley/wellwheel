@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "Gorzka czekolada",
 "Caramel Latte": "Karmelowe latte",
 "Cold Brew Coffee": "Kawa cold brew",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Wartości pochodzą z etykiety każdej marki, zaokrąglone. Marki czasem zmieniają recepturę, więc sprawdź butelkę."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Wartości pochodzą z etykiety każdej marki, zaokrąglone. Marki czasem zmieniają recepturę, więc sprawdź butelkę.",
+"From the label for this flavor.": "Z etykiety tego smaku.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "Nie mamy jeszcze etykiety tego smaku, więc to są typowe wartości tego napoju. Sprawdź swoją butelkę.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "Wartości pochodzą z etykiety wartości odżywczych każdego smaku (z bazy Open Food Facts), w zaokrągleniu. Marki czasem zmieniają receptury, więc sprawdź swoją butelkę."
 }

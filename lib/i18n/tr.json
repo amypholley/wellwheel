@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "Bitter çikolata",
 "Caramel Latte": "Karamel latte",
 "Cold Brew Coffee": "Soğuk demleme kahve",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Değerler her markanın etiketinden alınıp yuvarlanmıştır. Markalar bazen tariflerini değiştirir, şişene bakmayı unutma."
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "Değerler her markanın etiketinden alınıp yuvarlanmıştır. Markalar bazen tariflerini değiştirir, şişene bakmayı unutma.",
+"From the label for this flavor.": "Bu aromanın etiketinden.",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "Bu aromanın etiketi henüz bizde yok, bu yüzden bunlar bu içeceğin genel değerleri. Şişenizi kontrol edin.",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "Değerler her aromanın besin etiketinden (Open Food Facts veritabanı aracılığıyla) alınmış ve yuvarlanmıştır. Markalar bazen tariflerini değiştirir, bu yüzden şişenizi kontrol edin."
 }

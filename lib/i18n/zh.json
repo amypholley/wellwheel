@@ -1679,5 +1679,8 @@
 "Dark Chocolate": "黑巧克力",
 "Caramel Latte": "焦糖拿铁",
 "Cold Brew Coffee": "冷萃咖啡",
-"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "数值来自各品牌标签并已取整。品牌有时会调整配方，请以瓶身为准。"
+"Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.": "数值来自各品牌标签并已取整。品牌有时会调整配方，请以瓶身为准。",
+"From the label for this flavor.": "来自该口味的营养标签。",
+"We don’t have this flavor’s label yet, so these are this drink’s usual numbers. Check your bottle.": "我们还没有该口味的标签，因此这里显示的是这款饮品的常规数值。请查看您的瓶身。",
+"Numbers come from each flavor’s nutrition label (via the Open Food Facts database), rounded. Brands sometimes change recipes, so check your bottle.": "数值来自每种口味的营养标签（通过 Open Food Facts 数据库），已四舍五入。品牌有时会更改配方，请查看您的瓶身。"
 }
