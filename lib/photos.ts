@@ -32,3 +32,18 @@ export async function deletePhoto(id: string) {
   if (!id || id.startsWith('local:') || !supabase) return;
   await supabase.storage.from('photos').remove([id]);
 }
+
+// Make photos small before upload (max 1200px, JPEG) so they load fast and use little storage
+export function shrinkPhoto(file: File): Promise<Blob> {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const m = 1200, s = Math.min(1, m / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob((b) => (b ? res(b) : rej(new Error('Could not read photo'))), 'image/jpeg', 0.8);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not read photo')); };
+    img.src = u;
+  });
+}

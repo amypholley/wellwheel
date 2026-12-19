@@ -9,11 +9,12 @@ import { loc, t } from '@/lib/i18n';
 import { GUIDE, GUIDE_GROUPS, GuideFood } from '@/lib/foods';
 import { RAINBOW } from '@/lib/rainbow';
 import { useWW } from './store';
+import { WeightCard, useWeight } from './Weight';
 
 type Nut = { cal?: number; fat?: number; sat?: number; trans?: number; unsat?: number; carbs?: number; fiber?: number; sugar?: number; protein?: number; sodium?: number };
 export type FoodEntry = Nut & { id: string; name: string; meal: string; servings: number; size?: string; at?: string };
 type Mine = Nut & { name: string; size?: string; n?: number; rb?: string };
-type FoodSet = { hide?: boolean; goals?: Partial<Record<keyof Nut, number>>; shareTo?: string };
+type FoodSet = { hide?: boolean; noWeight?: boolean; goals?: Partial<Record<keyof Nut, number>>; shareTo?: string };
 // [field, label, unit, standard Daily Value on a 2,000-calorie label (0 = no Daily Value), is a limit]
 const NUTS: [keyof Nut, string, string, number, boolean][] = [
   ['cal', 'Calories', '', 2000, false],
@@ -211,6 +212,7 @@ const RANGES: [string, string, number][] = [['7', 'Last 7 days', 7], ['30', 'Las
 function FoodReport({ goals }: { goals: Record<keyof Nut, number> }) {
   const { log, set, act } = useFood();
   const { profile, toast } = useWW();
+  const { w: wt, entries: wAll, unit: wUnit } = useWeight();
   const { T, TODAY } = today();
   const [range, setRange] = useState('30');
   const [from, setFrom] = useState(key(addDays(TODAY, -29)));
@@ -221,8 +223,10 @@ function FoodReport({ goals }: { goals: Record<keyof Nut, number> }) {
   const r = RANGES.find((x) => x[0] === range)!;
   const a = range === 'custom' ? (from <= to ? from : to) : key(addDays(TODAY, 1 - r[2])), b = range === 'custom' ? (from <= to ? to : from) : T;
   const days = useMemo(() => Object.keys(log).filter((k) => k >= a && k <= b && log[k].length).sort(), [log, a, b]);
+  const can = days.length > 0 || (!set.hide && !set.noWeight && wAll.some((x) => x.d >= a && x.d <= b));
   const nDays = Math.round((fromKey(b).getTime() - fromKey(a).getTime()) / 864e5) + 1;
   const hide = !!set.hide;
+  const wIn = hide || set.noWeight ? [] : wAll.filter((x) => x.d >= a && x.d <= b);
   const avg = (f: keyof Nut) => days.length ? days.reduce((s, k) => s + total(log[k], f), 0) / days.length : 0;
   const unitOf = (f: keyof Nut) => NUTS.find((x) => x[0] === f)![2];
   const fmtV = (f: keyof Nut, v: number) => f === 'cal' || f === 'sodium' ? n0(v) : n1(v);
@@ -238,6 +242,7 @@ function FoodReport({ goals }: { goals: Record<keyof Nut, number> }) {
       log[k].forEach((e) => rows.push([k, t(e.meal), e.name, e.servings, e.size || '', ...(hide ? [] : NUTS.map(([f]) => e[f] == null ? '' : Math.round(e[f]! * e.servings * 10) / 10))]));
       if (!hide) rows.push([k, '', t('Daily total'), '', '', ...NUTS.map(([f]) => Math.round(total(log[k], f) * 10) / 10)]);
     });
+    wIn.forEach((x) => rows.push([x.d, '', t('Weight'), '', `${x.w} ${wUnit}`]));
     return '\uFEFF' + rows.map((x) => x.map(q).join(',')).join('\r\n');
   };
   const csvBlob = () => new Blob([csvText()], { type: 'text/csv;charset=utf-8' });
@@ -249,6 +254,12 @@ function FoodReport({ goals }: { goals: Record<keyof Nut, number> }) {
       L.push(t('Daily average on days logged:'));
       NUTS.forEach(([f, l]) => { if (days.some((k) => log[k].some((e) => e[f] != null))) L.push(`  ${t(l)}: ${fmtV(f, avg(f))}${unitOf(f) ? ' ' + unitOf(f) : ''}`); });
       L.push('', t('Day by day:'));
+    }
+    if (wIn.length) {
+      L.push(t('Weight:'));
+      if (wt.start != null) L.push(`  ${t('Start')}: ${n1(wt.start)} ${wUnit} (${fmtDate(wt.startDate || '')})${wt.goal != null ? ` · ${t('Goal')}: ${n1(wt.goal)} ${wUnit}` : ''}`);
+      wIn.forEach((x) => L.push(`  ${fmtDate(x.d)}: ${n1(x.w)} ${wUnit}`));
+      L.push('');
     }
     const rest: string[] = [];
     [...days].reverse().forEach((k) => {
@@ -280,24 +291,24 @@ function FoodReport({ goals }: { goals: Record<keyof Nut, number> }) {
         {!hide && <label className="ck" style={{ marginTop: 8 }}><input type="checkbox" checked={each} onChange={(e) => setEach(e.target.checked)} /><span>{t('List each food, not just daily totals')}</span></label>}
         <p className="sub" style={{ margin: '8px 0' }}><b>{t('{n} of {x} days logged', { n: days.length, x: nDays })}</b> · {period}</p>
         <div className="row wrap" style={{ gap: 8 }}>
-          <button className="btn primary small" onClick={print} disabled={!days.length}>🖨 {t('Print or save as PDF')}</button>
-          <button className="btn small" onClick={download} disabled={!days.length}>⬇ {t('Download spreadsheet (CSV)')}</button>
-          <button className="btn small" onClick={() => setShow(!show)} disabled={!days.length}>{show ? t('Hide report') : t('Show report')}</button>
+          <button className="btn primary small" onClick={print} disabled={!can}>🖨 {t('Print or save as PDF')}</button>
+          <button className="btn small" onClick={download} disabled={!can}>⬇ {t('Download spreadsheet (CSV)')}</button>
+          <button className="btn small" onClick={() => setShow(!show)} disabled={!can}>{show ? t('Hide report') : t('Show report')}</button>
         </div>
         <div className="lbl" style={{ marginTop: 14 }}>{t('Email it')}</div>
         <div className="row wrap" style={{ gap: 8 }}>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('Doctor’s email (optional)')} aria-label={t('Doctor’s email (optional)')} style={{ flex: '1 1 220px' }} />
-          <button className="btn small" onClick={openEmail} disabled={!days.length}>✉ {t('Open email')}</button>
-          {canShareFile && <button className="btn small" onClick={shareFile} disabled={!days.length}>{t('Share the spreadsheet…')}</button>}
+          <button className="btn small" onClick={openEmail} disabled={!can}>✉ {t('Open email')}</button>
+          {canShareFile && <button className="btn small" onClick={shareFile} disabled={!can}>{t('Share the spreadsheet…')}</button>}
         </div>
         <p className="hint">{t('Your email app opens with a summary written in. To send the full report, save it as a PDF or download the spreadsheet, then attach it. WellWheel never sends your information anywhere on its own.')}</p>
         <p className="hint" style={{ marginBottom: 0 }}>{t('Using MyChart or another patient portal? Portals don’t let other apps send messages for you, but you can save the report as a PDF and attach it to a message to your care team in the portal.')}</p>
       </section>
-      {show && days.length > 0 && (
+      {show && can && (
         <section className="card food-report">
           <h2>{t('Food report')}</h2>
           <p className="sub" style={{ margin: '2px 0 10px' }}>{who && <><b data-notr>{who}</b> · </>}{period} · {t('{n} of {x} days logged', { n: days.length, x: nDays })}</p>
-          {!hide && <>
+          {!hide && days.length > 0 && <>
             <div className="lbl">{t('Daily average on days logged:')}</div>
             <div className="fr-scroll"><table className="fr-table"><thead><tr><th></th><th>{t('Average')}</th><th>{t('Target')}</th></tr></thead>
               <tbody>{NUTS.map(([f, l, u]) => <tr key={f}><td>{t(l)}</td><td>{fmtV(f, avg(f))}{u && ` ${u}`}</td><td>{goals[f] ? `${fmtV(f, goals[f])}${u ? ` ${u}` : ''}` : '—'}</td></tr>)}</tbody></table></div>
@@ -305,7 +316,12 @@ function FoodReport({ goals }: { goals: Record<keyof Nut, number> }) {
             <div className="fr-scroll"><table className="fr-table wide"><thead><tr><th>{t('Date')}</th>{NUTS.map(([f, l, u]) => <th key={f}>{t(l)}{u && <span className="sub"> ({u})</span>}</th>)}</tr></thead>
               <tbody>{days.map((k) => <tr key={k}><td>{fmtDate(k, { weekday: 'short', month: 'short', day: 'numeric' })}</td>{NUTS.map(([f]) => <td key={f}>{fmtV(f, total(log[k], f))}</td>)}</tr>)}</tbody></table></div>
           </>}
-          {(each || hide) && <>
+          {wIn.length > 0 && <>
+            <div className="lbl" style={{ marginTop: 14 }}>{t('Weight')}</div>
+            <p className="sub" style={{ margin: '2px 0 4px' }}>{wt.start != null && <>{t('Start')}: {n1(wt.start)} {wUnit} ({fmtDate(wt.startDate || '')})</>}{wt.goal != null && <> · {t('Goal')}: {n1(wt.goal)} {wUnit}</>}</p>
+            <div className="fr-scroll"><table className="fr-table"><tbody>{wIn.map((x) => <tr key={x.id}><td>{fmtDate(x.d, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</td><td>{n1(x.w)} {wUnit}</td></tr>)}</tbody></table></div>
+          </>}
+          {(each || hide) && days.length > 0 && <>
             <div className="lbl" style={{ marginTop: 14 }}>{t('Foods by day')}</div>
             {days.map((k) => (
               <div key={k} className="fr-day"><b>{fmtDate(k, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</b>
@@ -371,6 +387,7 @@ export function FoodPage() {
                 </div>))}
             </div>); }) : <p className="empty" style={{ margin: 0 }}>{t('Nothing logged yet. Add what you eat above, or from the Today page.')}</p>}
         </section>
+        {!set.hide && !set.noWeight && <div className="no-print"><WeightCard /></div>}
         <div className="no-print"><RainbowCard day={day} /></div>
         <div className="no-print"><FoodGuide onAdd={addGuide} hide={set.hide} /></div>
         {!set.hide && (
@@ -390,8 +407,10 @@ export function FoodPage() {
           </details>
         )}
         <details className="card fold no-print"><summary><b>{t('Settings')}</b></summary>
-          <label className="ck" style={{ marginTop: 10 }}><input type="checkbox" checked={!!set.hide} onChange={(e) => act.saveTool('foodSet', { ...set, hide: e.target.checked })} /><span>{t('Hide calories and nutrition numbers (just log what I eat)')}</span></label>
+          <label className="ck" style={{ marginTop: 10 }}><input type="checkbox" checked={!!set.hide} onChange={(e) => act.saveTool('foodSet', { ...set, hide: e.target.checked, ...(e.target.checked ? { noWeight: true } : {}) })} /><span>{t('Hide calories and nutrition numbers (just log what I eat)')}</span></label>
           <p className="hint">{t('Helpful if counting numbers isn’t good for you right now, for example during eating disorder recovery.')}</p>
+          <label className="ck" style={{ marginTop: 10 }}><input type="checkbox" checked={!!set.noWeight} onChange={(e) => act.saveTool('foodSet', { ...set, noWeight: e.target.checked })} /><span>{t('Hide weight tracking')}</span></label>
+          <p className="hint">{t('Turn this on if focusing on weight or your body isn’t good for you right now. Anything you saved stays private and comes back if you turn it off.')}</p>
           {!set.hide && <><div className="lbl" style={{ marginTop: 12 }}>{t('My daily targets')}</div>
             <div className="food-nuts">{NUTS.map(([f, l, u]) => <label key={f}><span>{t(l)}{u && <span className="sub"> ({u})</span>}</span><input type="number" min="0" step="any" inputMode="decimal" defaultValue={set.goals?.[f] ?? ''} placeholder={goals[f] ? String(NUTS.find((x) => x[0] === f)![3] || '') : '—'} onBlur={(e) => setGoal(f, e.target.value)} /></label>)}</div>
             <p className="hint">{t('Leave a box empty to use the standard value. Talk with a doctor or dietitian about what’s right for you.')}</p></>}
