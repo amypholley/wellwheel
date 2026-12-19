@@ -5,7 +5,7 @@
 export type GuideFood = {
   name: string; serving: string; g: number;
   cal: number; fat: number; sat: number; carbs: number; fiber: number | null; sugar: number; protein: number; sodium: number;
-  unsat: number; rb?: string;
+  unsat: number; rb?: string; flavors?: string[]; ml?: boolean;
 };
 
 // name, serving, grams, calories, fat, saturated fat, carbs, fiber, sugars, protein, sodium (mg), rainbow name
@@ -163,16 +163,41 @@ const CATS: [string, string, Row[]][] = [
   ]],
 ];
 
+// Ready-to-drink protein shakes, per bottle, from the brands' labels (rounded; flavors of the same drink are usually within a few calories).
+// name, serving, milliliters, calories, fat, saturated fat, carbs, fiber, sugars, protein, sodium (mg), flavors
+type DRow = [string, string, number, number, number, number, number, number, number, number, number, string[]];
+const DRINKS: DRow[] = [
+  ['Premier Protein shake', '1 bottle', 340, 160, 3, 1, 5, 1, 1, 30, 210, ['Chocolate', 'Vanilla', 'Caramel', 'Cookies & Cream', 'Café Latte', 'Bananas & Cream', 'Strawberries & Cream', 'Cake Batter', 'Peaches & Cream']],
+  ['Oikos Pro drink', '1 bottle', 207, 130, 2, 1.5, 9, 0, 5, 23, 125, ['Vanilla', 'Strawberry', 'Mixed Berry', 'Peach', 'Chocolate']],
+  ['Lean Body protein shake', '1 bottle', 500, 270, 9, 3, 10, 4, 1, 40, 450, ['Chocolate', 'Vanilla', 'Salted Caramel', 'Cookies & Cream', 'Banana', 'Strawberry']],
+  ['Core Power', '1 bottle', 414, 170, 4.5, 2.5, 9, 1, 6, 26, 230, ['Chocolate', 'Vanilla', 'Strawberry Banana', 'Banana']],
+  ['Core Power Elite', '1 bottle', 414, 230, 4.5, 2.5, 8, 1, 6, 42, 280, ['Chocolate', 'Vanilla']],
+  ['fairlife Nutrition Plan', '1 bottle', 340, 150, 2.5, 1.5, 4, 2, 2, 30, 240, ['Chocolate', 'Vanilla', 'Salted Caramel', 'Strawberry', 'Coffee']],
+  ['Jocko Molk protein shake', '1 bottle', 325, 150, 3.5, 2, 6, 1, 1, 30, 250, ['Chocolate', 'Vanilla', 'Salted Caramel']],
+  ['Chobani Complete shake', '1 bottle', 296, 140, 2.5, 1.5, 13, 3, 6, 20, 180, ['Vanilla', 'Chocolate', 'Mixed Berry', 'Strawberry Banana', 'Cookies & Cream']],
+  ['Muscle Milk protein shake', '1 bottle', 325, 160, 4.5, 1, 9, 2, 0, 25, 260, ['Chocolate', 'Vanilla', 'Cookies & Cream', 'Banana', 'Strawberry']],
+  ['Ensure Max Protein', '1 bottle', 325, 150, 1.5, 0.5, 6, 1, 1, 30, 300, ['Chocolate', 'Vanilla', 'Café Mocha', 'Berry']],
+  ['Quest protein shake', '1 bottle', 325, 160, 3.5, 2, 4, 1, 1, 30, 260, ['Chocolate', 'Vanilla', 'Salted Caramel', 'Cookies & Cream', 'Banana']],
+  ['Atkins protein shake', '1 bottle', 325, 160, 9, 1.5, 5, 2, 1, 15, 230, ['Chocolate', 'Vanilla', 'Dark Chocolate', 'Strawberry', 'Caramel']],
+  ['SlimFast Advanced Nutrition shake', '1 bottle', 325, 180, 9, 1.5, 6, 5, 1, 20, 330, ['Chocolate', 'Vanilla', 'Caramel Latte', 'Strawberries & Cream']],
+  ['OWYN plant protein shake', '1 bottle', 355, 180, 7, 0.5, 9, 5, 4, 20, 300, ['Dark Chocolate', 'Vanilla', 'Cold Brew Coffee', 'Cookies & Cream', 'Strawberry Banana']],
+  ['Orgain plant protein shake', '1 bottle', 325, 150, 4, 0.5, 15, 3, 2, 16, 270, ['Chocolate', 'Vanilla', 'Café Mocha']],
+];
+CATS.splice(5, 0, ['drinks', 'Protein drinks', []]);
+
 export const GUIDE: { id: string; name: string; foods: GuideFood[] }[] = CATS.map(([id, name, rows]) => ({
   id, name,
-  foods: rows.map(([name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, rb]) => ({
+  foods: rows.map(([name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, rb]): GuideFood => ({
     name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, rb,
     unsat: Math.max(0, Math.round((fat - sat) * 10) / 10), // approximate: total fat minus saturated
-  })),
+  })).concat(id === 'drinks' ? DRINKS.map(([name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, flavors]): GuideFood => ({
+    name, serving, g, cal, fat, sat, carbs, fiber, sugar, protein, sodium, flavors, ml: true,
+    unsat: Math.max(0, Math.round((fat - sat) * 10) / 10),
+  })) : []),
 }));
 // Chip groups on the Food tab
 export const GUIDE_GROUPS: [string, string[]][] = [
-  ['Proteins', ['meat', 'fish', 'dairy', 'beans', 'nuts']],
+  ['Proteins', ['meat', 'fish', 'dairy', 'beans', 'nuts', 'drinks']],
   ['Fruits & vegetables', ['fruit', 'veg']],
   ['Everything else', ['grains', 'extras']],
 ];

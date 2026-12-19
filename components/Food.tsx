@@ -34,7 +34,9 @@ const n1 = (v: number) => (Math.round(v * 10) / 10).toLocaleString(loc());
 const n0 = (v: number) => Math.round(v).toLocaleString(loc());
 const numOr = (v: any) => (v === '' || v == null || isNaN(+v) ? undefined : Math.max(0, +v));
 const total = (l: FoodEntry[], f: keyof Nut) => l.reduce((a, e) => a + (e[f] || 0) * (e.servings || 1), 0);
-const sizeOf = (f: GuideFood) => `${t(f.serving)} (${f.g} g)`;
+const sizeOf = (f: GuideFood) => `${t(f.serving)} (${f.g} ${f.ml ? 'ml' : 'g'})`;
+// Protein drinks are logged with their flavor, e.g. “Premier Protein shake (Chocolate)”
+const nameOf = (f: GuideFood, flavor?: string) => (flavor ? `${t(f.name)} (${t(flavor)})` : t(f.name));
 const guideNums = (f: GuideFood): Nut => ({ cal: f.cal, fat: f.fat, sat: f.sat, unsat: f.unsat, carbs: f.carbs, fiber: f.fiber ?? undefined, sugar: f.sugar, protein: f.protein, sodium: f.sodium });
 
 const useFood = () => {
@@ -67,12 +69,13 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
   const [more, setMore] = useState(!!edit || !compact);
   const [pick, setPick] = useState<GuideFood | null>(null);
   const [sel, setSel] = useState('');
+  const [flavor, setFlavor] = useState('');
   const up = (k: string, x: string) => setV((o) => ({ ...o, [k]: x }));
   const fill = (o: Nut & { name: string; size?: string }) => setV((p) => ({ ...p, name: o.name, size: o.size || '', ...Object.fromEntries(NUTS.map(([f]) => [f, o[f] == null ? '' : String(o[f])])) }));
   // Picking a food you've logged before fills in its numbers
   const pickName = (name: string) => {
     up('name', name);
-    if (pick && name !== t(pick.name)) { setPick(null); setSel(''); }
+    if (pick && name !== nameOf(pick, flavor)) { setPick(null); setSel(''); }
     const m = mine.find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
     if (m) fill(m);
   };
@@ -81,7 +84,8 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
     setSel(val);
     if (!val) { setPick(null); return; }
     const [c, i] = val.split(':').map(Number), f = GUIDE[c].foods[i];
-    setPick(f); fill({ name: t(f.name), size: sizeOf(f), ...guideNums(f) }); up('servings', '1');
+    const fl = f.flavors?.[0] || ''; setFlavor(fl);
+    setPick(f); fill({ name: nameOf(f, fl), size: sizeOf(f), ...guideNums(f) }); up('servings', '1');
   };
   const save = (e?: any) => {
     e?.preventDefault();
@@ -91,7 +95,7 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
     saveDay(day, edit ? l.map((x) => (x.id === edit.id ? entry : x)) : [...l, entry]);
     const rb = pick?.rb || mine.find((m) => m.name.toLowerCase() === entry.name.toLowerCase())?.rb;
     remember({ ...entry, rb }); if (!edit) tickRb(day, rb);
-    setV({ ...blank, meal: v.meal }); setPick(null); setSel(''); if (compact) setMore(false);
+    setV({ ...blank, meal: v.meal }); setPick(null); setSel(''); setFlavor(''); if (compact) setMore(false);
     toast(edit ? t('Food updated') : t('Added {x}', { x: entry.name }));
     onDone?.();
   };
@@ -108,7 +112,8 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
       {pick && (
         <div className="food-info"><b>{t(pick.name)}</b> · {sizeOf(pick)}
           {!set.hide && <div>{n0(pick.cal)} {t('calories')} · <b>{n1(pick.protein)} g</b> {t('protein')} · <b>{n1(pick.sugar)} g</b> {t('sugar')}{pick.fiber != null && <> · {n1(pick.fiber)} g {t('fiber')}</>}</div>}
-          <div className="sub">{t('Approximate, for one typical serving. Change any number to match your label.')}</div></div>)}
+          {pick.flavors && <label className="food-flavor">{t('Flavor')}<select value={flavor} onChange={(e) => { setFlavor(e.target.value); up('name', nameOf(pick, e.target.value)); }}>{pick.flavors.map((x) => <option key={x} value={x}>{t(x)}</option>)}<option value="">{t('Other flavor')}</option></select></label>}
+          <div className="sub">{pick.flavors ? t('From the label. Flavors are usually within a few calories of each other, so check your bottle if you want it exact.') : t('Approximate, for one typical serving. Change any number to match your label.')}</div></div>)}
       <input type="text" list="food-mine" maxLength={80} value={v.name} placeholder={t('What did you eat? e.g. Oatmeal with berries')} aria-label={t('Food')} onChange={(e) => pickName(e.target.value)} />
       <datalist id="food-mine">{mine.map((m) => <option key={m.name} value={m.name} />)}</datalist>
       <div className="food-row">
@@ -183,8 +188,9 @@ function RainbowCard({ day }: { day: string }) {
 }
 
 /* ---------- Food guide: approximate numbers for common foods ---------- */
-function FoodGuide({ onAdd, hide }: { onAdd: (f: GuideFood) => void; hide?: boolean }) {
+function FoodGuide({ onAdd, hide }: { onAdd: (f: GuideFood, flavor?: string) => void; hide?: boolean }) {
   const [cat, setCat] = useState('meat');
+  const [fl, setFl] = useState<Record<string, string>>({});
   const [sort, setSort] = useState('az');
   const c = GUIDE.find((x) => x.id === cat)!;
   const foods = [...c.foods].sort((a, b) => sort === 'protein' ? b.protein - a.protein : sort === 'sugar' ? a.sugar - b.sugar : sort === 'fiber' ? (b.fiber || 0) - (a.fiber || 0) : t(a.name).localeCompare(t(b.name), loc()));
@@ -200,9 +206,10 @@ function FoodGuide({ onAdd, hide }: { onAdd: (f: GuideFood) => void; hide?: bool
         <div key={f.name} className="food-item">
           <div className="food-item-main"><div><b>{t(f.name)}</b> <span className="sub">{sizeOf(f)}</span></div>
             {!hide && <div className="sub">{n0(f.cal)} {t('calories')} · <b>{n1(f.protein)} g</b> {t('protein')} · <b>{n1(f.sugar)} g</b> {t('sugar')}{f.fiber != null && <> · {n1(f.fiber)} g {t('fiber')}</>}</div>}</div>
-          <button className="btn small" onClick={() => onAdd(f)}>+ {t('Add')}</button>
+          <div className="fg-add">{f.flavors && <select value={fl[f.name] ?? f.flavors[0]} onChange={(e) => setFl({ ...fl, [f.name]: e.target.value })} aria-label={t('Flavor')}>{f.flavors.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select>}
+            <button className="btn small" onClick={() => onAdd(f, f.flavors ? (fl[f.name] ?? f.flavors[0]) : undefined)}>+ {t('Add')}</button></div>
         </div>))}</div>
-      <p className="hint" style={{ margin: '10px 0 0' }}>{t('Values are rounded from USDA nutrition data. Meat, fish, beans and grains are cooked. Brands and recipes vary, and canned foods often have more sodium unless labeled “no salt added.”')}</p>
+      {cat === 'drinks' ? <p className="hint" style={{ margin: '10px 0 0' }}>{t('Values are from each brand’s label, rounded. Brands sometimes change their recipes, so check your bottle.')}</p> : <p className="hint" style={{ margin: '10px 0 0' }}>{t('Values are rounded from USDA nutrition data. Meat, fish, beans and grains are cooked. Brands and recipes vary, and canned foods often have more sodium unless labeled “no salt added.”')}</p>}
     </section>
   );
 }
@@ -349,7 +356,7 @@ export function FoodPage() {
   const del = (id: string) => { if (!confirm(t('Delete this food?'))) return; saveDay(day, list.filter((x) => x.id !== id)); };
   const add = (e: FoodEntry, rb?: string) => { saveDay(day, [...list, e]); remember({ ...e, rb }); tickRb(day, rb); toast(t('Added {x}', { x: e.name })); };
   const again = (m: Mine) => { const e = { ...m, id: uid(), meal: mealNow(), servings: 1, at: new Date().toISOString() } as FoodEntry & Mine; delete e.n; delete e.rb; add(e, m.rb); };
-  const addGuide = (f: GuideFood) => add({ id: uid(), name: t(f.name), meal: mealNow(), servings: 1, size: sizeOf(f), at: new Date().toISOString(), ...guideNums(f) }, f.rb);
+  const addGuide = (f: GuideFood, flavor?: string) => add({ id: uid(), name: nameOf(f, flavor), meal: mealNow(), servings: 1, size: sizeOf(f), at: new Date().toISOString(), ...guideNums(f) }, f.rb);
   const week = Array.from({ length: 7 }, (_, i) => addDays(TODAY, i - 6));
   const wkCal = week.map((d) => total(log[key(d)] || [], 'cal')), wkMax = Math.max(goals.cal || 0, ...wkCal, 1);
   const logged = wkCal.filter((_, i) => (log[key(week[i])] || []).length);
