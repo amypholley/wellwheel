@@ -5,6 +5,7 @@ import { LogoWheel } from './ui';
 import { useWW } from './store';
 import { LangPicker } from './LangPicker';
 import { t } from '@/lib/i18n';
+import { TourPeek } from './Tour';
 
 // Password rules: 8+ characters, a lowercase letter, a capital letter, a number, and a symbol
 const PW_RULES: [string, (p: string) => boolean][] = [
@@ -23,7 +24,7 @@ function PwChecklist({ pw }: { pw: string }) {
   );
 }
 
-type AuthMode = 'welcome' | 'signup' | 'login' | 'forgot' | 'checkemail' | 'newpw';
+type AuthMode = 'welcome' | 'peek' | 'signup' | 'login' | 'forgot' | 'checkemail' | 'newpw';
 
 export function Auth() {
   const { mode, act, authOpen, setAuthOpen, recovery, setRecovery, loadError, toast } = useWW();
@@ -132,13 +133,24 @@ export function Auth() {
     <h1 style={{ textAlign: 'center', fontSize: 32 }}>{t("WellWheel")}</h1>
     <p className="sub" style={{ textAlign: 'center', margin: '4px 0 22px' }}>{t("Goals, journaling, and tools for every part of your life: one self, one world.")}</p>
     {E}
+    <ul className="auth-hl">
+      <li><span aria-hidden="true">🎯</span>{t("Goals for 9 parts of life, with ready-made ideas")}</li>
+      <li><span aria-hidden="true">🙂</span>{t("Mood, food and weight trackers")}</li>
+      <li><span aria-hidden="true">📓</span>{t("Journal, gratitude and helpful worksheets")}</li>
+      <li><span aria-hidden="true">💚</span>{t("Free to start. Your data stays private.")}</li>
+    </ul>
     <button className="btn primary wide" onClick={() => go('signup')}>{t("Create an account")}</button>
     <button className="btn wide" style={{ marginTop: 10 }} onClick={() => go('login')}>{t("I have an account")}</button>
+    <button className="btn ghost wide auth-peek-btn" style={{ marginTop: 10 }} onClick={() => go('peek')}>{t("See what’s inside")} →</button>
     <button className="linkish" style={{ margin: '16px auto 0', display: 'block' }} onClick={() => { setAuthOpen(null); act.startGuest(); }}>{t("Look around first")}</button>
+  </>);
+  else if (am === 'peek') body = (<>
+    {backBtn()}
+    <TourPeek onJoin={() => go('signup')} onLook={() => { setAuthOpen(null); act.startGuest(); }} />
   </>);
   else if (am === 'signup') body = (<>
     {backBtn()}<h1 style={{ marginTop: 10 }}>{t("Create your account")}</h1>
-    <p className="sub" style={{ margin: '4px 0 14px' }}>{t("Your goals, journal, and plans stay private to you.")}</p>
+    <p className="sub" style={{ margin: '4px 0 14px' }}>{t("Your goals, journal, and plans stay private to you.")} <button className="linkish" onClick={() => go('peek')}>{t("What do I get?")}</button></p>
     <form className="stack" style={{ gap: 10 }} onSubmit={signup}>
       <label className="lbl" htmlFor="su-name" style={{ margin: 0 }}>{t("Your name")}</label><input type="text" id="su-name" autoComplete="name" placeholder={t("e.g. Jamie")} value={f.name} onChange={set('name')} />
       <label className="lbl" htmlFor="su-user" style={{ margin: 0 }}>{t("Username")}</label><input type="text" id="su-user" autoComplete="username" autoCapitalize="none" placeholder={t("letters, numbers, or _")} value={f.user} onChange={set('user')} />

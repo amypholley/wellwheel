@@ -68,7 +68,8 @@ function Couple() {
 }
 
 export function Profile() {
-  const { profileOpen, setProfileOpen, profile, mode, act, setAuthOpen, toast } = useWW();
+  const { profileOpen, setProfileOpen, profile, mode, act, setAuthOpen, toast, setTourOpen } = useWW();
+  const tourBtn = <button className="btn" onClick={() => { setProfileOpen(false); setTourOpen(true); }}>{t("Replay the welcome tour")}</button>;
   const [delArm, setDelArm] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -88,7 +89,7 @@ export function Profile() {
       <button className="btn wide" style={{ marginTop: 10 }} onClick={() => { close(); setAuthOpen('login'); }}>{t("Log in")}</button>
       <button className="linkish" style={{ margin: '16px auto 0', display: 'block' }} onClick={() => act.logout()}>{t("Leave guest mode")}</button>
       <div style={{ maxWidth: 360, margin: '18px auto 0' }}><LangPicker /></div>
-      <div style={{ textAlign: 'center', marginTop: 18 }}><FeedbackButton /></div>
+      <div style={{ textAlign: 'center', marginTop: 18, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}><FeedbackButton />{tourBtn}</div>
       <ShareCard />
     </>);
   } else {
@@ -106,6 +107,7 @@ export function Profile() {
           <button className="btn" onClick={() => { const n = name.trim(); if (!n) return; act.rename(n); toast(t("Name updated")); }}>{t("Save")}</button></div>
         <div className="row" style={{ marginTop: 14, flexWrap: 'wrap' }}>
           <FeedbackButton style={{ padding: '8px 14px', fontSize: 14 }} />
+          {tourBtn}
           <button className="btn" onClick={() => act.logout()}>{t("Log out")}</button>
           <button className={`btn ${delArm ? 'primary' : 'ghost'}`} disabled={busy} onClick={async () => { if (!delArm) { setDelArm(true); return; } setBusy(true); await act.deleteAccount(); setBusy(false); }}>
             {busy ? 'Deleting…' : delArm ? t('Tap again to delete everything') : t('Delete account')}</button>

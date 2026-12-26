@@ -14,6 +14,7 @@ import { PlusSheet } from './Plus';
 import { FeedbackSheet } from './Feedback';
 import { LangPicker } from './LangPicker';
 import { Blog } from './Blog';
+import { Tour } from './Tour';
 import { t } from '@/lib/i18n';
 
 const TABS: [View, string, string][] = [
@@ -106,7 +107,7 @@ function Shell() {
             </button>))}
         </div></nav>
       </>)}
-      <Wizard /><Profile /><PlusSheet /><FeedbackSheet /><Auth /><Toast />
+      <Tour /><Wizard /><Profile /><PlusSheet /><FeedbackSheet /><Auth /><Toast />
     </>
   );
 }

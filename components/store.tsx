@@ -39,6 +39,7 @@ function useStoreValue() {
   const [plusInfo, setPlusInfo] = useState<PlusInfo>({ plus: false });
   const [plusOpen, setPlusOpen] = useState<string | null>(null); // why the upgrade sheet opened
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false); // the welcome tour
   const [guestFree, setGuestFree] = useState(false); // ?demo=free previews the app as a free account
   const loadedFor = useRef<string | null>(null);
   const queue = useRef<Promise<any>>(Promise.resolve());
@@ -281,7 +282,7 @@ function useStoreValue() {
 
   return {
     // Guests ("Look around") can preview everything; accounts follow their Plus status
-    feedbackOpen, setFeedbackOpen,
+    feedbackOpen, setFeedbackOpen, tourOpen, setTourOpen,
     isPlus: mode === 'guest' ? !guestFree : plusInfo.plus, plusInfo, plusOpen, setPlusOpen,
     intent, setIntent, mode, S, profile, recovery, setRecovery, loadError, view, setView, wizard, setWizard,
     profileOpen, setProfileOpen, authOpen, setAuthOpen, toastMsg, toast, act, loadUser, dayKey, pillarSel, openPillar, lang, changeLang,
