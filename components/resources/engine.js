@@ -49,7 +49,7 @@ export function mountResources(root, api) {
   const chk = (path, label, rr = false) => `<label class="ck"><input type="checkbox" data-b="${esc(path)}" ${rr ? 'data-rr' : ''} ${getP(path) ? 'checked' : ''}><span>${label}</span></label>`;
   const pick = (path, opts, multi = false) => `<div class="chips" role="group">${opts.map((o) => { const v = getP(path); const on = multi ? Array.isArray(v) && v.includes(o) : v === o; return `<button type="button" class="chip" data-r="pick" data-path="${esc(path)}" data-v="${esc(o)}" ${multi ? 'data-multi' : ''} aria-pressed="${on}">${esc(o)}</button>`; }).join('')}</div>`;
   const out = (name) => `<span data-o="${name}"></span>`;
-  const toolHead = (r) => { const p = P[r.pillar]; const back = api.home === r.id ? '' : `<button class="linkish" data-r="back">← ${api.home ? 'My portfolio' : 'Resources'}</button>`; return `<header class="top"><div>${back}<div class="brand" style="margin-top:${api.home === r.id ? 0 : 10}px;color:color-mix(in srgb,${p.color} 75%,var(--ink));display:flex;align-items:center;gap:6px">${icon(r.pillar, 16)}${p.name}</div><h1>${esc(r.title)}</h1><div class="sub">${esc(r.tag || r.desc)}</div></div></header>`; };
+  const toolHead = (r) => { if (api.embed) return ''; const p = P[r.pillar]; const back = api.home === r.id ? '' : `<button class="linkish" data-r="back">← ${api.home ? 'My portfolio' : 'Resources'}</button>`; return `<header class="top"><div>${back}<div class="brand" style="margin-top:${api.home === r.id ? 0 : 10}px;color:color-mix(in srgb,${p.color} 75%,var(--ink));display:flex;align-items:center;gap:6px">${icon(r.pillar, 16)}${p.name}</div><h1>${esc(r.title)}</h1><div class="sub">${esc(r.tag || r.desc)}</div></div></header>`; };
   const ik = (s) => s.replace(/[.]/g, '');
 
   /* ---------- 1. Intentional spending ---------- */
@@ -841,7 +841,9 @@ export function mountResources(root, api) {
   const more = makeMore({ getP, setP, save, rerenderKeep: (...x) => rerenderKeep(...x), inp, area, chk, pick, out, esc, icon, num, fmtDate, entriesList, saveBtn, kv, T, TODAY, toast, api, uid, key, addMonths, P, ui, fromKey });
   const RES = [
     { id: 'money', pillar: 'financial', title: 'Financial Wellness Planner', desc: 'Your whole money picture on one page: budget, spending wheel, emergency fund, debt, net worth, goals, and next steps.', tag: 'Everything about your money on one page. Fill in your budget and the wheel shows where it goes.', tool: TOOL_MONEY, wide: true },
-    { id: 'sleep', pillar: 'physical', title: 'Sleep Journal', desc: 'Log your nights, spot patterns, and build a wind-down routine.', tool: TOOL_SLEEP },
+    // The Physical Tracker (food, walking, sleep) is drawn in React (components/Physical.tsx); the Sleep Journal lives inside it
+    { id: 'phys', pillar: 'physical', title: 'Physical Tracker', desc: 'Food, walking, and sleep in one place.', react: true, tool: { render: () => '' } },
+    { id: 'sleep', pillar: 'physical', title: 'Sleep Journal', desc: 'Log your nights, spot patterns, and build a wind-down routine.', tool: TOOL_SLEEP, hidden: true },
     { id: 'meals', pillar: 'physical', title: 'Meal & Grocery Planner', desc: 'Plan the week, build your list by aisle, and track the budget.', tool: TOOL_MEALS },
     { id: 'coping', pillar: 'mental', title: 'Coping Skills Library', desc: `${COPE_COUNT} skills you can search, filter, and save as favorites.`, tool: TOOL_COPING },
     { id: 'cbt', pillar: 'mental', title: 'CBT Thought Record', desc: 'Check a stressful thought against the facts and find a balanced one.', tool: TOOL_CBT },
@@ -861,7 +863,7 @@ export function mountResources(root, api) {
     }
     const groups = [['financial', 'Money'], ['physical', 'Body'], ['mental', 'Mind & coping'], ['emotional', 'Heart & stress'], ['relationships', 'Relationships'], ['spiritual', 'Spirit'], ['intellectual', 'Learning & growth'], ['environmental', 'Home & surroundings'], ['purpose', 'Purpose & vision']];
     return `<header class="top"><div><div class="brand">Resources</div><h1>Tools & worksheets</h1><div class="sub">Interactive versions of The Holistic Ecosystem workbooks. Everything you type is saved.</div></div></header>
-  <div class="stack">${groups.map(([pid, lbl]) => { const rs = RES.filter((r) => r.pillar === pid); return `<section><div class="sec-l">${lbl}</div><div class="rgrid">${rs.map((r) => { const p = P[r.pillar]; const lock = api.isLocked && api.isLocked(r.id); return `<button class="tile rtile ${r.wide ? 'wide' : ''}" style="--c:${p.color}" data-r="opentool" data-v="${r.id}"><span class="ico">${icon(r.pillar)}</span><b>${esc(r.title)}${lock ? ' <span class="badge" style="vertical-align:2px">Plus</span>' : ''}</b><small>${esc(r.desc)}</small></button>`; }).join('')}</div>${pid === 'mental' ? `<div style="margin-top:12px">${hotlinesHTML(esc)}</div>` : ''}</section>`; }).join('')}
+  <div class="stack">${groups.map(([pid, lbl]) => { const rs = RES.filter((r) => r.pillar === pid && !r.hidden); return `<section><div class="sec-l">${lbl}</div><div class="rgrid">${rs.map((r) => { const p = P[r.pillar]; const lock = api.isLocked && api.isLocked(r.id); return `<button class="tile rtile ${r.wide ? 'wide' : ''}" style="--c:${p.color}" data-r="opentool" data-v="${r.id}"><span class="ico">${icon(r.pillar)}</span><b>${esc(r.title)}${lock ? ' <span class="badge" style="vertical-align:2px">Plus</span>' : ''}</b><small>${esc(r.desc)}</small></button>`; }).join('')}</div>${pid === 'mental' ? `<div style="margin-top:12px">${hotlinesHTML(esc)}</div>` : ''}</section>`; }).join('')}
   ${!SOON.length ? '' : `<section><div class="sec-l">Coming soon</div><div class="chips">${SOON.map(([pid, t]) => `<span class="chip static soon" style="--c:${P[pid].color}"><span style="color:${P[pid].color};display:inline-flex;vertical-align:-3px;margin-right:4px">${icon(pid, 14)}</span>${t}</span>`).join('')}</div></section>`}</div>`;
   }
   function updateOuts() {
@@ -889,7 +891,7 @@ export function mountResources(root, api) {
   const onClick = (e) => {
     const b = e.target.closest('[data-r]'); if (!b || !root.contains(b)) return; const a = b.dataset.r;
     if (more.click(a, b)) return;
-    if (a === 'opentool') { if (api.isLocked && api.isLocked(b.dataset.v)) { api.openPlus(b.dataset.v === 'money' ? 'portfolio' : 'tool'); return; } openTool(b.dataset.v); }
+    if (a === 'opentool') { if ((RES.find((r) => r.id === b.dataset.v) || {}).react) { flush(); api.openReact && api.openReact(b.dataset.v); return; } if (api.isLocked && api.isLocked(b.dataset.v)) { api.openPlus(b.dataset.v === 'money' ? 'portfolio' : 'tool'); return; } openTool(b.dataset.v); }
     else if (a === 'jump') { const el = root.querySelector('#' + b.dataset.v); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (a === 'savenow') { const k = curKey(); if (k) dirty.add(k); flush(); setSaveState('✓ All changes saved', 'ok'); toast('Saved'); }
     else if (a === 'newgoal') api.newGoal && api.newGoal(b.dataset.v, ui.tool === 'money' && ui.joint);

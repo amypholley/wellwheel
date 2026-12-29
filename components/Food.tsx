@@ -349,7 +349,7 @@ function FoodReport({ goals }: { goals: Record<keyof Nut, number> }) {
 }
 
 /* ---------- Food tab ---------- */
-export function FoodPage() {
+export function FoodPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { log, mine, set, remember, saveDay, tickRb, act } = useFood();
   const { toast } = useWW();
   const { T, TODAY } = today();
@@ -370,7 +370,7 @@ export function FoodPage() {
   const nutLine = (e: FoodEntry) => NUTS.slice(1).filter(([f]) => e[f] != null).map(([f, l, u]) => `${t(l)} ${n1((e[f] || 0) * e.servings)}${u}`).join(' · ');
   return (
     <div className="food-page">
-      <header className="top no-print"><div><div className="brand">{t('Food')}</div><h1>{t('Food log')}</h1>
+      <header className={`top no-print${embedded ? ' food-embed-head' : ''}`}><div>{!embedded && <><div className="brand">{t('Food')}</div><h1>{t('Food log')}</h1></>}
         <div className="food-daynav"><button className="btn small" onClick={() => shift(-1)} aria-label={t('Previous day')}>‹</button>
           <b>{day === T ? t('Today') : fmtDate(day, { weekday: 'long', month: 'short', day: 'numeric', year: fromKey(day).getFullYear() !== TODAY.getFullYear() ? 'numeric' : undefined })}</b>
           <button className="btn small" onClick={() => shift(1)} disabled={day >= T} aria-label={t('Next day')}>›</button>
