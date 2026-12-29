@@ -18,6 +18,12 @@ const rowToGoal = (r: any): Goal => ({
 });
 
 let currentUserId = '';
+
+// The database only takes tool names in lowercase letters, so these three are stored under a lowercase name.
+// (They used to be refused, so "Hide calories", "Hide weight", My foods and custom moods didn't stay saved.)
+const STORED: Record<string, string> = { foodSet: 'foodset', foodMine: 'foodmine', moodOwn: 'moodown' };
+const APP_NAME: Record<string, string> = Object.fromEntries(Object.entries(STORED).map(([app, db]) => [db, app]));
+const storedName = (tool: string) => STORED[tool] || tool;
 function check<T extends { error: any }>(res: T): T { if (res.error) throw res.error; return res; }
 
 export async function loadProfile(): Promise<Profile | null> {
@@ -35,10 +41,11 @@ export async function loadState(): Promise<State> {
     supabase!.from('goal_logs').select('goal_id,user_id,day,amount'),
     supabase!.from('gratitude').select('*').order('created_at'),
     supabase!.from('journal').select('*'),
-    supabase!.from('tool_data').select('tool,data'),
+    supabase!.from('tool_data').select('tool,data,updated_at').order('updated_at'),
   ]);
   [goals, logs, grat, jr, tl].forEach(check);
-  (tl.data || []).forEach((r: any) => (s.tools[r.tool] = r.data));
+  // Oldest first, so if a setting was ever stored under both names, the newest one is used. Nothing is deleted.
+  (tl.data || []).forEach((r: any) => (s.tools[APP_NAME[r.tool] || r.tool] = r.data));
   s.goals = (goals.data || []).map(rowToGoal);
   s.goals.forEach((g) => (s.logs[g.id] = {}));
   (logs.data || []).forEach((r: any) => {
@@ -90,7 +97,7 @@ export const db = {
     check(await supabase!.from('journal').upsert({ user_id: currentUserId, day, pillar: e.pillar, prompt: e.prompt, label: e.label || '', text: e.text, example: !!e.example, updated_at: new Date().toISOString() }, { onConflict: 'user_id,day' }));
   },
   async saveTool(tool: string, data: any) {
-    check(await supabase!.from('tool_data').upsert({ user_id: currentUserId, tool, data: data ?? {}, updated_at: new Date().toISOString() }, { onConflict: 'user_id,tool' }));
+    check(await supabase!.from('tool_data').upsert({ user_id: currentUserId, tool: storedName(tool), data: data ?? {}, updated_at: new Date().toISOString() }, { onConflict: 'user_id,tool' }));
   },
   async shareGoal(id: string, coupleId: string | null) { check(await supabase!.from('goals').update({ couple_id: coupleId }).eq('id', id)); },
   async saveCouple(coupleId: string, key: string, data: any) {

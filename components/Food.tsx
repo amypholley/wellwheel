@@ -143,18 +143,20 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
       {!edit && out && (
         <div className="food-out">
           <label>{t('Restaurant')}<input type="text" maxLength={40} value={place} autoComplete="off" placeholder={t('Tap one below, or type it in')} onChange={(e) => pickPlace(e.target.value)} /></label>
-          {!rest && <div className="chips" data-notr>{matchRestaurants(place).map((r) => <button type="button" key={r.id} className="chip" onClick={() => pickPlace(r.name)}>{r.name}</button>)}</div>}
+          {!rest && [false, true].map((un) => { const l = matchRestaurants(place).filter((r) => !!r.unchecked === un); return l.length > 0 && <div key={String(un)} className="out-group">
+            {un && <span className="unchecked">{t('Not checked with the restaurant yet.')}</span>}
+            <div className="chips" data-notr>{l.map((r) => <button type="button" key={r.id} className="chip" onClick={() => pickPlace(r.name)}>{r.name}</button>)}</div></div>; })}
           {!rest && place.trim() && !matchRestaurants(place).length && <p className="hint">{t('We don’t have this menu yet. Type what you ate below, and we’ll save it with the restaurant’s name.')}</p>}
           {rest && <>
             <label>{t('Menu')}<select value={dish} onChange={(e) => pickDish(e.target.value)}>
               <option value="">{t('Choose what you had')}</option>
-              {rest.sections.map((s, a) => <optgroup key={s.name} label={t(s.name)}>{s.items.map((m, b) => <option key={m.name} value={`${a}:${b}`}>{m.name}</option>)}</optgroup>)}
+              {rest.sections.map((s, a) => <optgroup key={s.name} label={t(s.name)}>{s.items.map((m, b) => <option key={m.name} value={`${a}:${b}`}>{m.name}{m.unchecked && !rest.unchecked ? ` (${t('Not checked with the restaurant yet.').replace(/[.。।]$/, '')})` : ''}</option>)}</optgroup>)}
             </select></label>
             {rest.note && <p className="hint">{t(rest.note)}</p>}
-            {picked && <div className="food-info"><b data-notr>{picked.name}</b> · <span data-notr>{picked.serving}</span>
+            {picked && <div className="food-info"><b data-notr>{picked.name}</b> · <span data-notr>{picked.serving}</span>{picked.unchecked && <> <span className="unchecked">{t('Not checked with the restaurant yet.')}</span></>}
               {!set.hide && <><div>{picked.cal == null ? '—' : n0(picked.cal)} {t('calories')} · <b>{picked.protein == null ? '—' : n1(picked.protein) + ' g'}</b> {t('protein')} · <b>{picked.sugar == null ? '—' : n1(picked.sugar) + ' g'}</b> {t('sugar')} · {picked.fiber == null ? '—' : n1(picked.fiber) + ' g'} {t('fiber')}</div>
                 {(['cal', 'fat', 'sat', 'carbs', 'fiber', 'sugar', 'protein', 'sodium'] as const).some((k) => picked[k] == null) && <div className="sub">{t('A dash or blank means the guide says “less than 1,” or we don’t have that number yet.')}</div>}</>}</div>}
-            <p className="hint"><a href={rest.src} target="_blank" rel="noopener noreferrer">{t('From the restaurant’s own nutrition information.')}</a>{rest.dated && <> {t('Their guide is dated {d}.', { d: rest.dated.length > 7 ? fmtDate(rest.dated, { month: 'short', day: 'numeric', year: 'numeric' }) : fmtDate(rest.dated + '-01', { month: 'long', year: 'numeric' }) })}</>} {t('Numbers checked {d}.', { d: fmtDate(CHECKED, { month: 'short', day: 'numeric', year: 'numeric' }) })}</p>
+            {(picked ? picked.unchecked : rest.unchecked) ? (!picked && <p className="hint"><span className="unchecked">{t('Not checked with the restaurant yet.')}</span></p>) : <p className="hint"><a href={rest.src} target="_blank" rel="noopener noreferrer">{t('From the restaurant’s own nutrition information.')}</a>{rest.dated && <> {t('Their guide is dated {d}.', { d: rest.dated.length > 7 ? fmtDate(rest.dated, { month: 'short', day: 'numeric', year: 'numeric' }) : fmtDate(rest.dated + '-01', { month: 'long', year: 'numeric' }) })}</>} {t('Numbers checked {d}.', { d: fmtDate(CHECKED, { month: 'short', day: 'numeric', year: 'numeric' }) })}</p>}
             <p className="hint">{t('Restaurants change their recipes, so check with them if you have allergies or a medical diet.')}</p>
             <button type="button" className="linkish" onClick={() => pickPlace('')}>{t('Choose a different restaurant')}</button>
           </>}

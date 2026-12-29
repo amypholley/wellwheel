@@ -1065,3 +1065,7 @@ nav.tabs button{white-space:normal;line-height:1.2;text-align:center}
 .ex-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .ex-form .seg.ex-full{display:grid;grid-template-columns:repeat(3,1fr)}.ex-form .seg.ex-full button{padding-inline:6px}
 .food-out .hint a{color:var(--plum)}
+
+/* Menus we haven't compared with the restaurant's own guide yet */
+.unchecked{display:inline-block;font-size:.78rem;line-height:1.35;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink2,var(--muted));background:var(--card2,transparent)}
+.out-group+.out-group{margin-top:10px}.out-group>.unchecked{margin-bottom:6px}
