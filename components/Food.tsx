@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { addDays, fmtDate, fromKey, key, today, uid } from '@/lib/core';
 import { loc, t } from '@/lib/i18n';
 import { GUIDE, GUIDE_GROUPS, GuideFood, withFlavor, hasLabel } from '@/lib/foods';
-import { findRestaurant, matchRestaurants, MenuItem } from '@/lib/restaurants';
+import { CHECKED, findRestaurant, matchRestaurants, MenuItem } from '@/lib/restaurants';
 import { RAINBOW } from '@/lib/rainbow';
 import { BarcodeScanner, Scanned } from './Barcode';
 import { useWW } from './store';
@@ -152,8 +152,10 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
             </select></label>
             {rest.note && <p className="hint">{t(rest.note)}</p>}
             {picked && <div className="food-info"><b data-notr>{picked.name}</b> · <span data-notr>{picked.serving}</span>
-              {!set.hide && <><div>{n0(picked.cal)} {t('calories')} · <b>{n1(picked.protein)} g</b> {t('protein')} · <b>{n1(picked.sugar)} g</b> {t('sugar')} · {n1(picked.fiber)} g {t('fiber')}</div>
-                <div className="sub">{t('Approximate, for a standard order. Sizes, extras, and recipes change the numbers, so check with the restaurant if you need them exact.')}</div></>}</div>}
+              {!set.hide && <><div>{picked.cal == null ? '—' : n0(picked.cal)} {t('calories')} · <b>{picked.protein == null ? '—' : n1(picked.protein) + ' g'}</b> {t('protein')} · <b>{picked.sugar == null ? '—' : n1(picked.sugar) + ' g'}</b> {t('sugar')} · {picked.fiber == null ? '—' : n1(picked.fiber) + ' g'} {t('fiber')}</div>
+                {(['cal', 'fat', 'sat', 'carbs', 'fiber', 'sugar', 'protein', 'sodium'] as const).some((k) => picked[k] == null) && <div className="sub">{t('A dash or blank means the guide says “less than 1,” or we don’t have that number yet.')}</div>}</>}</div>}
+            <p className="hint"><a href={rest.src} target="_blank" rel="noopener noreferrer">{t('From the restaurant’s own nutrition information.')}</a>{rest.dated && <> {t('Their guide is dated {d}.', { d: rest.dated.length > 7 ? fmtDate(rest.dated, { month: 'short', day: 'numeric', year: 'numeric' }) : fmtDate(rest.dated + '-01', { month: 'long', year: 'numeric' }) })}</>} {t('Numbers checked {d}.', { d: fmtDate(CHECKED, { month: 'short', day: 'numeric', year: 'numeric' }) })}</p>
+            <p className="hint">{t('Restaurants change their recipes, so check with them if you have allergies or a medical diet.')}</p>
             <button type="button" className="linkish" onClick={() => pickPlace('')}>{t('Choose a different restaurant')}</button>
           </>}
         </div>)}

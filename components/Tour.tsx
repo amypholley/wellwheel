@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useWW, View } from './store';
 import { LogoWheel } from './ui';
 import { PILLARS } from '@/lib/data';
-import { PLUS_PERKS, PLUS_PRICE, FREE_PILLAR_LIMIT } from '@/lib/plus';
+import { FREE_PERKS, PLUS_PERKS, PLUS_PRICE, FREE_PILLAR_LIMIT } from '@/lib/plus';
 import { t } from '@/lib/i18n';
 
 // The welcome tour: shown once to new members (and once to guests), and any time from Profile.
@@ -12,11 +12,11 @@ type Slide = { icon: string; title: string; body: string; view?: View; pillars?:
 export const SLIDES: Slide[] = [
   { icon: 'wheel', title: 'Welcome to WellWheel', body: 'Life has many parts. WellWheel helps you care for all of them, one small step at a time. Here’s a quick look around.' },
   { icon: '☀️', title: 'Today', body: 'Your home base. Check off today’s goals, log your mood and food, and answer a short journal prompt.', view: 'today' },
-  { icon: '🎯', title: 'Pillars and goals', body: 'Life is split into 9 pillars. Pick a pillar, then choose a ready-made goal. You’ll see how you’re doing in each one.', view: 'pillars', pillars: true },
-  { icon: '🙂', title: 'Mood and food', body: 'Track how you feel and what you eat, and spot patterns. Fill your Rainbow Plate and share a food report with your doctor. Weight tracking is optional and can be turned off.', view: 'mood' },
-  { icon: '📓', title: 'Journal and gratitude', body: 'Write freely or answer a prompt, and keep a running list of what you’re thankful for.', view: 'journal' },
+  { icon: '🎯', title: 'My pillars', body: 'Life is split into 9 pillars. Pick one and choose a ready-made goal. Your pillars, goals and progress are together in this tab.', view: 'pillars', pillars: true },
+  { icon: '🙂', title: 'Mind', body: 'Mood, journal and gratitude, all in one tab. Track how you feel, write freely or answer a prompt, and list what you’re thankful for.', view: 'mood' },
+  { icon: '🍎', title: 'Physical', body: 'Food, exercise, water and sleep. Pick a meal from a restaurant’s menu, or log sets, reps, weights or time. There’s a gentle section, too. You can hide calories and weight.', view: 'food' },
+  { icon: '💵', title: 'Finance', body: 'Keep track of your bills and savings for free. Plus adds week-to-week planning, a full budget, debt payoff and big money goals.', view: 'portfolio' },
   { icon: '🧰', title: 'Resources and adventures', body: 'Worksheets for coping, sleep, burnout and more, plus scripture and sacred texts. Adventures has a map, a bucket list and fun ideas.', view: 'resources' },
-  { icon: '📈', title: 'Progress', body: 'See your streaks and how each pillar is doing, and look back at past months.', view: 'progress' },
   { icon: '🔒', title: 'Private and yours', body: 'Your goals, journal and plans are private to you. You can replay this tour any time from Profile.' },
 ];
 
@@ -42,11 +42,7 @@ export function FreePlus() {
     <div className="tour-fp">
       <div><b>{t('Free')}</b>
         <ul>
-          <li>{t('Goals in up to {n} pillars', { n: FREE_PILLAR_LIMIT })}</li>
-          <li>{t('Today, mood, food and weight tracking')}</li>
-          <li>{t('Journal, daily prompts and gratitude')}</li>
-          <li>{t('Rainbow Plate, sacred texts and starter worksheets')}</li>
-          <li>{t('Adventures, progress and past months')}</li>
+          {FREE_PERKS.map((p) => <li key={p}>{t(p, { n: FREE_PILLAR_LIMIT })}</li>)}
         </ul>
       </div>
       <div className="plus"><b>{t('Plus')} <span>{PLUS_PRICE.individual}</span></b>

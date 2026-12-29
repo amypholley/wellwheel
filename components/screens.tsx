@@ -10,7 +10,7 @@ import { ShareCard } from './Share';
 import { WellnessPlans } from './Plans';
 import { MoodCheckin, MoodHistory } from './Mood';
 import { FoodQuickAdd } from './Food';
-import { FREE_CHALLENGES, FREE_PORTFOLIO, FREE_TOOLS } from '@/lib/plus';
+import { FREE_CHALLENGES, FREE_FINANCE, FREE_TOOLS } from '@/lib/plus';
 import { INTL_LINES, US_LINES, Line } from '@/lib/hotlines';
 import { lang, loc, t } from '@/lib/i18n';
 
@@ -358,7 +358,7 @@ function PillarPage({ pid }: { pid: PillarId }) {
     ...goals.flatMap((g) => (((S.tools.gnotes || {})[g.id]) || []).map((n: { d: string; t: string }) => ({ d: n.d, head: `${g.title}: ${t(questionFor(S.tools, g) || 'Note')}`, t: n.t }))),
   ].sort((a, b) => (a.d < b.d ? 1 : -1));
   const openTool = (id: string) => {
-    const locked = !isPlus && (id === 'money' ? !FREE_PORTFOLIO : !FREE_TOOLS.includes(id));
+    const locked = !isPlus && (id === 'money' ? !FREE_FINANCE : !FREE_TOOLS.includes(id));
     if (locked) { setPlusOpen(id === 'money' ? 'portfolio' : 'tool'); return; }
     if (id === 'money') { setView('portfolio'); return; }
     setIntent({ tool: id }); setView('resources');
@@ -396,7 +396,7 @@ function PillarPage({ pid }: { pid: PillarId }) {
         </section>
         <section className="card">
           <h2>{t('Tools for {x}', { x: pn })}</h2><div className="rule" />
-          <div className="rgrid">{PILLAR_TOOLS[pid].map(([id, ttl]) => { const locked = !isPlus && (id === 'money' ? !FREE_PORTFOLIO : !FREE_TOOLS.includes(id)); return <button key={id} className="tile rtile" style={{ ['--c' as any]: p.color, minHeight: 0 }} onClick={() => openTool(id)}><span className="ico"><Icon id={pid} size={20} /></span><b>{t(ttl)}{locked && <span className="badge" style={{ marginLeft: 6, verticalAlign: 2 }}>{t("Plus")}</span>}</b></button>; })}</div>
+          <div className="rgrid">{PILLAR_TOOLS[pid].map(([id, ttl]) => { const locked = !isPlus && (id === 'money' ? !FREE_FINANCE : !FREE_TOOLS.includes(id)); return <button key={id} className="tile rtile" style={{ ['--c' as any]: p.color, minHeight: 0 }} onClick={() => openTool(id)}><span className="ico"><Icon id={pid} size={20} /></span><b>{t(ttl)}{locked && <span className="badge" style={{ marginLeft: 6, verticalAlign: 2 }}>{t("Plus")}</span>}</b></button>; })}</div>
         </section>
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <button className="btn small" onClick={() => openPillar(prev.id as PillarId)}>‹ {prev.name}</button>

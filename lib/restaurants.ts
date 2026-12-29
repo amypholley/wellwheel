@@ -1,783 +1,767 @@
-// Restaurant menus for the food log: popular items with approximate nutrition for a standard US order.
-// Collected December 2026, mostly from CalorieDetails (USDA FoodData Central data); McDonald's mostly from a
-// table of its US menu updated September 2026 (6-piece McNuggets are worked out from the 10-piece). Restaurants change recipes and menus, so these need a refresh now and then.
-// To add a restaurant, copy one of the blocks below. Each line is:
-//   name | serving | calories, fat, saturated fat, carbs, fiber, sugars, protein, sodium (mg)
-// Lines starting with # are the menu's sections.
+// Restaurant menus for the food log. RULE: only numbers from the restaurant's own nutrition page or guide.
+// Never estimate or work out a number. If the guide has no number, says "less than 1", or contradicts itself,
+// write _ (it shows as blank). If a restaurant has no official guide we could read, leave the restaurant out.
+// Each block: id, name, other names people type, the menu, where it came from (+ the date printed on the guide), optional note.
+// Each menu line: name | serving | calories, fat, saturated fat, carbs, fiber, sugars, protein, sodium (mg)
+// Lines starting with # are the menu's sections. When you re-check the numbers, change CHECKED.
 
-export type MenuItem = { name: string; serving: string; cal: number; fat: number; sat: number; unsat: number; carbs: number; fiber: number; sugar: number; protein: number; sodium: number };
-export type Restaurant = { id: string; name: string; aka: string[]; note?: string; sections: { name: string; items: MenuItem[] }[] };
+export const CHECKED = '2026-12-29';
+export type MenuItem = { name: string; serving: string; cal?: number; fat?: number; sat?: number; carbs?: number; fiber?: number; sugar?: number; protein?: number; sodium?: number };
+export type Restaurant = { id: string; name: string; aka: string[]; src: string; dated?: string; note?: string; sections: { name: string; items: MenuItem[] }[] };
 
-const RAW: [string, string, string[], string, string?][] = [
-  ['mcdonalds', 'McDonald’s', ['mcd', 'mcds', 'mickeyds', 'macdonalds'], `
-# Burgers
-Hamburger | 1 burger | 250,9,3.5,30,1,5,12,510
-Cheeseburger | 1 burger | 300,13,6,31,2,6,15,720
-McDouble | 1 burger | 390,20,9,32,2,6,22,920
-Double Cheeseburger | 1 burger | 440,24,11,34,2,6,25,1120
-Quarter Pounder with Cheese | 1 burger | 520,26,12,42,2,10,30,1140
-Big Mac | 1 burger | 580,34,11,45,3,7,25,1060
+const SIDES = 'Sides are listed on their own, so add each one you had.';
+const PARTS = 'This restaurant lists each part on its own. Add each part you had.';
+type Info = { src: string; dated?: string; note?: string };
+const RAW: [string, string, string[], string, Info][] = [
+  ['bojangles', 'Bojangles', ['bojangle', 'bo'], `
 # Chicken
-McChicken | 1 sandwich | 390,21,3.5,38,1,4,14,560
-McCrispy | 1 sandwich | 470,20,5,46,1,9,26,1140
-Deluxe McCrispy | 1 sandwich | 530,26,4,48,2,10,27,1050
-Chicken McNuggets, 4 piece | 4 pieces | 170,10,1.5,10,0,0,9,340
-Chicken McNuggets, 6 piece | 6 pieces | 250,14.5,2.5,15.5,0.5,0,14,510
-Chicken McNuggets, 10 piece | 10 pieces | 410,24,4,26,1,0,23,850
+Chicken Breast | 1 piece | 540,29,10,24,1,0,41,580
+Chicken Leg | 1 piece | 190,13,4.5,8,0,0,10,370
+Chicken Thigh | 1 piece | 240,10,3.5,14,1,0,21,600
+Chicken Wing | 1 piece | 150,8,3.5,8,0,0,10,300
+Supremes | 4 pieces | 500,25,7,33,0,0,32,920
+Bo's Chicken Tenders, 3 piece | 3 pieces | 310,10,4,17,0,1,36,1220
+Bo's Chicken Tenders, 4 piece | 4 pieces | 410,14,5,23,1,2,48,1630
+Bo's Chicken Tenders, 5 piece | 5 pieces | 510,17,7,29,1,2,60,2040
+Bo Bites, 4 piece | 4 pieces | 220,12,6,12,0,1,16,510
+Bo Bites, 6 piece | 6 pieces | 320,18,9,18,1,1,24,760
+Chicken Rice Bowl (no biscuit) | 1 bowl | 780,27,10,86,12,11,48,3550
 # Sandwiches & wraps
-Filet-O-Fish | 1 sandwich | 380,19,4,38,1,4,16,580
+Grilled Chicken Sandwich | 1 sandwich | 570,33,6,36,1,6,29,1350
+Grilled Chicken Club Sandwich | 1 sandwich | 690,39,9,39,1,8,46,2130
 # Breakfast
-Egg McMuffin | 1 sandwich | 310,13,6,30,2,3,17,770
-Sausage McMuffin with Egg | 1 sandwich | 480,31,12,30,2,2,20,830
-Sausage Burrito | 1 burrito | 310,17,7,25,1,2,13,800
-McGriddle | 1 sandwich | 448,22,7,43,1.3,16,20,1110
-Bacon, Egg & Cheese Biscuit | 1 sandwich | 460,26,13,39,2,3,17,1330
-Sausage Biscuit | 1 sandwich | 460,30,13,37,2,2,11,1090
-Hash Browns | 1 hash brown | 140,8,1,18,2,0,2,310
+Bacon, Egg & Cheese Biscuit | 1 biscuit | 510,27,11,40,0,5,28,1750
+Cajun Filet Biscuit | 1 biscuit | 570,27,9,57,1,4,23,1720
+Bo's Chicken Biscuit | 1 biscuit | 570,27,9,57,1,4,23,1720
+Southern Filet Biscuit | 1 biscuit | 550,27,9,54,1,4,23,1390
+Cheddar Bo Biscuit | 1 biscuit | 490,30,9,39,0,3,15,970
+Country Ham & Egg Biscuit | 1 biscuit | 460,25,9,38,1,4,20,1730
+Country Ham Biscuit | 1 biscuit | 380,20,8,38,1,4,14,1570
+Egg & Cheese Biscuit | 1 biscuit | 430,25,10,39,0,4,13,1150
+Gravy Biscuit | 1 biscuit | 430,21,8,49,1,8,11,1480
+Plain Biscuit | 1 biscuit | 310,15,6,37,1,4,6,780
+Sausage & Egg Biscuit | 1 biscuit | 550,34,13,38,1,4,21,1320
+Sausage Biscuit | 1 biscuit | 470,28,11,38,1,4,15,1160
+Steak Biscuit | 1 biscuit | 620,40,17,48,1,4,16,1400
+Bo-Tato Rounds, small | 1 small | 260,16,5,27,2,0,2,590
+Bo-Tato Rounds, medium | 1 medium | 390,24,7,40,3,0,3,880
+Grits | 1 individual | 90,0,0,21,1,0,2,5
 # Sides
-World Famous Fries | 1 medium | 320,15,2,43,4,0,5,260
+Seasoned Fries, small | 1 small | 360,21,7,39,3,0,3,320
+Seasoned Fries, medium | 1 medium | 450,26,9,49,4,0,4,400
+Cajun Pintos | 1 individual | 130,0.5,0,24,7,5,7,850
+Dirty Rice | 1 individual | 170,6,1.5,23,0,1,5,680
+Cole Slaw | 1 individual | 170,11,1.5,20,2,17,1,240
+Green Beans | 1 individual | 20,0,0,5,2,2,1,500
+Macaroni 'N Cheese | 1 individual | 280,18,8,21,1,3,8,830
+Mashed Potatoes 'N Gravy | 1 individual | 120,3,1,18,1,2,4,630
+# Salads & soups
+Grilled Chicken Salad (no dressing) | 1 salad | 360,17,8,9,2,2,40,1180
+Chicken Supremes Salad (no dressing) | 1 salad | 420,22,10,23,2,2,29,530
+Bo Bites Salad (no dressing) | 1 salad | 430,24,14,21,3,3,33,700
+Bo's House Salad | 1 salad | 780,54,17,27,1,6,49,1790
 # Desserts & shakes
-Oreo McFlurry | 1 regular | 510,16,8,86,0.3,71,13,253
-# Drinks
-Sweet Tea | 1 medium | 150,0,0,37,0,35,1,20
-Caramel Frappé | 1 medium | 490,20,13,70,1,62,8,90`],
-  ['subway', 'Subway', [], `
+Bo-Berry Biscuit | 1 biscuit | 370,17,8,49,1,18,5,720
+Cinnamon Biscuit | 1 biscuit | 490,27,8,57,1,21,6,910
+Cinnamon Twist | 1 twist | 380,24,7,38,1,15,3,300
+Sweet Potato Pie | 1 pie | 350,20,9,41,1,18,3,100
+Vanilla Milkshake | 1 regular | 620,26,16,86,0,85,12,560
+Chocolate Milkshake | 1 regular | 680,26,16,101,2,97,14,650
+Bo-Berry Milkshake | 1 regular | 610,26,16,83,0,82,12,610
+# Sauces
+BBQ Sauce | 2 oz | 100,0,0,25,1,21,0,450
+Honey Mustard Sauce | 2 oz | 280,25,4,13,0,12,1,410
+Housemade Ranch Sauce | 2 oz | 270,28,4.5,4,0,3,1,450`, { src: 'https://storyblok.pleinaircdn.com/f/110020/x/6c7b2a7e6a/m25-099-2025_02-nutritiongudeupdates_bobitessalad_master.pdf', dated: '2025-02' }],
+  ['chilis', 'Chili’s', ['chilisgrill', 'chilisgrillbar'], `
+# Burgers
+Alex's Santa Fe Burger | 1 burger, no fries | 930,62,24,48,4,11,49,1290
+Bacon Cheeseburger | 1 burger, no fries | 1130,79,31,44,1,10,63,1740
+Bacon Rancher Burger | 1 burger, no fries | 1710,123,50,48,2,12,107,2640
+Mushroom Swiss Burger | 1 burger, no fries | 1010,68,26,50,4,14,53,1030
+Oldtimer Burger with Cheese | 1 burger, no fries | 850,53,23,45,2,10,49,1200
+The Big QP Burger | 1 burger, no fries | 890,56,25,47,2,12,51,1680
+The Big Smasher Burger | 1 burger, no fries | 950
+The Double Big Smasher Burger | 1 burger, no fries | 1490
+Burger Big Mouth Bites | 1 order, no fries | 1220
+Veggie Santa Fe Burger | 1 burger, no fries | 640
+# Chicken
+Crispy Crispers, 4 count | 4 pieces, no sides or sauce | 790
+Crispy Crispers, 5 count | 5 pieces, no sides or sauce | 990
+Crispy Crispers, 6 count | 6 pieces, no sides or sauce | 1190
+Honey Chipotle Crispy Crispers, 4 count | 4 pieces, no sides or sauce | 1040
+Honey Chipotle Crispy Crispers, 5 count | 5 pieces, no sides or sauce | 1300
+Honey Chipotle Crispy Crispers, 6 count | 6 pieces, no sides or sauce | 1560
+Nashville Hot Crispy Crispers, 4 count | 4 pieces, no sides or sauce | 1140
+Nashville Hot Crispy Crispers, 5 count | 5 pieces, no sides or sauce | 1420
+Nashville Hot Crispy Crispers, 6 count | 6 pieces, no sides or sauce | 1710
 # Sandwiches & wraps
-Veggie Delite | 6 inch | 220,2.5,0.5,40,4,6,10,360
-Oven Roasted Turkey | 6 inch | 310,7,3,40,4,6,22,1020
-Grilled Chicken | 6 inch | 330,5,1,41,5,6,28,580
-Black Forest Ham | 6 inch | 350,9,3.5,43,4,6,18,990
-Roast Beef | 6 inch | 350,9,3.5,42,4,7,26,990
-B.L.T. | 6 inch | 370,17,9,41,5,2,16,550
-Cold Cut Combo | 6 inch | 370,12,3.8,47,5,7,18,1030
-Pizza Sub | 6 inch | 490,24,11,43,0,5,19,1500
-Meatball Marinara | 6 inch | 520,22,9,52,4,9,21,1100
-Tuna | 6 inch | 530,26,5,42,2,5,21,690
-Steak & Cheese | 6 inch | 550,28,11,44,2,5,30,1530
-Grilled Chicken Wrap | 1 wrap | 460,9,2,55,4,6,32,1350`, 'For a footlong, set servings to 2.'],
-  ['tacobell', 'Taco Bell', ['tbell'], `
+Big Crispy Chicken Sandwich | 1 sandwich, no sides | 880
+Buffalo Big Crispy Chicken Sandwich | 1 sandwich, no sides | 710
+Deluxe Big Crispy Chicken Sandwich | 1 sandwich, no sides | 1050
+Honey-Chipotle Big Crispy Chicken Sandwich | 1 sandwich, no sides | 840
+Nashville Hot Big Crispy Chicken Sandwich | 1 sandwich, no sides | 950
+Spicy Big Crispy Chicken Sandwich | 1 sandwich, no sides | 870
+Grilled Chicken Sandwich | 1 sandwich, no sides | 740
+Deluxe Grilled Chicken Sandwich | 1 sandwich, no sides | 800
+# Steaks
+Classic Ribeye | 1 steak, no sides | 620
+Classic Sirloin, 6 oz | 1 steak, no sides | 250
+Classic Sirloin, 10 oz | 1 steak, no sides | 390
+Surf & Turf Ribeye | 1 plate, no sides | 690
+Surf & Turf Sirloin, 10 oz | 1 plate, no sides | 450
+# Main dishes
+Fajitas, Grilled Chicken | no tortillas, toppings, rice or beans | 480
+Fajitas, Grilled Steak | no tortillas, toppings, rice or beans | 570
+Fajitas, Shrimp | no tortillas, toppings, rice or beans | 310
+Fajita Trio | no tortillas, toppings, rice or beans | 590
+Fajitas, Veggie | no tortillas, toppings, rice or beans | 340
+Monterey Chicken | 1 order | 880
+Ancho Salmon | 1 plate, as served | 590
+Guiltless 6 oz Sirloin | 1 plate, as served | 300
+Guiltless 10 oz Sirloin | 1 plate, as served | 450
+Guiltless Grill Chicken Platter | 1 plate, as served | 350
+Margarita Grilled Chicken | 1 plate, as served | 640
+Quesadillas, Brisket | 1 order | 1620
+Quesadillas, Chicken Bacon Ranch | 1 order | 1700
+Quesadillas, Veggie | 1 order | 1390
+# Pasta
+Cajun Pasta with Grilled Chicken | 1 order with garlic toast | 1160
+Cajun Pasta with Shrimp | 1 order with garlic toast | 1070
+Smoked Cajun Pasta | 1 order with garlic toast | 1540
+Ultimate Cajun Pasta | 1 order with garlic toast | 1230
+Veggie Pasta | 1 order with garlic toast | 1010
+# Appetizers
+Bottomless Chips & Salsa | 1 order | 910
+Chicken Bacon Ranch Nachos | 1 order | 2260
+Fresh Guacamole & Chips | 1 order | 1150
+Fried Mozzarella, 3 count | 3 pieces | 920
+Fried Mozzarella, 6 count | 6 pieces | 1790
+Fried Mozzarella, Honey Chipotle, 3 count | 3 pieces | 1450
+Fried Mozzarella, Honey Chipotle, 6 count | 6 pieces | 2440
+Fried Mozzarella, Nashville, 3 count | 3 pieces | 1460
+Fried Mozzarella, Nashville, 6 count | 6 pieces | 2470
+Skillet Beef Queso & Chips | 1 order | 1340
+Southwest Queso & Chips | 1 order | 1360
+Southwestern Eggrolls | 1 order | 1020
+Texas Cheese Fries | 1 order | 1790
+Texas Cheese Fries, half order | 1 half order | 1300
+# Sides
+Homestyle Fries | 1 side | 420
+Loaded Mashed Potatoes | 1 side | 320
+Mashed Potatoes | 1 side | 230
+White Cheddar Mac & Cheese | 1 side | 260
+Loaded Mac & Cheese | 1 side | 350
+Steamed Broccoli | 1 side | 40
+Asparagus | 1 side | 35
+Black Beans | 1 side | 110
+Mexican Rice | 1 side | 160
+Bowl of Loaded Street Corn | 1 side | 350
+Garlic Butter Mushrooms | 1 side | 100
+# Desserts & shakes
+Classic Cheesecake | 1 slice | 870
+Molten Chocolate Cake | 1 cake | 1140
+Skillet Chocolate Chip Cookie | 1 skillet | 1210`, { src: 'https://restaurant.nutritionix.com/chilis/landing', note: SIDES }],
+  ['chipotle', 'Chipotle', ['chipotlemexicangrill'], `
+# Main dishes
+Chicken | 4 oz | 180
+Steak | 4 oz | 150
+Barbacoa | 4 oz | 170
+Carnitas | 4 oz | 210
+Sofritas | 4 oz | 150
+# Sides
+Cilantro-Lime Rice | 4 oz | 210
+Pinto Beans | 4 oz | 130
+Black Beans | 4 oz | 130
+Fajita Veggies | 2 oz | 20
+Sour Cream | 2 oz | 110
+Cheese | 1 oz | 110
+Romaine Lettuce | 1 oz | 5
+Guacamole | 4 oz | 230
+Queso Blanco | 2 oz | 120
+Chips | 1 bag, serves 2 | 540
+Chips & Guacamole, regular | serves 2 | 770
+Chips & Queso Blanco, regular | serves 2 | 780
+# Sauces
+Fresh Tomato Salsa | 4 oz | 25
+Roasted Chili-Corn Salsa | 4 oz | 80
+Tomatillo-Green Chili Salsa | 2 oz | 15
+Tomatillo-Red Chili Salsa | 2 oz | 30
+Chipotle-Honey Vinaigrette | 2 oz | 220`, { src: 'https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf', dated: '2025-03', note: PARTS }],
+  ['deltaco', 'Del Taco', [], `
 # Tacos
-Crunchy Taco | 1 taco | 170,10,4,13,3,1,8,300
-Crunchy Taco Supreme | 1 taco | 190,11,5,15,3,2,8,320
-Soft Taco | 1 taco | 180,8,4,18,3,1,9,490
-Soft Taco Supreme | 1 taco | 210,10,5,20,3,2,9,510
-Nacho Cheese Doritos Locos Taco | 1 taco | 170,10,4,12,3,1,8,360
-Nacho Cheese Doritos Locos Taco Supreme | 1 taco | 190,11,5,14,3,2,8,380
-Spicy Potato Soft Taco | 1 taco | 240,13,3,28,2,1,5,470
-Cantina Chicken Crispy Taco | 1 taco | 290,16,6,17,3,1,16,520
-Double Stacked Taco | 1 taco | 320,16,5,34,4,2,11,600
-Chalupa Supreme | 1 chalupa | 360,20,6,31,4,4,12,570
-Black Bean Chalupa Supreme | 1 chalupa | 340,18,4,36,6,4,10,460
-Cheesy Gordita Crunch | 1 item | 490,28,11,41,5,5,20,840
-Doritos Cheesy Gordita Crunch | 1 item | 500,28,11,41,5,5,20,890
+Snack Taco, crunchy | 1 taco | 120,7,3,8,0,1,6,135
+Snack Taco, soft | 1 taco | 150,6,3,14,1,1,7,330
+The Del Taco, crunchy | 1 taco | 300,20,11,14,2,2,16,520
+The Del Taco, soft | 1 taco | 290,17,10,16,1,2,17,610
+Beer Battered Fish Taco | 1 taco | 230,9,2,28,2,1,11,930
+Carne Asada Street Taco | 1 taco | 120,3.5,1.5,14,1,1,10,420
+Grilled Chicken Street Taco | 1 taco | 110,3.5,0,13,0,0,9,300
+Grilled Chicken Taco | 1 taco | 210,12,3,15,1,1,11,510
+Chipotle Crispy Chicken Taco | 1 taco | 240,12,3.5,22,1,1,9,690
+Ranch Crispy Chicken Taco | 1 taco | 240,12,4,22,1,1,9,700
+Jumbo Shrimp Taco | 1 taco | 280,16,2.5,25,2,2,7,550
+Crunchtada Tostada | 1 tostada | 350,14,4.5,44,9,1,13,440
 # Burritos
-Bean Burrito | 1 burrito | 360,10,4.5,54,8,3,13,1080
-Cheesy Bean and Rice Burrito | 1 burrito | 420,17,4.5,55,6,3,9,940
-Chicken Enchilada Burrito | 1 burrito | 380,12,6,49,3,3,19,1150
-Burrito Supreme | 1 burrito | 400,14,7,51,7,4,16,1160
-Beefy 5-Layer Burrito | 1 burrito | 500,19,8,65,7,5,18,1280
-Cheesy Double Beef Burrito | 1 burrito | 570,26,10,63,7,4,21,1330
-Cantina Chicken Burrito | 1 burrito | 540,30,9,43,6,4,25,1170
-Grilled Cheese Burrito | 1 burrito | 720,40,16,64,6,5,26,1500
-Black Bean Grilled Cheese Burrito | 1 burrito | 700,37,15,69,8,5,23,1390
+8 Layer Veggie Burrito | 1 burrito | 540,17,7,73,9,3,18,1360
+Bean & Cheese Burrito, green sauce | 1 burrito | 500,10,5,80,15,1,24,1360
+Bean & Cheese Burrito, red sauce | 1 burrito | 520,10,5,79,15,1,24,1330
+Del Beef Burrito | 1 burrito | 520,26,12,40,3,3,28,1290
+Del Classic Chicken Burrito | 1 burrito | 560,34,7,40,0,2,24,1200
+Del Combo Burrito | 1 burrito | 510,18,8,57,8,2,25,1280
+Jumbo Shrimp Burrito | 1 burrito | 820,49,9,73,0,2,18,1840
+Spicy Grilled Chicken Burrito | 1 burrito | 560,18,5,69,6,0,30,1700
+Epic Carne Asada Cali Bacon Burrito | 1 burrito | 1050,60,22,73,4,4,51,2600
+Epic Combo Beef & Bean Burrito | 1 burrito | 880,41,20,79,12,7,42,2010
+Epic Chicken Cali Bacon Burrito | 1 burrito | 1020,60,18,72,4,3,46,2240
+Epic Chicken Fresh Guac Burrito | 1 burrito | 740,26,5,92,11,3,39,2130
+Chicken Cheddar Roller, original | 1 roller | 250,9,2.5,30,0,0,13,750
 # Nachos, quesadillas & more
-Quesadilla | 1 quesadilla | 520,26,13,41,3,3,26,1260
-Cantina Chicken Quesadilla | 1 quesadilla | 570,32,16,43,4,3,29,1330
-Mexican Pizza | 1 pizza | 540,30,9,48,7,4,19,1010
-Veggie Mexican Pizza | 1 pizza | 470,25,7,46,6,3,14,760
-Nachos BellGrande | 1 order | 740,39,6,80,13,4,17,1180
-Loaded Beef Nachos | 1 order | 450,25,5,44,9,3,12,930
-Cantina Chicken Bowl | 1 bowl | 490,24,7,44,11,3,25,1150
-Stacker | 1 item | 400,18,9,42,4,3,17,1060
-3 Cheese Chicken Flatbread Melt | 1 item | 330,15,6,29,2,4,20,760
-Cheesy Roll Up | 1 item | 180,9,6,17,1,1,8,430
-# Breakfast
-Cheesy Toasted Breakfast Burrito | 1 burrito | 350,16,5,38,2,3,13,900
-Grande Toasted Breakfast Burrito | 1 burrito | 570,30,11,51,4,3,23,1320
-Breakfast Quesadilla | 1 quesadilla | 510,25,14,41,3,4,28,1310
-Breakfast California Crunchwrap | 1 item | 640,38,12,53,5,3,21,1330
-Hash Brown | 1 hash brown | 160,11,1,14,1,0,1,280
-# Sides
-Nacho Fries | 1 medium | 330,19,1.5,36,4,1,4,770
-Cheesy Fiesta Potatoes | 1 order | 240,13,2,28,3,1,3,520
-Cinnamon Twists | 1 order | 170,6,0.5,27,1,10,1,115`],
-  ['burgerking', 'Burger King', ['bk'], `
-# Burgers
-Hamburger | 1 burger | 250,10,4,29,1,7,13,560
-Whopper Jr. | 1 burger | 330,19,5,30,2,7,15,560
-Rodeo Burger | 1 burger | 340,13,4.5,41,2,10,16,500
-BBQ Bacon Whopper Jr. | 1 burger | 392,24,7,33,2.3,9,18,730
-Double Cheeseburger | 1 burger | 400,21,9,32,1.4,7,24,810
-Whopper | 1 burger | 670,41,12,54,3.2,13.5,31.5,1170
-Whopper with Bacon | 1 burger | 750,49,13,55,3,13.5,38,1430
-Impossible Whopper | 1 burger | 630,34,10,62,6,14,29,1350
-Classic Melt | 1 sandwich | 600,36,16,41,3,11,30,960
-Philly Melt | 1 sandwich | 590,38,16,35,2,7,28,970
-# Chicken
-Chicken Jr. | 1 sandwich | 440,27,5,39,2,5,13,700
-Original Chicken Sandwich | 1 sandwich | 680,39,7,63,3,8,23,1380
-Royal Crispy Chicken | 1 sandwich | 600,33,5,54,4,9.5,31,1330
-Fiery Royal Crispy Chicken | 1 sandwich | 690,42,6.5,56,4,11,31,1460
-Bacon & Swiss Royal Crispy Chicken | 1 sandwich | 740,45,11,56,4,11,39,1920
-Chicken Fries | 8 pieces | 220,12,2.5,16,1,0,13,680
-Chicken Nuggets | 8 pieces | 390,25,5,23,2,0,18,990
-# Sandwiches & wraps
-Royal Crispy Wrap | 1 wrap | 310,17,3,28,4,2,15,790
-Fiery Royal Crispy Wrap | 1 wrap | 390,25,5,30,5,3,15,920
-Big Fish | 1 sandwich | 570,30,5,58,3,8,19,1270
-# Breakfast
-Egg & Cheese Biscuit | 1 sandwich | 412,27,13,33,1,4,14,1415
-Bacon, Egg & Cheese Biscuit | 1 sandwich | 450,30,14,33,1,4,17,1585
-Ham, Egg & Cheese Biscuit | 1 sandwich | 452,27,13,34,1,4,21,1824
-Sausage, Egg & Cheese Biscuit | 1 sandwich | 590,43,19,33,1,4,22,1795
-Fully Loaded Biscuit | 1 sandwich | 640,44,20,34,1,4,31,2340
-Bacon, Egg & Cheese Croissan’wich | 1 sandwich | 412,25,12,31,1,5,18,1035
-Sausage, Egg & Cheese Croissan’wich | 1 sandwich | 552,38,17,31,1,5,22,1244
-Double Sausage, Egg & Cheese Croissan’wich | 1 sandwich | 883,66,29,33,1,5,39,2196
-Fully Loaded Croissan’wich | 1 sandwich | 715,49,22,33,1,6,35,2000
-Breakfast Burrito Jr. | 1 burrito | 462,30,11,30,2,3,18,1295
-Egg-Normous Burrito | 1 burrito | 830,46,17,69,4,4,35,2055
-French Toast Sticks | 5 pieces | 520,19,4,79,2,33,6,350
-Hash Browns | 1 medium | 540,34,7,54,5,0,4,1480
-# Sides
-Fries | 1 medium | 370,16,2,54,4,1,5,270
-Onion Rings | 1 medium | 360,16,2.5,48,5,5,4,640
-Mozzarella Fries | 8 pieces | 480,24,8,48,2,4,19,1570`],
-  ['wendys', 'Wendy’s', [], `
-# Burgers
-Jr. Hamburger | 1 burger | 250,11,4,25,1,5,13,440
-Jr. Cheeseburger Deluxe | 1 burger | 340,20,7,27,1,6,15,630
-Jr. Bacon Cheeseburger | 1 burger | 370,23,8,25,1,5,18,670
-Double Stack | 1 burger | 410,24,10,26,1,6,23,740
-Bacon Double Stack | 1 burger | 440,26,11,26,1,6,26,870
-Dave’s Single | 1 burger | 590,37,15,37,2,8,29,1050
-Dave’s Double | 1 burger | 860,57,23,37,2,8,49,1250
-Son of Baconator | 1 burger | 630,40,16,36,1,7,32,1260
-Big Bacon Classic | 1 burger | 650,41,16,38,2,8,33,1260
-# Chicken
-Crispy Chicken Sandwich | 1 sandwich | 330,17,3,32,4,4,13,540
-Crispy Chicken BLT | 1 sandwich | 420,23,6,35,4,5,18,880
-Classic Chicken Sandwich | 1 sandwich | 490,21,3.5,49,2,5,28,1450
-Spicy Chicken Sandwich | 1 sandwich | 490,20,3.5,50,3,3,28,1160
-Asiago Ranch Classic Chicken Club | 1 sandwich | 620,31,8,50,2,6,36,1740
-Spicy Asiago Ranch Chicken Club | 1 sandwich | 620,30,8,51,3,6,36,1510
-Ghost Pepper Ranch Chicken Sandwich | 1 sandwich | 690,35,8,61,3,7,32,1650
-Chicken Nuggets | 6 pieces | 270,17,3.5,14,1,0,15,570
-BBQ Nuggs | 6 pieces | 330,17,3.5,29,1,14,15,810
-Buffalo Nuggs | 6 pieces | 310,21,4,16,1,1,15,1500
-Garlic Parm Nuggs | 6 pieces | 500,41,9,17,1,0,16,880
-Spicy Ghost Pepper Nuggs | 6 pieces | 490,40,8,17,1,1,16,1130
-Grilled Chicken Ranch Wrap | 1 wrap | 420,16,5,42,2,2,27,1170
-# Breakfast
-Breakfast Baconator | 1 sandwich | 710,48,19,37,1,7,33,1670
-Egg & Cheese Biscuit | 1 sandwich | 360,23,10,27,1,2,11,970
-Bacon, Egg & Cheese Biscuit | 1 sandwich | 420,27,11,28,1,3,16,1170
-Sausage Biscuit | 1 sandwich | 450,33,13,27,1,3,11,950
-Sausage, Egg & Cheese Biscuit | 1 sandwich | 580,43,17,28,1,3,19,1290
-Honey Buddy Chicken Biscuit | 1 sandwich | 470,29,9,41,4,8,12,970
-Bacon, Egg & Cheese English Muffin | 1 sandwich | 380,20,7,30,1,4,17,820
-Sausage, Egg & Cheese English Muffin | 1 sandwich | 540,37,13,31,1,5,20,930
-Bacon, Egg & Swiss Croissant | 1 sandwich | 430,23,11,35,0,7,18,840
-Sausage, Egg & Swiss Croissant | 1 sandwich | 590,40,16,35,0,7,21,960
-Maple Bacon Chicken Croissant | 1 sandwich | 550,30,11,49,3,13,19,920
-Breakfast Burrito with Bacon | 1 burrito | 720,41,16,54,2,4,32,2220
-Breakfast Burrito with Sausage | 1 burrito | 830,53,20,54,3,4,31,2130
-French Toast Sticks | 4 pieces | 460,18,4,63,1,21,10,380
+3 Layer Queso Nachos | 1 order | 350,15,3.5,47,8,1,11,770
+Queso Loaded Nachos, beef | 1 order | 1090,55,20,110,21,8,45,2730
+Queso Loaded Nachos, chicken | 1 order | 1010,47,14,109,19,6,44,2720
+Queso Loaded Nachos, steak | 1 order | 1030,47,16,111,19,6,46,2960
+Cheddar Quesadilla | 1 quesadilla | 480,27,16,35,1,0,22,1030
+Chicken Cheddar Quesadilla | 1 quesadilla | 540,30,16,36,1,0,29,1250
+Mini Cheddar Quesadilla | 1 quesadilla | 130,6,3.5,13,1,0,5,290
+Spicy Jack Quesadilla | 1 quesadilla | 460,25,12,37,0,0,20,990
+Spicy Jack Chicken Quesadilla | 1 quesadilla | 520,28,12,39,0,0,28,1210
 # Salads & soups
-Chili | 1 order | 240,11,4.5,22,6,6,16,910
-Parmesan Caesar Salad | 1 salad | 530,37,10.5,15,4,4,33,1340
-Apple Pecan Salad | 1 salad | 540,27,10,44,6,34,31,1360
-Cobb Salad | 1 salad | 670,49,12.5,18,3,5,37,1270
-Taco Salad | 1 salad | 690,34,13,68,12,16,30,1870
+Taco Salad, beef | 1 salad | 540,34,17,23,1,9,28,1320
+Taco Salad, chicken | 1 salad | 420,26,10,22,1,7,26,1270
+Taco Salad, steak | 1 salad | 440,26,13,23,1,7,29,1510
 # Sides
-Fries | 1 medium | 350,16,2.5,47,4,0,5,550
-Baconator Fries | 1 order | 460,26,9,43,3,1,14,1030
-Chili Cheese Fries | 1 order | 520,27,9,53,6,3,17,1270
-Sour Cream & Chive Baked Potato | 1 potato | 310,2.5,1.5,63,7,4,8,55
-Bacon Cheese Baked Potato | 1 potato | 440,13,6,64,7,4,17,600
-Chili & Cheese Baked Potato | 1 potato | 500,14,7,74,9,7,20,840
-# Desserts & shakes
-Classic Chocolate Frosty | 1 medium | 390,11,7,61,1,52,12,230`],
-  ['chickfila', 'Chick-fil-A', ['cfa', 'chickfilet'], `
-# Chicken
-Chicken Sandwich | 1 sandwich | 440,17,4,41,1,6,29,1400
-Chicken Deluxe Sandwich | 1 sandwich | 500,22,5,44,2,8,29,1460
-Spicy Chicken Sandwich | 1 sandwich | 450,19,4,41,1,6,28,1230
-Spicy Deluxe Sandwich | 1 sandwich | 550,26,6,46,2,8,29,1380
-Grilled Chicken Sandwich | 1 sandwich | 320,6,2,38,3,8,28,800
-Grilled Chicken Club Sandwich | 1 sandwich | 520,22,8,45,2,9,38,1240
-Honey Pepper Pimento Chicken Sandwich | 1 sandwich | 510,22,7,50,2,18,30,1290
-Smokehouse BBQ Bacon Sandwich | 1 sandwich | 550,24,8,48,2,15,34,1490
-Pretzel Cheddar Club Sandwich | 1 sandwich | 600,27,10,52,2,8,36,1590
-Chicken Nuggets, 8 count | 8 pieces | 250,11,3,11,0,1,27,620
-Chicken Nuggets, 12 count | 12 pieces | 380,17,4,17,0,1,40,950
-Grilled Nuggets, 8 count | 8 pieces | 130,3,1,1,0,0,25,440
-Grilled Nuggets, 12 count | 12 pieces | 200,5,1,2,0,0,38,660
-Chick-n-Strips, 3 count | 3 strips | 310,14,3,22,0,0,26,780
-Chick-n-Strips, 4 count | 4 strips | 410,18,4,29,1,0,35,1040
-Grilled Chicken Cool Wrap | 1 wrap | 350,13,6,29,12,4,42,1010
-# Breakfast
-Chicken Biscuit | 1 biscuit | 460,22,8,48,1,5,21,1240
-Spicy Chicken Biscuit | 1 biscuit | 450,21,8,48,1,5,19,1130
-Chicken, Egg & Cheese Biscuit | 1 biscuit | 530,28,12,42,1,5,28,1430
-Bacon, Egg & Cheese Biscuit | 1 biscuit | 420,23,10,33,1,4,19,1110
-Sausage, Egg & Cheese Biscuit | 1 biscuit | 620,42,18,38,2,4,22,1510
-Chicken, Egg & Cheese Muffin | 1 sandwich | 410,18,6,36,1,4,27,1320
-Egg White Grill | 1 sandwich | 290,7,4,30,1,5,27,970
-Chick-n-Minis, 4 count | 4 pieces | 360,13,4,41,2,8,20,1060
-Hash Brown Scramble Bowl | 1 bowl | 430,22,8,33,2,2,26,1070
-Hash Brown Scramble Burrito | 1 burrito | 650,35,13,46,3,2,36,1360
-Hash Browns | 1 order | 270,18,2.5,23,3,0,3,440
-# Salads & soups
-Cobb Salad with Grilled Nuggets | 1 salad | 290,14,6,12,4,5,30,940
-Market Salad with Grilled Chicken | 1 salad | 320,12,5,26,5,17,28,770
-Spicy Southwest Salad | 1 salad | 520,27,7,45,9,12,26,1070
-Side Salad | 1 salad | 160,13,2,10,2,4,3,280
-Chicken Noodle Soup, cup | 1 cup | 120,3,1,16,1,2,10,1090
-Chicken Noodle Soup, bowl | 1 bowl | 230,5,2,27,2,3,17,1790
-# Sides
-Waffle Fries, medium | 1 medium | 420,20,4,55,5,0,5,390
-Waffle Fries, large | 1 large | 550,26,5,73,7,0,7,510
-Mac & Cheese | 1 medium | 450,22,12,48,2,8,16,1000
-Fruit Cup | 1 small | 50,0,0,13,1,10,1,0
-Kale Crunch Side | 1 order | 120,8,1,11,2,6,2,150
-Yogurt Parfait with Granola | 1 parfait | 280,5,2,49,2,34,12,70
-# Desserts & shakes
-Vanilla Milkshake | 1 small | 520,15,9,85,0,73,13,290
-Chocolate Milkshake | 1 small | 590,16,10,99,1,82,13,430
-Strawberry Milkshake | 1 small | 620,15,9,105,0,90,12,310
-Chocolate Chunk Cookie | 1 cookie | 350,17,9,49,2,31,4,310
-Chocolate Fudge Brownie | 1 brownie | 370,19,8,50,3,37,4,210
-# Drinks
-Sweet Tea | 1 small | 100,0,0,26,0,26,0,10
-Lemonade | 1 small | 160,0,0,41,0,39,0,15
-Frosted Coffee | 1 small | 260,8,5,41,0,38,7,135
-Frosted Lemonade | 1 small | 320,8,5,56,0,50,7,125
-# Sauces
-Chick-fil-A Sauce | 1 packet | 140,13,2,6,0,5,0,140
-Polynesian Sauce | 1 packet | 110,6,1,13,0,12,0,210
-Honey Mustard Sauce | 1 packet | 50,0,0,11,0,10,0,170
-Barbecue Sauce | 1 packet | 45,0,0,11,0,9,0,180`],
-  ['kfc', 'KFC', ['kentuckyfriedchicken'], `
-# Chicken
-Original Recipe Drumstick | 1 piece | 130,8,2,4,0,0,11,380
-Original Recipe Wing | 1 piece | 130,8,2,5,0,0,9,380
-Original Recipe Thigh | 1 piece | 280,19,4,8,0,0,18,710
-Original Recipe Breast | 1 piece | 390,21,5,11,0,0,39,1010
-Extra Crispy Drumstick | 1 piece | 190,12,2,10,0,0,12,440
-Extra Crispy Thigh | 1 piece | 370,27,5,12,0,0,19,700
-Extra Crispy Breast | 1 piece | 530,35,6,20,0,0,34,1060
-Kentucky Grilled Thigh | 1 piece | 150,8,2,1,0,0,20,530
-Kentucky Grilled Breast | 1 piece | 210,7,2,0,0,0,38,710
-Chicken Nuggets, 6 piece | 6 pieces | 210,12,2,12,0,0,16,580
-Chicken Nuggets, 12 piece | 12 pieces | 420,23,4,24,0,0,31,1160
-Chicken Strips, 3 piece | 3 pieces | 330,16,3,19,0,1,27,1060
-Popcorn Nuggets | 1 large | 570,34,5,42,1,0,24,1230
-Famous Bowl | 1 bowl | 590,23,5,70,5,4,31,2160
-Pot Pie | 1 pot pie | 720,40,14,66,3,4,26,1590
-# Sandwiches & wraps
-Classic Chicken Sandwich | 1 sandwich | 650,35,6,49,2,6,34,1320
-Spicy Chicken Sandwich | 1 sandwich | 650,35,6,49,2,6,34,1340
-Georgia Gold Chicken Sandwich | 1 sandwich | 560,25,4,56,2,14,30,1480
-Spicy Slaw Chicken Sandwich | 1 sandwich | 610,28,5,59,3,10,31,1590
-Chicken Little | 1 sandwich | 330,18,3,27,1,3,17,680
-# Sides
-Biscuit | 1 biscuit | 180,8,4,24,1,3,4,640
-Mashed Potatoes with Gravy | 1 order | 160,5,1,23,2,2,3,570
-Mac & Cheese | 1 order | 210,9,4,27,1,3,8,680
-Coleslaw | 1 order | 170,9,1,21,2,15,1,180
-Green Beans | 1 order | 25,0,0,5,2,2,1,260
-Corn on the Cob | 1 ear | 90,2,0,18,2,4,3,0
-Secret Recipe Fries | 1 medium | 320,15,3,43,3,0,4,840
-# Desserts & shakes
-Chocolate Chip Cake | 1 slice | 320,15,7,44,1,28,4,210
-Chocolate Parfait | 1 parfait | 280,7,4,50,1,36,5,290
-# Drinks
-Lemonade | 1 medium | 200,0,0,52,0,50,0,30
-Sweet Lightning Lemonade | 1 medium | 230,0,0,58,0,55,0,35
-# Sauces
-Honey BBQ Sauce | 1 packet | 45,0,0,11,0,9,0,170
-Ranch Sauce | 1 packet | 110,11,2,2,0,1,1,220`],
-  ['popeyes', 'Popeyes', [], `
-# Chicken
-Classic Chicken Sandwich | 1 sandwich | 700,42,8,50,2,8,28,1440
-Spicy Chicken Sandwich | 1 sandwich | 700,42,8,50,2,8,28,1440
-Chicken Wing | 1 piece | 150,10,3,6,0,0,9,280
-Chicken Leg | 1 piece | 160,9,2,5,0,0,14,420
-Chicken Thigh | 1 piece | 280,17,5,9,0,0,18,520
-Chicken Breast | 1 piece | 420,27,7,14,0,0,28,740
-Blackened Chicken Tenders, 3 piece | 3 pieces | 170,2,0,3,1,0,27,860
-Classic Chicken Tenders, 5 piece | 5 pieces | 770,33,6,58,2,0,63,1640
-Boneless Wings, 6 piece | 6 pieces | 480,34,6,23,0,0,27,770
-Bone-In Wings, 6 piece | 6 pieces | 680,46,10,17,0,0,45,1070
-Popcorn Shrimp | 1 regular | 390,25,4,30,1,1,16,1390
-# Sides
-Buttermilk Biscuit | 1 biscuit | 260,14,4,30,1,2,4,550
-Cajun Fries | 1 regular | 260,12,3,36,3,0,4,610
-Red Beans & Rice | 1 regular | 230,13,4,22,4,2,8,700
-Mashed Potatoes with Gravy | 1 regular | 110,3,1,19,1,1,2,520
-Mac & Cheese | 1 regular | 220,11,5,22,1,4,9,630
-Coleslaw | 1 regular | 260,23,4,12,2,10,1,230
-Green Beans | 1 regular | 60,3,1,8,2,3,2,380
-Corn on the Cob | 1 ear | 100,1,0,22,2,4,3,0
-# Desserts & shakes
-Apple Turnover | 1 turnover | 250,11,5,35,2,12,3,200
-# Drinks
-Lemonade | 1 large | 160,0,0,44,0,42,0,60
-Strawberry Lemonade | 1 large | 200,0,0,53,0,50,0,60
-Cane Sweet Iced Tea | 1 large | 170,0,0,43,0,43,0,20
-# Sauces
-Bayou Buffalo Sauce | 1 packet | 90,8,1,4,0,3,0,430
-Mardi Gras Mustard Sauce | 1 packet | 130,13,2,3,0,2,1,250
-Blackened Ranch Sauce | 1 packet | 200,21,3,2,0,1,1,360`],
-  ['sonic', 'Sonic', ['sonicdrivein'], `
-# Burgers
-Sonic Burger | 1 burger | 540,27,10,53,2,10,27,1150
-Cheeseburger | 1 burger | 590,30,12,54,2,11,30,1280
-Bacon Cheeseburger | 1 burger | 670,37,15,54,2,11,35,1600
-Bacon Double Cheeseburger Toaster | 1 burger | 700,38,17,52,2,10,39,1630
-Quarter Pound Double Stack Cheeseburger | 1 burger | 760,42,18,55,2,12,42,1430
-SuperSonic Double Cheeseburger | 1 burger | 840,50,22,56,2,12,48,1730
-# Chicken
-Crispy Chicken Tenders, 3 piece | 3 pieces | 370,20,4,24,1,1,24,1010
-Grilled Chicken Sandwich | 1 sandwich | 380,12,3,42,2,7,28,870
-Classic Chicken Sandwich | 1 sandwich | 510,24,4,52,2,7,25,1070
-Jumbo Popcorn Chicken | 1 medium | 400,22,4,34,1,1,20,990
-# Sandwiches & wraps
-Hot Dog | 1 hot dog | 270,15,6,24,1,5,11,710
-Chili Cheese Coney | 1 hot dog | 370,21,9,29,2,5,17,1090
-Footlong Chili Cheese Coney | 1 hot dog | 550,31,13,43,3,7,25,1730
-Corn Dog | 1 corn dog | 210,10,3,22,1,6,7,510
-Grilled Cheese | 1 sandwich | 380,20,9,39,1,5,12,780
-# Breakfast
-Breakfast Burrito, Sausage | 1 burrito | 620,37,13,39,1,1,25,1480
-Ultimate Meat & Cheese Burrito | 1 burrito | 560,30,12,38,1,1,29,1640
-SuperSonic Breakfast Burrito | 1 burrito | 730,44,16,46,2,2,38,1680
-Breakfast Toaster, Sausage | 1 sandwich | 640,35,13,52,2,7,28,1470
-French Toast Sticks | 4 pieces | 500,31,5,49,2,9,7,490
-# Sides
-Tots | 1 medium | 280,15,3,33,3,0,4,410
-Chili Cheese Tots | 1 medium | 380,21,7,40,3,1,10,1140
-Chili Cheese Fries | 1 medium | 390,21,7,41,3,1,10,1100
-Onion Rings | 1 medium | 350,19,4,42,2,4,5,580
-Mozzarella Sticks | 4 pieces | 430,24,10,37,1,3,17,860
-Pickle Fries | 1 medium | 310,18,4,31,1,2,5,1170
-Cheddar Peppers | 1 order | 290,18,7,24,1,1,9,830
-Pretzel Twist | 1 pretzel | 340,9,2,57,2,4,8,780
-Apple Slices | 1 order | 35,0,0,9,1,7,0,0
-# Desserts & shakes
-Vanilla Cone | 1 cone | 300,10,6,48,0,38,6,140
-Hot Fudge Sundae | 1 sundae | 320,9,5,56,1,47,6,180
-Cinnasnacks | 1 order | 420,18,4,60,2,29,6,350
-Oreo Blast | 1 medium | 660,24,13,103,1,78,13,420
-Reese’s Blast | 1 medium | 720,28,14,107,2,81,15,500
-Vanilla Shake | 1 medium | 710,21,13,117,0,105,12,330
-Strawberry Shake | 1 medium | 730,21,13,124,0,111,11,310
-Chocolate Shake | 1 medium | 780,22,14,135,1,120,12,420
-Strawberry Cheesecake Shake | 1 medium | 860,26,16,148,0,135,11,430
-# Drinks
-Limeade | 1 medium | 170,0,0,45,0,43,0,40
-Cherry Limeade | 1 medium | 200,0,0,53,0,50,0,45
-Ocean Water | 1 medium | 220,0,0,60,0,59,0,80
-Frozen Lemonade | 1 medium | 250,0,0,66,0,64,0,60
-Strawberry Real Fruit Slush | 1 medium | 360,0,0,95,1,87,0,60
-Sweet Tea | 1 large | 160,0,0,42,0,42,0,40`],
-  ['starbucks', 'Starbucks', ['sbux'], `
-# Drinks
-Caffè Americano | Grande, 16 oz | 15,0,0,2,0,0,1,10
-Cappuccino | Grande, 16 oz | 140,5,3,14,0,12,9,120
-Flat White | Grande, 16 oz | 220,11,7,18,0,17,12,150
-Honey Almond Flat White | Grande, 16 oz | 170,5,0,30,1,24,3,135
-Caramel Macchiato | Grande, 16 oz | 250,7,4.5,35,0,33,10,150
-Blonde Vanilla Latte | Grande, 16 oz | 250,6,3.5,37,0,35,12,150
-Dolce Latte | Grande, 16 oz | 340,14,9,43,0,40,12,160
-White Chocolate Mocha | Grande, 16 oz | 390,17,11,47,0,46,13,220
-Chai Latte | Grande, 16 oz | 240,4,2,44,0,42,7,110
-Iced Matcha Latte | Grande, 16 oz | 200,5,3,29,1,28,9,120
-Iced Brown Sugar Oatmilk Shaken Espresso | Grande, 16 oz | 120,3,0,22,1,12,2,115
-Iced Hazelnut Oatmilk Shaken Espresso | Grande, 16 oz | 196,4.5,0,37,1,16,2,60
-Vanilla Sweet Cream Cold Brew | Grande, 16 oz | 110,5,3.5,14,0,14,1,20
-Vanilla Sweet Cream Nitro Cold Brew | Grande, 16 oz | 70,5,3.5,4,0,4,1,20
-Salted Caramel Cream Cold Brew | Grande, 16 oz | 240,14,9,26,0,26,2,350
-Mango Dragonfruit Refresher | Grande, 16 oz | 90,0,0,22,0,19,0,15
-Strawberry Açaí Refresher | Grande, 16 oz | 100,0,0,23,1,21,0,15
-Pineapple Passionfruit Refresher | Grande, 16 oz | 100,0,0,23,0,19,0,15
-Caramel Frappuccino | Grande, 16 oz | 380,16,10,55,0,54,4,230
-Mocha Frappuccino | Grande, 16 oz | 360,13,8.1,47,1.1,23,13,205
-Java Chip Frappuccino | Grande, 16 oz | 440,19,12,64,2,59,6,260
-Caramel Ribbon Crunch Frappuccino | Grande, 16 oz | 470,22,14,65,0,60,5,280
-Mocha Cookie Crumble Frappuccino | Grande, 16 oz | 480,24,15,62,2,55,6,270
-# Breakfast
-Egg White & Roasted Red Pepper Egg Bites | 1 order | 170,8,5,11,0,3,12,470
-Kale & Mushroom Egg Bites | 1 order | 230,14,9,11,2,1,15,340
-Bacon & Gruyère Egg Bites | 1 order | 300,20,12,9,0,2,19,680
-Turkey Bacon, Cheddar & Egg White Sandwich | 1 sandwich | 230,5,2.5,28,3,2,17,560
-Bacon, Gouda & Egg Sandwich | 1 sandwich | 360,18,7,35,1,2,19,720
-Egg, Pesto & Mozzarella Sandwich | 1 sandwich | 390,16,6,36,2,1,21,790
-Impossible Breakfast Sandwich | 1 sandwich | 420,22,8,36,3,4,21,800
-Chicken, Maple Butter & Egg Sandwich | 1 sandwich | 450,24,8,42,1,6,17,1040
-Sausage, Cheddar & Egg Sandwich | 1 sandwich | 480,29,10,34,1,2,18,890
-Double-Smoked Bacon, Cheddar & Egg Sandwich | 1 sandwich | 500,27,13,43,2,8,21,960
-Spinach, Feta & Egg White Wrap | 1 wrap | 290,8,3.5,34,3,5,20,840
-Bacon, Sausage & Egg Wrap | 1 wrap | 640,33,13,57,2,2,28,1050
-# Sandwiches & wraps
-Tomato & Mozzarella on Focaccia | 1 sandwich | 360,12,4.5,47,1,2,15,590
-Ham & Swiss on Baguette | 1 sandwich | 500,24,10,43,2,1,25,1250
-Crispy Grilled Cheese on Sourdough | 1 sandwich | 520,27,16,48,3,1,21,1050
-Turkey, Provolone & Pesto on Ciabatta | 1 sandwich | 520,19,6,53,3,3,32,1190
-Eggs & Cheddar Protein Box | 1 box | 460,24,7,40,5,21,22,450
-Cheese & Fruit Protein Box | 1 box | 470,28,16,37,3,17,20,770
-Cheddar & Uncured Salami Protein Box | 1 box | 470,31,11,31,3,14,20,810
-Cheese Trio Protein Box | 1 box | 520,24,14,59,5,40,20,710
-PB&J Protein Box | 1 box | 520,27,8,53,4,29,19,640
-Eggs & Gouda Protein Box | 1 box | 530,28,10,30,5,23,26,790
-# Desserts & shakes
-Birthday Cake Pop | 1 cake pop | 160,8,4.5,21,0,16,2,95
-Chocolate Cake Pop | 1 cake pop | 150,8,5,21,1,16,2,60
-Cookies & Cream Cake Pop | 1 cake pop | 140,7,4,20,0,15,1,70
-Cinnamon Coffee Cake | 1 slice | 380,15,8,57,1,35,4,270
-Banana Walnut & Pecan Loaf | 1 slice | 410,20,3,50,2,28,6,320
-Iced Lemon Loaf | 1 slice | 450,19,9,64,1,39,6,300`],
-  ['arbys', 'Arby’s', [], `
-# Sandwiches & wraps
-Classic Roast Beef | 1 sandwich | 360,14,5,38,2,7,23,1280
-Roast Beef, mid | 1 sandwich | 415,16,6,41,2,7,27,1290
-Roast Beef, large | 1 sandwich | 550,22,9,44,3,8,40,1680
-Half Pound Roast Beef | 1 sandwich | 650,35,13,35,3,6,47,1740
-Beef ’n Cheddar Classic | 1 sandwich | 450,20,6,40,2,10,26,1310
-Beef ’n Cheddar, mid | 1 sandwich | 530,24,8,48,2,12,31,1530
-French Dip & Swiss | 1 sandwich | 590,26,11,46,2,4,42,2200
-Reuben | 1 sandwich | 610,32,12,47,2,6,35,1920
-Smokehouse Brisket | 1 sandwich | 650,32,12,55,2,14,34,1690
-Smokehouse Turkey | 1 sandwich | 560,22,8,58,3,8,33,1970
-Brisket Bacon Flatbread | 1 flatbread | 590,28,11,52,2,8,31,1540
-Roast Beef Gyro | 1 gyro | 490,23,8,45,3,5,27,1410
-Turkey Gyro | 1 gyro | 470,22,8,45,3,5,26,1370
-Greek Chicken Wrap | 1 wrap | 560,26,8,51,3,4,32,1360
-Roast Turkey Ranch & Bacon | 1 sandwich | 800,37,11,72,5,10,47,2380
-Pecan Chicken Salad Sandwich | 1 sandwich | 769,42,8,68,4,24,30,1040
-Crispy Fish Sandwich | 1 sandwich | 590,29,7,59,2,7,25,1060
-# Chicken
-Classic Crispy Chicken Sandwich | 1 sandwich | 570,27,5,55,2,6,27,1280
-Spicy Deluxe Crispy Chicken Sandwich | 1 sandwich | 600,29,6,56,2,7,28,1480
-# Breakfast
-Cheddar Biscuit | 1 biscuit | 340,18,8,39,1,4,7,790
-Bacon, Egg & Cheese Biscuit | 1 biscuit | 440,26,11,33,1,4,20,1270
-Sausage Gravy Biscuit | 1 biscuit | 480,27,11,44,1,5,14,1390
-# Salads & soups
-Roast Chicken Salad | 1 salad | 210,8,4,16,3,5,22,870
-# Sides
-Curly Fries, small | 1 small | 320,15,3,44,4,0,5,940
-Curly Fries, medium | 1 medium | 430,20,4,57,5,0,6,1200
-Loaded Curly Fries | 1 order | 650,35,10,68,6,1,14,1900
-Crinkle Fries | 1 medium | 360,16,3,50,4,0,5,670
-Mozzarella Sticks | 4 pieces | 440,22,9,46,2,3,17,870
-Jalapeño Bites | 5 pieces | 270,14,6,29,1,3,9,650
-# Desserts & shakes
-Apple Turnover | 1 turnover | 250,10,4,37,1,15,3,200
-Cherry Turnover | 1 turnover | 250,10,4,37,1,16,3,200
-Vanilla Shake | 1 small | 400,11,8,66,0,55,12,290
-Chocolate Shake | 1 small | 430,12,8,72,1,61,12,290
-Jamocha Shake | 1 small | 430,11,8,73,0,62,12,300
-# Sauces
-Horsey Sauce | 1 packet | 60,5,1,3,0,2,0,150`],
-  ['dairyqueen', 'Dairy Queen', ['dq'], `
-# Burgers
-Classic Double Burger | 1 burger | 440,22,10,37,2,9,28,870
-Classic Double Cheeseburger | 1 burger | 540,30,14,38,2,10,33,1020
-FlameThrower Burger | 1 burger | 610,35,14,40,2,9,33,1290
-Bacon Double Cheeseburger | 1 burger | 620,36,16,38,2,10,38,1280
-# Chicken
-Grilled Chicken Sandwich | 1 sandwich | 360,12,3,37,2,8,28,960
-Crispy Chicken Sandwich | 1 sandwich | 500,23,5,50,2,7,26,990
-Chicken Strip Basket, 4 piece | 1 basket with fries | 1000,44,9,102,5,4,50,2040
-Chicken Quesadilla Basket | 1 basket | 840,36,13,85,4,5,45,1760
-# Sandwiches & wraps
-Hot Dog | 1 hot dog | 340,19,7,28,1,6,14,870
-# Sides
-French Fries | 1 medium | 400,17,4,56,4,0,5,520
-Onion Rings | 1 medium | 360,16,3,48,2,5,5,480
-# Desserts & shakes
-Vanilla Cone | 1 medium | 330,8,5,53,0,42,9,140
-Chocolate Cone | 1 medium | 340,9,5,55,1,44,9,160
-Chocolate Dipped Cone | 1 medium | 440,18,14,62,1,53,9,180
-Dilly Bar | 1 bar | 210,12,9,24,0,18,3,75
-Oreo Blizzard | 1 medium | 660,22,12,101,1,73,14,500
-Reese’s Blizzard | 1 medium | 730,29,14,103,2,78,17,510
-Cookie Dough Blizzard | 1 medium | 750,26,14,114,1,81,14,520
-Brownie Batter Blizzard | 1 medium | 720,25,13,110,1,79,15,480
-Banana Split | 1 banana split | 460,11,7,82,2,72,8,150
-Hot Fudge Brownie Delight | 1 order | 710,28,15,104,2,73,11,390
-Vanilla Shake | 1 medium | 530,14,9,87,0,78,13,240
-Strawberry Shake | 1 medium | 540,14,9,90,0,80,12,250
-Chocolate Shake | 1 medium | 580,14,9,98,2,88,13,310
-# Drinks
-Misty Slush | 1 medium | 290,0,0,74,0,72,0,55`],
-  ['whataburger', 'Whataburger', [], `
-# Burgers
-Whataburger | 1 burger | 590,26,9,58,3,11,29,1290
-Whataburger Jr. | 1 burger | 340,13,5,40,2,7,16,790
-Double Meat Whataburger | 1 burger | 850,45,17,60,3,12,51,1730
-Triple Meat Whataburger | 1 burger | 1070,63,25,61,3,12,72,2150
-Bacon & Cheese Whataburger | 1 burger | 760,37,14,61,3,12,40,1780
-Jalapeño & Cheese Whataburger | 1 burger | 620,29,11,59,3,11,32,1580
-Mushroom Swiss Burger | 1 burger | 680,35,14,57,3,10,35,1220
-Avocado Bacon Burger | 1 burger | 790,44,15,62,5,11,38,1660
-Patty Melt | 1 sandwich | 720,40,18,52,2,7,37,1510
-# Chicken
-Grilled Chicken Sandwich | 1 sandwich | 470,15,3,49,2,8,33,1370
-Crispy Chicken Sandwich | 1 sandwich | 550,24,5,57,2,7,26,1310
-Spicy Chicken Sandwich | 1 sandwich | 550,24,5,57,2,7,26,1450
-Whatachick’n Strips, 3 piece | 3 strips | 490,25,5,39,1,1,30,1650
-Whatachick’n Strips, 4 piece | 4 strips | 660,33,7,53,1,1,40,2200
-Whatachick’n Bites | 1 medium | 320,18,4,24,1,1,18,780
-# Breakfast
-Honey Butter Chicken Biscuit | 1 biscuit | 570,27,10,63,1,19,20,1310
-Bacon, Egg & Cheese Biscuit | 1 biscuit | 480,27,12,38,1,5,22,1280
-Sausage Biscuit | 1 biscuit | 520,31,12,46,1,5,15,1340
-Taquito with Cheese | 1 taquito | 380,22,9,29,1,2,16,830
-Breakfast Burger with Egg | 1 burger | 590,27,10,57,3,10,30,1270
-Breakfast Bowl | 1 bowl | 660,39,16,35,2,3,40,1540
-Pancake Platter | 1 platter | 945,33,13,141,4,42,30,2440
-Hash Brown Sticks | 1 order | 190,10,2,22,2,0,3,360
-Cinnamon Roll | 1 roll | 590,22,8,90,2,41,9,870
-# Sides
-French Fries, small | 1 small | 300,14,3,38,3,0,4,350
-French Fries, medium | 1 medium | 380,18,4,49,4,0,5,450
-Onion Rings | 1 medium | 390,21,4,46,2,4,5,590
-Apple Slices | 1 order | 30,0,0,8,1,6,0,0
-# Desserts & shakes
-Vanilla Shake | 1 medium | 610,17,11,99,0,88,14,280
-Strawberry Shake | 1 medium | 630,16,10,109,0,97,13,250
-Chocolate Shake | 1 medium | 670,17,11,114,1,100,14,350
-# Sauces
-Spicy Ketchup | 1 packet | 25,0,0,6,0,5,0,160
-Jalapeño Ranch | 1 order | 160,16,3,3,0,2,1,300`],
-  ['chipotle', 'Chipotle', [], `
-# Main dishes
-Chicken Burrito Bowl | 1 bowl | 765,30,16,69,9,5,52,1640
-Steak Burrito Bowl | 1 bowl | 735,29,15,70,10,5,41,1660
-Barbacoa Burrito Bowl | 1 bowl | 755,30,15,71,10,5,44,1860
-Carnitas Burrito Bowl | 1 bowl | 765,32,17,70,10,5,42,1720
-Cheese Quesadilla | 1 quesadilla | 880,55,19,61,9,1,28,1540
-# Sides
-Chips | 1 order | 540,25,4,73,7,1,7,390
-Guacamole | 1 order | 230,22,4,8,6,1,2,370`, 'Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.'],
-  ['dunkin', 'Dunkin’', ['dunkindonuts', 'dunkindoughnuts'], `
-# Breakfast
-Wake-Up Wrap | 1 wrap | 180,10,4,14,0,1,7,470
-Egg & Cheese on a Bagel | 1 sandwich | 460,13,5,66,4,8,19,1010
-Bacon, Egg & Cheese on a Bagel | 1 sandwich | 520,18,6,67,4,8,23,1200
-Sausage, Egg & Cheese on a Bagel | 1 sandwich | 680,34,12,68,5,8,26,1500
-Turkey, Egg & Cheese | 1 sandwich | 470,25,8,39,1,4,23,1080
-Sourdough Breakfast Sandwich | 1 sandwich | 650,32,11,58,3,2,31,1360
-Bagel, no spread | 1 bagel | 320,1,0,67,4,13,11,510
-Stuffed Bagel Minis | 1 order | 240,10,6,32,2,5,7,400
-Hash Browns | 1 order | 110,6,1.5,13,1,1,1,360
-# Desserts & shakes
-Glazed Donut | 1 donut | 240,11,4.5,33,1,13,4,270
-Creme Donut | 1 donut | 270,11,4.5,39,1,18,5,320
-Chocolate or Frosted Donut | 1 donut | 360,20,9,41,1,21,4,340
-Munchkin | 1 munchkin | 60,3,1.5,7,0,3,1,60
-# Drinks
-Coffee, black | 1 medium | 5,0,0,0,0,0,1,10
-Iced Coffee, black | 1 medium | 5,0,0,0,0,0,1,10
-Latte | 1 medium | 170,9,5,14,0,13,9,125
-Cappuccino | 1 medium | 120,6,3.5,10,0,9,6,85
-Macchiato | 1 medium | 120,6,3.5,10,0,9,6,90
-Iced Macchiato | 1 medium | 120,6,3.5,10,0,9,6,90
-Matcha Latte | 1 medium | 180,0,0,34,1,32,11,115
-Frozen Matcha Latte | 1 medium | 360,0,0,83,1,82,6,70
-Chai Latte | 1 medium | 290,9,5,43,2,40,9,150
-Frozen Coffee | 1 medium | 410,4.5,2.5,88,0,84,5,115
-Hot Chocolate | 1 medium | 330,10,9,59,2,46,3,320`],
-  ['wafflehouse', 'Waffle House', [], `
-# Breakfast
-Original Waffle | 1 waffle | 410,18,10,55,2,15,8,870
-Pecan Waffle | 1 waffle | 560,33,11,58,4,16,10,870
-Chocolate Chip Waffle | 1 waffle | 520,24,12,71,3,28,9,870
-Blueberry Waffle | 1 waffle | 470,18,10,69,3,29,8,870
-All-Star Special | 1 plate | 1060,54,18,100,4,20,45,2650
-Steak & Eggs | 1 plate | 620,38,14,8,0,1,57,1010
-Scrambled Eggs | 2 eggs | 180,14,5,1,0,1,13,240
-Bacon, Egg & Cheese Biscuit | 1 sandwich | 580,35,15,37,1,3,25,1660
-Sausage, Egg & Cheese Biscuit | 1 sandwich | 680,44,18,37,1,3,26,1790
-Hashbrown Bowl, Sausage, Egg & Cheese | 1 bowl | 920,58,21,57,3,3,37,1870
-Hashbrown Bowl, Chicken Melt | 1 bowl | 635,28,10,55,3,3,38,1540
-Bacon | 3 strips | 120,9,3,1,0,0,9,560
-Sausage Patties | 2 patties | 290,24,9,2,0,1,15,710
-City Ham | 1 order | 110,4,1,2,0,2,16,960
-Country Ham | 1 order | 130,5,2,2,0,1,18,2020
-# Burgers
-Hamburger | 1 burger | 560,28,11,48,2,9,28,920
-Cheeseburger | 1 burger | 620,33,14,48,2,9,31,1150
-Texas Patty Melt | 1 sandwich | 710,40,16,54,2,5,35,1240
-# Chicken
-Chicken Sandwich Deluxe | 1 sandwich | 590,27,5,57,2,7,30,1340
-Grilled Chicken Breast | 1 breast | 140,3,1,0,0,0,28,450
-# Salads & soups
-Garden Salad | 1 salad | 35,0,0,7,2,4,2,60
-Grilled Chicken Salad | 1 salad | 230,8,2,14,3,5,28,660
-Bert’s Chili | 1 bowl | 280,12,5,23,4,4,22,1070
-# Sides
-Hashbrowns, plain | 1 order | 250,13,2,29,2,1,4,340
-Hashbrowns, smothered | 1 order | 310,17,4,31,2,2,7,530
-Hashbrowns, covered | 1 order | 370,23,10,29,2,1,12,650
-Hashbrowns, all the way | 1 order | 490,29,11,40,3,3,20,1110
-Grits | 1 order | 180,8,5,24,1,1,4,390
-Grilled Biscuit | 1 biscuit | 380,25,14,34,1,1,5,900
-Texas Toast | 1 slice | 200,12,4,19,1,2,3,300
-White Toast | 2 slices | 230,13,4,26,1,3,4,370
-Wheat Toast | 2 slices | 220,12,4,22,4,2,8,330
-Raisin Toast | 2 slices | 300,14,6,38,2,16,6,360
-Syrup | 1 order | 210,0,0,53,0,49,0,30`],
-  ['crackerbarrel', 'Cracker Barrel', [], `
-# Breakfast
-Old Country Breakfast | 1 plate | 860,48,15,74,4,18,44,2610
-Sunrise Sampler | 1 plate | 780,42,14,65,4,15,40,2230
-Country Biscuit Breakfast | 1 plate | 690,39,15,63,2,9,24,2080
-Momma’s Pancake Breakfast | 1 plate | 930,34,11,127,4,34,40,2730
-Buttermilk Pancake Breakfast | 1 plate | 840,28,9,118,3,28,36,2540
-French Toast Breakfast | 1 plate | 790,33,11,95,2,33,35,2000
-Peach French Toast | 1 plate | 730,25,9,108,3,62,18,950
-French Toast | 3 slices | 540,19,6,74,2,31,19,930
-Blueberry Pancakes | 3 pancakes | 590,15,4,99,4,38,15,1270
-Strawberry Pancakes | 3 pancakes | 620,16,4,104,3,50,15,1260
-Whole Grain Pancakes | 3 pancakes | 530,14,3,84,7,22,17,1340
-Western Omelet | 1 omelet | 570,37,13,19,2,4,42,1570
-Eggs, any style | 2 eggs | 180,14,5,1,0,1,13,240
-Biscuit | 1 biscuit | 290,13,5,40,1,3,6,760
-Grits | 1 order | 240,10,6,33,1,1,5,570
-Sawmill Gravy | 1 order | 130,8,3,11,0,0,5,580
-Maple Syrup | 3 tbsp | 180,0,0,46,0,44,0,0
-# Main dishes
-Chicken n’ Dumplins | 1 bowl | 530,18,6,64,3,6,28,1870
-Grilled Chicken Tenders | 1 entree | 330,5,1,14,1,6,58,1460
-Fried Chicken Tenders | 1 entree | 720,35,7,57,2,5,44,2640
-Sunday Homestyle Chicken | 1 entree | 750,38,11,51,3,9,51,2140
-Campfire Chicken | 1 entree | 660,30,9,32,3,14,67,2060
-Country Fried Chicken | 1 entree | 900,47,13,73,3,7,48,2780
-Country Fried Steak | 1 entree | 960,54,16,79,4,8,41,3030
-Chicken Pot Pie | 1 entree | 820,48,19,70,4,6,28,2090
-Meatloaf | 1 entree | 600,32,13,39,2,11,38,1690
-Roast Beef | 1 entree | 500,20,9,28,2,5,51,1650
-Beef Stew | 1 bowl | 430,15,6,44,5,8,29,1580
-Grilled Pork Chops | 1 entree | 480,22,8,14,1,5,56,1470
-Turkey & Stuffing | 1 entree | 630,24,9,55,3,8,50,2880
-Country Ham | 1 order | 370,17,6,8,0,6,46,3520
-Catfish | 1 entree | 610,31,7,47,3,5,37,1840
-Cracker Barrel Sampler | 1 plate | 1140,57,19,108,5,24,55,3010
-# Salads & soups
-Vegetable Beef Soup | 1 bowl | 180,5,2,22,3,4,12,1090
-Chicken & Rice Soup | 1 bowl | 190,6,2,22,1,3,12,1270
-# Sides
-Hashbrown Casserole | 1 side | 300,17,9,28,2,2,8,820
-Mac & Cheese | 1 side | 330,15,8,39,1,4,12,820
-Mashed Potatoes | 1 side | 270,14,8,30,2,2,5,590
-Dumplins | 1 side | 290,8,3,45,2,3,8,730
-Sweet Potato Casserole | 1 side | 450,16,7,74,4,44,5,390
-Fried Apples | 1 side | 200,5,3,38,3,29,1,180
-Green Beans | 1 side | 130,7,2,14,4,3,3,560
-Turnip Greens | 1 side | 80,3,1,11,4,1,4,780
-Pinto Beans | 1 side | 160,2,1,28,9,1,9,630
-Carrots | 1 side | 110,4,2,17,3,9,2,320
-Corn | 1 side | 210,8,4,32,3,7,5,440
-Coleslaw | 1 side | 180,12,2,17,2,13,1,260
-Macaroni & Tomatoes | 1 side | 170,2,1,33,2,5,5,640
-Cornbread | 1 piece | 160,6,2,24,1,4,4,360
-# Desserts & shakes
-Double Chocolate Fudge Coca-Cola Cake | 1 slice | 640,28,14,97,3,73,7,530
-Peach Cobbler | 1 order | 640,24,11,101,4,65,7,530
-Apple Streusel Cake | 1 slice | 590,24,11,87,3,60,6,450
-Lemon Icebox Pie | 1 slice | 480,22,12,66,1,53,7,340
-Banana Pudding | 1 order | 380,17,8,52,1,37,7,280
-# Drinks
-Sweet Tea | 20 oz | 160,0,0,43,0,43,0,40
-Lemonade | 20 oz | 200,0,0,52,0,50,0,30`],
-  ['dominos', 'Domino’s', [], `
-# Pizza
-Cheese Pizza | 1 slice | 280,10,4.5,35,3,4,12,565
-Pepperoni Pizza | 1 slice | 320,12.5,5.3,34,2,4,13,650
-Deluxe Pizza | 1 slice | 340,15,5.6,37,2,4,13,690
-Hawaiian Pizza | 1 slice | 350,16,6.5,36,2,4,15,790
-MeatZZa Pizza | 1 slice | 370,18,8,34,1,3,15,850
-ExtravaganZZa Pizza | 1 slice | 370,17,7,39,3,5,16,690
-Buffalo Chicken Pizza | 1 slice | 375,18,9,35,1,3,18,950
-# Main dishes
-Chicken Alfredo Pasta | 1 order | 620,28,11,60,2,4,27,1020
-Chicken Carbonara Pasta | 1 order | 690,35,18,63,2,5,32,1320
-Italian Sausage Pasta | 1 order | 730,27,9,96,5,9,25,1280
-Pasta Primavera | 1 order | 550,27,16,61,3,5,16,790
-Oven-Baked Sandwich | 1 sandwich | 518,30,16,37,2,2,25,2000
-# Salads & soups
-Garden Salad | 1 salad | 200,9,4.5,17,4,6,8,220
-# Sides
-Stuffed Cheesy Bread | 1 piece | 140,6,3,16,1,1,6,240
-Garlic Bread Twists | 2 pieces | 220,11,4.5,27,1,1,5,220
-Buffalo Wings | 4 wings | 180,10,3.5,14,1,1,9,1110
-BBQ Wings | 4 wings | 240,13,3.5,18,0,10,13,840
-# Desserts & shakes
-Chocolate Lava Crunch Cake | 1 cake | 350,17,10,47,1,31,4,150
-Cinnamon Bread Twists | 2 pieces | 250,12,4.5,31,1,5,5,170`, 'Pizza numbers are for 1 slice. Set servings to how many slices you had.'],
-  ['pandaexpress', 'Panda Express', ['panda'], `
-# Chicken
-Orange Chicken | 1 entree | 490,23,5,51,1,19,23,820
-Grilled Teriyaki Chicken | 1 entree | 300,13,3,8,0,7,36,530
-Kung Pao Chicken | 1 entree | 290,19,4,14,2,5,19,870
-Honey Sesame Chicken Breast | 1 entree | 420,22,4,42,2,18,17,400
-SweetFire Chicken Breast | 1 entree | 360,14,3,43,1,24,21,330
-General Tso’s Chicken | 1 entree | 330,13,3,37,1,18,18,890
-Black Pepper Chicken | 1 entree | 180,9,2,12,2,5,13,760
-String Bean Chicken Breast | 1 entree | 190,9,2,13,3,6,14,780
-Mushroom Chicken | 1 entree | 170,9,2,11,1,4,12,620
-# Main dishes
-Broccoli Beef | 1 entree | 150,7,2,13,2,5,9,710
-Beijing Beef | 1 entree | 480,22,5,57,3,13,13,660
-Black Pepper Angus Steak | 1 entree | 180,7,2,9,2,5,20,560
-Shanghai Angus Steak | 1 entree | 210,10,3,14,1,6,19,530
-Honey Walnut Shrimp | 1 entree | 370,23,4,35,1,18,13,470
-Crispy Shrimp | 1 order | 260,14,3,20,0,1,14,520
-Eggplant Tofu | 1 entree | 310,22,4,25,3,13,7,660
-Orange Chicken Bowl | 1 bowl | 870,23,5,137,1,19,30,820
-Teriyaki Chicken Bowl | 1 bowl | 680,13,3,94,1,7,43,1060
-# Sides
-Chow Mein | 1 side | 540,23,5,80,4,8,13,980
-Fried Rice | 1 side | 620,26,5,85,2,3,15,980
-White Steamed Rice | 1 side | 380,0,0,86,0,0,7,0
-Brown Steamed Rice | 1 side | 420,4,1,86,4,0,9,15
-Super Greens | 1 side | 130,6,1,14,4,4,7,530
-Mixed Vegetables | 1 side | 80,1,0,15,6,5,4,530
-Cream Cheese Rangoon | 3 pieces | 190,8,4,24,0,4,5,180
-Chicken Egg Roll | 1 roll | 200,10,2,20,2,1,8,390
-Veggie Spring Roll | 1 roll | 190,9,2,24,2,2,4,310
-# Salads & soups
-Hot & Sour Soup | 1 bowl | 80,1,0,16,1,2,5,1120
-Wonton Soup | 1 bowl | 80,2,1,11,0,1,5,760
-# Desserts & shakes
-Fortune Cookie | 1 cookie | 30,0,0,7,0,3,0,20
-Apple Pie Roll | 1 roll | 300,14,3,42,1,19,3,250`],
+Fries, small | 1 small | 160,10,1.5,17,2,0,2,190
+Fries, regular | 1 regular | 320,19,3,34,4,0,4,370
+Fries, large | 1 large | 410,25,4,43,5,0,5,480
+Chili Cheddar Fries | 1 order | 570,35,11,42,5,1,15,920
+Carne Asada Fries | 1 order | 760,56,14,45,6,1,21,1190
+Queso Loaded Fries | 1 order | 660,44,16,46,6,4,21,1760
+Bean & Cheese Cup | 1 cup | 300,6,3,42,14,1,17,770
+Chips & Guac | 1 order | 340,22,3.5,36,5,2,5,430
+Chips & Queso | 1 order | 640,40,13,59,3,3,14,1790`, { src: 'https://deltaco.com/files/pdf/2026/nutritional-03-2026.pdf', dated: '2026-02' }],
   ['fiveguys', 'Five Guys', ['5guys'], `
 # Burgers
-Little Hamburger | 1 burger | 540,26,12,39,2,8,23,380
-Little Cheeseburger | 1 burger | 610,32,15,40,2,9,27,690
-Little Bacon Burger | 1 burger | 620,33,14,39,2,8,28,640
-Little Bacon Cheeseburger | 1 burger | 695,39,18,40,2,9,32,1000
-Hamburger | 1 burger | 840,43,19,39,2,8,39,430
-Cheeseburger | 1 burger | 980,55,26,40,2,9,47,1050
-Bacon Burger | 1 burger | 920,50,22,39,2,8,44,690
-Bacon Cheeseburger | 1 burger | 1060,62,29,40,2,9,52,1310
-# Sandwiches & wraps
-Hot Dog | 1 hot dog | 470,26,10,40,1,6,17,900
-Grilled Cheese | 1 sandwich | 470,26,9,45,1,6,14,600
-Veggie Sandwich | 1 sandwich | 440,15,6,62,5,10,11,1040
+Hamburger Patty | 1 patty | 302,17,8,0,0,0,16,50
+Hamburger Bun | 1 bun | 240,8,3,35,1,6,7,310
+Cheese | 1 slice | 70,6,3.5,_,0,_,_,_
 # Sides
-Fries, little | 1 little | 620,27,5,86,6,0,9,200
-Fries, regular | 1 regular | 1314,57,10,191,14,1,19,430
-Fries, large | 1 large | 1474,66,12,222,16,1,22,530
+Fries, little | 1 little | 526,23,4,72,8,2,8,531
+Fries, regular | 1 regular | 953,41,7,131,15,4,15,962
+Fries, large | 1 large | 1314,57,10,181,21,6,20,1327
 # Desserts & shakes
-Vanilla Milkshake | 1 shake | 670,39,24,69,0,65,12,290
-Strawberry Milkshake | 1 shake | 690,39,24,74,0,70,12,230
-Chocolate Milkshake | 1 shake | 840,52,32,83,2,77,13,370`],
+Vanilla Shake Base (no mix-ins) | 1 shake | 524,25,16,65,0,64,10,317`, { src: 'https://www.fiveguys.com/wp-content/uploads/2025/07/five-guys-us-nutrition-allergen-guide-english-1-final.pdf', dated: '2025-07', note: PARTS }],
+  ['longhorn', 'LongHorn Steakhouse', ['longhorn', 'longhorns'], `
+# Steaks
+Flo's Filet, 6 oz | 1 steak | 330,15,5,2,0,_,37,330
+Flo's Filet, 9 oz | 1 steak | 450,19,7,3,0,1,56,480
+Renegade Sirloin, 6 oz | 1 steak | 320,15,5,2,0,0,36,530
+Renegade Sirloin, 8 oz | 1 steak | 390,16,6,2,0,0,51,670
+Ribeye, 12 oz | 1 steak | 810,54,22,4,0,0,66,670
+Outlaw Ribeye, 20 oz | 1 steak | 1250,87,38,2,0,0,94,1670
+New York Strip, 12 oz | 1 steak | 630,33,13,1,1,_,72,1740
+T-Bone, 18 oz | 1 steak | 1130,62,24,1,2,1,123,2030
+The LongHorn, 22 oz | 1 steak | 1280,67,27,1,2,1,150,2450
+Steak Tips | 1 order | 610,29,10,14,0,12,74,2490
+Churrasco with Plantains | 1 order | 840,52,12,47,5,31,49,670
+Chop Steak | 1 order | 640,46,21,13,3,6,44,1240
+Sirloin 6 oz & Grilled Shrimp | 1 plate | 480,18,7,4,_,_,66,1490
+Flo's Filet 6 oz & Lobster Tail | 1 plate | 420,18,7,2,0,_,51,920
+# Main dishes
+Grilled Lamb Chops | 1 order | 1120,79,39,42,6,3,63,1670
+Chicken Tenders, 6 | 6 pieces | 420,22,4,19,2,_,36,680
+Chicken Tenders, 9 | 9 pieces | 620,33,6,28,4,_,53,1030
+Parmesan Crusted Chicken, 6 oz | 1 order | 560,34,14,12,2,2,51,1580
+Parmesan Crusted Chicken, 9 oz | 1 order | 650,36,15,12,2,2,68,1860
+Parmesan Crusted Chicken, 12 oz | 1 order | 1120,69,28,24,4,3,102,3160
+Lemon Garlic Chicken, 6 oz | 1 order | 240,10,4,2,0,_,36,840
+Lemon Garlic Chicken, 9 oz | 1 order | 330,12,4.5,2,0,_,53,1120
+Baby Back Ribs, half rack | 1 half rack | 820,56,21,16,1,15,62,740
+Baby Back Ribs, full rack | 1 full rack | 1270,87,33,25,2,24,96,1150
+# Seafood
+Redrock Grilled Shrimp, 8 count | 8 shrimp | 160,3,1.5,2,_,_,30,960
+Redrock Grilled Shrimp, 12 count | 12 shrimp | 240,4.5,2.5,3,1,_,46,1440
+LongHorn Salmon, 7 oz | 1 fillet | 300,16,3,2,0,1,33,310
+LongHorn Salmon, 10 oz | 1 fillet | 430,23,4,3,0,2,47,440
+Lobster Tail | 1 tail | 90,3,1.5,0,0,0,14,590
+# Burgers
+Half-Pound Cheeseburger | 1 burger | 850,51,15,45,3,5,48,1150
+# Sandwiches & wraps
+Blackened Chicken Sandwich | 1 sandwich | 810,48,12,47,3,7,48,1710
+Crispy Buttermilk Chicken Sandwich | 1 sandwich | 1080,72,12.5,67,5,9,44,2325
+# Appetizers
+Texas Tonion | 1 order | 1180,69,12,126,9,9,15,2720
+Tonion Dip | 1 side | 500,52,8,9,0,8,_,700
+White Cheddar Stuffed Mushrooms | 1 order | 730,60,36,14,1,4,33,1570
+Firecracker Chicken Wraps | 1 order | 720,42,15,62,0,0,28,2120
+Wild West Shrimp | 1 order | 970,62,17,65,6,2,39,3740
+Steakhouse Wings | 1 order | 460,28,7,0,_,0,53,1030
+Parmesan Cheese Fries | 1 order | 2340,167,46,143,0,5,65,3630
+Spicy Chicken Bites | 1 order | 740,39,7,53,0,17,43,1420
+# Salads & soups
+Loaded Potato Soup, cup | 1 cup | 270,19,9,16,2,2,10,670
+Loaded Potato Soup, bowl | 1 bowl | 380,27,13,21,2,2,15,970
+Shrimp & Lobster Chowder, cup | 1 cup | 190,11,6,17,2,4,8,570
+Shrimp & Lobster Chowder, bowl | 1 bowl | 250,15,8,23,3,5,10,760
+French Onion Soup, cup | 1 cup | 170,10,4.5,13,1,4,8,880
+French Onion Soup, bowl | 1 bowl | 480,31,18,20,0,7,30,1830
+Mixed Greens Salad | 1 side salad | 140,8,3,13,3,3,6,270
+Caesar Side Salad | 1 side salad | 250,19,5,12,2,1,6,600
+Grilled Chicken & Strawberry Salad | 1 salad | 530,19,7,52,7,41,43,1310
+Farm Fresh Field Greens with Crispy Chicken | 1 salad | 650,35,10,41,7,6,46,1090
+Farm Fresh Field Greens with Salmon | 1 salad | 530,29,9,23,5,7,43,710
+7-Pepper Sirloin Salad | 1 salad | 490,26,12,22,5,5,45,1120
+# Sides
+Honey Glazed Carrots | 1 side | 290,14,9,39,6,29,2,790
+Asparagus | 1 side | 130,7,1.5,9,5,3,8,15
+Steakhouse Mac & Cheese | 1 side | 610,37,22,43,5,3,26,1210
+Crispy Brussels Sprouts | 1 side | 310,23,9,27,5,17,5,590
+Baked Potato, plain | 1 potato | 290,2,0,64,6,3,8,2370
+Baked Potato, loaded | 1 potato | 470,20,12,65,6,4,11,2570
+Sweet Potato, plain | 1 potato | 240,0,0,55,9,17,5,95
+Sweet Potato, cinnamon sugar & butter | 1 potato | 380,14,9,62,9,24,5,170
+Mashed Potatoes | 1 side | 340,19,10,37,4,2,5,790
+Rice Pilaf | 1 side | 230,6,2,41,_,4,3,1120
+Broccoli | 1 side | 90,4,1,7,4,3,4,125
+French Fries | 1 side | 500,23,2,67,0,1,6,1280
+Honey Wheat Bread | 1 full loaf | 480,7,1,88,2,8,16,920
+# Desserts & shakes
+Chocolate Stampede | 1 dessert | 2460,132,74,289,12,191,28,1040
+Molten Lava Cake | 1 dessert | 1150,53,21,157,0,111,15,690
+Strawberries & Cream Shortcake | 1 dessert | 640,37,14,74,2,49,7,630
+Cheesecake with Strawberry | 1 dessert | 1090,70,34,94,2,72,18,860
+# Sauces
+Ranch | 1.5 oz | 230,25,4,2,0,1,_,380
+Honey Mustard | 1.5 oz | 240,23,3,8,0,6,0,200
+Blue Cheese | 1.5 oz | 180,17,3.5,3,0,2,2,390
+BBQ Sauce | 1.5 oz | 110,0,0,26,0,23,0,470
+# Drinks
+Sweet Tea | 1 glass | 130,0,0,33,0,32,0,10
+Strawberry Lemonade | 1 glass | 200,0,0,50,_,46,0,15`, { src: 'https://media.longhornsteakhouse.com/en_us/pdf/nutrition_allergen_guide.pdf', dated: '2026-11-24', note: SIDES }],
+  ['olivegarden', 'Olive Garden', ['og'], `
+# Appetizers
+Calamari | 1 order | 670,42,3.5,48,2,3,24,1600
+Fried Mozzarella | 1 order | 800,49,17,57,4,3,33,1990
+Lasagna Fritta | 1 order | 1130,76,31,75,5,6,39,1800
+Meatballs Parmigiana | 1 order | 1040,83,40,27,6,5,51,2800
+Shrimp Fritto Misto | 1 order | 1280,79,5,101,9,9,41,5010
+Spinach-Artichoke Dip | 1 order | 1160,81,21,75,7,8,33,2440
+Stuffed Ziti Fritta | 1 order | 500,26,11,40,3,_,27,1040
+Toasted Ravioli | 1 order | 650,31,10,69,4,5,25,1330
+# Salads & soups
+Breadstick | 1 breadstick | 140,2.5,0.5,25,_,1,4,460
+House Salad with Italian Dressing | 1 serving | 150,10,1.5,13,2,4,3,770
+House Salad, no dressing | 1 serving | 70,2,0,11,2,2,2,250
+Chicken & Gnocchi Soup | 1 serving | 230,12,4.5,22,1,4,11,1290
+Minestrone | 1 serving | 110,1,0,17,4,4,5,810
+Pasta e Fagioli | 1 serving | 150,5,2,16,3,4,8,710
+Zuppa Toscana | 1 serving | 220,15,7,15,2,2,7,790
+# Pasta
+Chicken Alfredo, grilled | 1 dinner | 1480,95,56,79,4,5,79,2290
+Chicken Alfredo, crispy | 1 dinner | 1710,113,57,106,5,6,67,2670
+Chicken Scampi | 1 dinner | 1050,45,16,106,5,8,49,2470
+Chicken Tortelloni Alfredo | 1 dinner | 1980,131,76,95,5,9,112,3720
+Chicken & Shrimp Carbonara | 1 dinner | 1370,91,47,75,3,10,64,2050
+Cheese Ravioli with Marinara | 1 dinner | 750,38,19,63,5,8,41,2370
+Cheese Ravioli with Meat Sauce | 1 dinner | 860,46,24,65,4,11,50,2190
+Fettuccine Alfredo (dinner) | 1 dinner | 1220,89,55,78,3,5,27,1210
+Fettuccine Alfredo (lunch) | 1 lunch | 920,67,41,58,2,3,20,910
+Five Cheese Ziti al Forno (dinner) | 1 dinner | 1170,69,36,98,6,16,46,2440
+Five Cheese Ziti al Forno (lunch) | 1 lunch | 630,35,18,57,4,9,24,1220
+Lasagna Classico (dinner) | 1 dinner | 940,55,30,61,6,11,54,2260
+Lasagna Classico (lunch) | 1 lunch | 500,30,16,33,3,7,29,1290
+Ravioli Carbonara | 1 dinner | 1390,104,63,63,3,6,53,2660
+Seafood Alfredo | 1 dinner | 1370,93,55,81,3,5,53,1690
+Shrimp Alfredo | 1 dinner | 1390,93,55,79,4,5,60,1620
+Shrimp Carbonara | 1 dinner | 1200,81,46,63,4,10,58,1710
+Spaghetti with Marinara (dinner) | 1 dinner | 490,12,1,83,6,13,15,1290
+Spaghetti with Marinara (lunch) | 1 lunch | 370,9,0.5,63,5,10,11,970
+Spaghetti with Meat Sauce (dinner) | 1 dinner | 640,22,7,85,4,17,26,1050
+Spaghetti with Meat Sauce (lunch) | 1 lunch | 480,17,5,64,3,13,19,790
+Spaghetti with Meat Sauce & Meatballs | 1 dinner | 1120,62,27,92,7,17,49,2110
+Spaghetti with Meat Sauce & Italian Sausage | 1 dinner | 1110,62,21,87,5,19,52,2190
+Steak Gorgonzola Alfredo | 1 dinner | 1580,105,63,85,5,8,74,2750
+# Main dishes
+Chicken Parmigiana (dinner) | 1 dinner | 1020,51,14,80,7,13,64,3300
+Chicken Parmigiana (lunch) | 1 lunch | 630,29,7,61,5,10,36,1970
+Eggplant Parmigiana (dinner) | 1 dinner | 1070,58,14,108,11,20,35,2440
+Eggplant Parmigiana (lunch) | 1 lunch | 660,32,7,75,7,13,21,1540
+Grilled Chicken Margherita | 1 dinner | 650,39,11,15,5,5,65,2120
+# Seafood
+Herb-Grilled Salmon | 1 dinner | 610,45,11,9,4,3,45,1360
+Shrimp Scampi (dinner) | 1 dinner | 490,18,7,52,4,5,29,1120
+Shrimp Scampi (lunch) | 1 lunch | 460,18,7,52,4,5,20,1020
+# Sauces
+Alfredo Dipping Sauce | 1 order | 440,43,27,5,0,1,8,600
+Five Cheese Marinara Dipping Sauce | 1 order | 200,17,9,9,1,5,5,650
+Marinara Dipping Sauce | 1 order | 70,4.5,0,8,2,5,2,640`, { src: 'https://media.olivegarden.com/en_us/pdf/olive_garden_nutrition.pdf', dated: '2026-11-23' }],
+  ['outback', 'Outback Steakhouse', ['outback'], `
+# Steaks
+Center-Cut Sirloin, 5 oz | 1 steak | 260,15,8,2,1,0,29,370
+Center-Cut Sirloin, 6 oz | 1 steak | 330,20,11,2,2,0,35,590
+Center-Cut Sirloin, 8 oz | 1 steak | 400,22,12,3,2,0,47,630
+Center-Cut Sirloin, 9 oz | 1 steak | 420,21,12,4,3,0,53,1320
+Center-Cut Sirloin, 12 oz | 1 steak | 500,21,12,6,4,0,70,2030
+Victoria's Filet, 6 oz | 1 steak | 470,29,14,1,0,0,47,550
+Victoria's Filet, 8 oz | 1 steak | 570,34,16,1,0,0,62,580
+New York Strip, 12 oz | 1 steak | 880,68,29,2,1,0,61,1620
+Delmonico, 15 oz | 1 steak | 1000,79,33,3,1,0,65,1600
+Ribeye, 13 oz | 1 steak | 1030,83,36,3,1,0,63,1970
+Bone-In Ribeye, 20 oz | 1 steak | 1300,102,43,3,1,0,87,1650
+Classic Prime Rib, 10 oz | 1 serving | 950,82,34,2,1,0,47,820
+Classic Prime Rib, 12 oz | 1 serving | 1140,98,41,3,1,0,57,920
+Classic Prime Rib, 16 oz | 1 serving | 1520,131,54,4,1,0,76,1130
+Outback Style Prime Rib, 12 oz | 1 serving | 1320,116,51,8,2,3,58,1240
+Outback Style Prime Rib, 16 oz | 1 serving | 1700,148,64,9,2,3,77,1450
+Teriyaki Filet Skewers | 1 order | 1100,64,29,91,6,42,41,2390
+Canberra Chopped Steak | 1 order | 930,67,28,4,0,1,74,1000
+# Seafood
+Grilled Salmon with Remoulade | 1 order | 730,58,18,2,1,1,45,650
+Toowoomba Salmon | 1 order | 970,74,31,9,1,4,66,1220
+Lobster Tail, 4 oz | 1 tail | 360,24,15,3,1,1,30,650
+Lobster Tails Entree | 1 order | 490,25,15,0,0,0,60,1120
+# Appetizers
+Bloomin' Onion | 1 whole onion | 1920,152,55,131,17,24,17,4870
+Three Cheese Spinach Dip | 1 order | 680,41,16,60,5,3,21,1950
+Aussie Cheese Fries | 1 order | 2860,200,78,208,22,3,80,9330
+Alice Springs Chicken Quesadilla | 1 order | 1140,85,34,56,2,16,47,1910
+Sydney 'Shrooms | 1 order | 1480,129,45,62,10,4,16,2600
+Kookaburra Wings, mild | 10 wings | 1820,155,46,25,5,4,88,3100
+Kookaburra Wings, medium | 10 wings | 1870,161,49,26,5,4,89,3510
+Kookaburra Wings, hot | 10 wings | 2380,209,58,54,6,5,89,4470
+Mozzarella Bloomerangs | 1 order | 920,56,28,68,5,8,35,3010
+Coconut Shrimp | 6 shrimp | 970,66,35,59,1,41,34,570
+# Salads & soups
+House Side Salad (no dressing) | 1 side salad | 180,10,4.5,16,2,4,8,340
+Caesar Side Salad | 1 side salad | 240,19,3.5,13,3,2,5,570
+Blue Cheese Pecan Chopped Side Salad | 1 side salad | 440,34,10,23,4,7,12,700
+Tasmanian Chili, cup | 1 cup | 200,14,6,7,2,3,12,830
+Tasmanian Chili, crock | 1 crock | 370,25,10,14,3,7,23,1630
+Baked Potato Soup, cup | 1 cup | 250,18,10,17,1,2,6,1450
+Baked Potato Soup, bowl | 1 bowl | 450,32,18,33,2,4,9,2760
+French Onion Soup | 1 bowl | 410,25,14,27,2,11,16,2520
+# Sides
+Table Bread with Butter | 1 loaf | 360,13,7,51,4,10,10,420
+Sautéed 'Shrooms | 1 topping | 70,5,2.5,4,1,2,2,230
+Grilled Onions | 1 topping | 100,4,0.5,15,3,7,2,450
+# Sauces
+Ranch Dressing | 1 side salad serving | 210,24,4,1,0,1,1,240`, { src: 'https://www.outback.com/nutrition', dated: '2026-09', note: SIDES }],
+  ['redlobster', 'Red Lobster', ['lobster'], `
+# Seafood
+Admiral's Feast | 1 order | 1670,99,10,131,7,16,57,4820
+Ultimate Feast | 1 order | 1280,98,49,35,3,10,52,4180
+Sailor's Platter | 1 order | 1910,110,14,160,10,27,58,5240
+Lobster Lover's Duo | 1 order | 600,51,24,1,1,0,25,1150
+Live Maine Lobster | 1 order | 440,34,21,0,0,0,33,290
+Maine Lobster Tail | 1 tail | 420,36,23,0,0,0,12,630
+Snow Crab Legs, half pound | 1/2 lb | 380,34,21,1,0,0,18,1020
+Snow Crab, 1 lb with potatoes | 1 order | 610,26,2,55,6,3,42,3490
+Bairdi Crab with potatoes | 1 order | 650,27,2,55,6,3,50,3800
+Mariner's Seafood Boil | 1 order | 600,4,1,80,9,10,60,2160
+Fish & Chips | 1 order | 1520,91,10,133,12,20,37,3480
+Grilled Salmon | 1 order | 510,34,6,1,0,0,47,680
+Garlic Lover's Salmon | 1 order | 600,43,10,3,0,0,47,810
+Salmon New Orleans | 1 order | 1170,77,17,13,0,3,103,1460
+Grilled Lobster, Shrimp & Salmon | 1 order | 1180,76,20,47,2,2,76,2830
+Wild-Caught Flounder | 1 order | 1170,74,9,78,2,3,44,3130
+Garlic Shrimp Scampi | 1 portion | 220,18,3,3,1,1,12,970
+Walt's Favorite Shrimp | 1 portion | 260,11,1,31,2,11,10,1560
+Popcorn Shrimp (portion) | 1 portion | 430,26,3,33,1,11,17,940
+Grilled Shrimp with Rice | 1 portion | 250,7,1,29,1,1,16,1130
+# Steaks
+Garlic Lover's 6 oz Filet | 1 steak | 340,22,8,3,1,1,34,960
+7 oz Sirloin | 1 steak | 400,23,8,3,0,0,46,1090
+Surf & Turf: Lobster & 6 oz Filet | 1 order | 770,63,31.5,4,1,1,47,1720
+Surf & Turf: Lobster & 7 oz Sirloin | 1 order | 830,65,30.5,3,1,0,59,1850
+# Pasta
+Cajun Chicken Linguini Alfredo | 1 order | 1050,51,18,87,0,6,65,2800
+Classic Chicken Linguini | 1 order | 1010,50,18,77,0,5,64,2460
+Crab & Shrimp Linguini | 1 order | 1450,62,20,173,8,12,52,3590
+Shrimp Linguini Alfredo | 1 order | 930,45,18,81,6,5,50,2690
+Lobster & Shrimp Linguini | 1 order | 1240,74,34,85,7,5,63,3190
+# Main dishes
+Parmesan-Crusted Chicken | 1 order | 650,35,19,34,1,4,47,1620
+Cheeseburger with Fries | 1 order | 1450,72,20,130,9,23,64,3220
+Grilled Chicken Sandwich with Fries | 1 order | 1190,50,7,130,9,23,50,3020
+Chicken Caesar Bowl | 1 bowl | 720,38,9,46,5,4,50,1920
+Sesame-Soy Salmon Bowl | 1 bowl | 1140,61,12,86,12,27,62,2320
+Southwest Shrimp Bowl | 1 bowl | 700,45,12,53,4,10,24,2320
+# Appetizers
+Calamari | 1 order | 1000,70,_,44,1,5,47,2070
+Bacon Wrapped Scallops | 1 order | 450,37,8,9,1,6,23,1400
+Crispy Dragon Shrimp | 1 order | 1010,72,9,67,4,22,25,2010
+Mozzarella Cheesesticks | 1 order | 730,41,13,58,4,7,31,2130
+Parrot Isle Coconut Shrimp | 1 order | 660,41,11,55,5,20,20,910
+Popcorn Shrimp (starter) | 1 order | 820,51,5,55,2,12,33,1300
+Seafood Stuffed Mushrooms | 1 order | 360,23,9,17,2,5,24,1000
+Shrimp Cocktail | 6 shrimp | 180,4,1,10,1,9,23,1180
+Signature Seaside Sampler | 1 order | 1740,107,36,140,1,20,58,3540
+Lobster Flatbread | 1 order | 800,38,14,77,5,8,39,2310
+Four-Cheese Flatbread | 1 order | 750,39,15,76,0,8,27,2130
+Chicken Alfredo Flatbread | 1 order | 1240,68,27,87,1,9,73,3350
+# Salads & soups
+Clam Chowder, cup | 1 cup | 280,17,9,21,0,4,8,780
+Clam Chowder, bowl | 1 bowl | 500,33,19,35,0,8,15,1490
+Chicken Tortilla Soup, cup | 1 cup | 160,8,1.5,14,2,4,9,920
+Chicken Tortilla Soup, bowl | 1 bowl | 250,12,1.5,22,3,7,16,1770`, { src: 'https://www.redlobster.com', dated: '2026-11-16', note: SIDES }],
+  ['tacobueno', 'Taco Bueno', ['bueno'], `
+# Tacos
+Beef Crispy Taco | 1 taco | 196,11.9,4.8,13.6,1.8,0.9,8.6,355.3
+Chicken Crispy Taco | 1 taco | 171,7.3,2.9,14.3,1.6,1.3,12.5,370.8
+Steak Crispy Taco | 1 taco | 192,8.7,3.5,12.8,1.6,0.8,16,245.6
+Beef Soft Taco | 1 taco | 208,11.2,4.4,17.1,1.3,1,9.9,545
+Chicken Soft Taco | 1 taco | 184,6.5,2.5,17.7,1.1,1.5,13.8,560.5
+Steak Soft Taco | 1 taco | 204,7.9,3.1,16.3,1.1,0.9,17.2,435.3
+Beef Big Freak'n Taco | 1 taco | 411,27.8,12.3,20.5,2.7,1.9,20.2,814.3
+Chicken Big Freak'n Taco | 1 taco | 362,18.5,8.5,21.7,2.3,2.7,28,845.3
+Steak Big Freak'n Taco | 1 taco | 403,21.3,9.7,18.9,2.3,1.6,34.9,594.8
+Beef Muchaco | 1 muchaco | 516,30.1,10.9,44.2,5.1,3.1,17.1,837.2
+Chicken Muchaco | 1 muchaco | 491,25.5,8.9,44.8,4.9,3.5,21,852.7
+Steak Muchaco | 1 muchaco | 512,26.9,9.5,43.4,4.9,3,24.4,727.4
+Party Taco | 1 taco | 160,9.6,4,11.8,1.1,0.8,6.6,243.3
+Beef Taco Rollup | 1 rollup | 177,9,3.6,16.1,0.9,0.5,7.9,447
+Chicken Taco Rollup | 1 rollup | 161,5.9,2.3,16.5,0.7,0.8,10.5,458
+# Burritos
+Beef Bueno Burrito | 1 burrito | 631,32.1,12.1,62.5,6.5,1.8,23.8,1701.5
+Chicken Bueno Burrito | 1 burrito | 598,26,9.6,63.4,6.2,2.4,29.1,1722.3
+Steak Bueno Burrito | 1 burrito | 626,27.8,10.4,61.5,6.2,1.6,33.6,1555.2
+Beef Big Ol' Burrito | 1 burrito | 624,33.4,13.6,53.1,4.2,3.1,28.6,1718.7
+Chicken Big Ol' Burrito | 1 burrito | 566,22.6,9.1,54.5,3.7,4.1,37.8,1754.9
+Steak Big Ol' Burrito | 1 burrito | 614,25.9,10.5,51.2,3.7,2.8,45.8,1462.6
+Party Burrito | 1 burrito | 319,16.4,6.2,33.5,4.4,0.7,9.9,712.8
+Beef Potato Burrito | 1 burrito | 304,15.9,6.2,30.2,1.8,2.2,9.5,807
+Chicken Potato Burrito | 1 burrito | 288,12.8,4.9,30.6,1.7,2.5,12.2,817.3
+# Nachos, quesadillas & more
+MexiDips & Chips | 1 order | 1018,62.4,20.3,100.2,13.1,2.9,19.4,1189.4
+Beef Mucho Nachos | 1 order | 1121,68.7,26.1,94,12.9,6.3,32.8,2646.5
+Chicken Mucho Nachos | 1 order | 1088,62.5,23.5,94.8,12.6,6.9,38,2667.2
+Steak Mucho Nachos | 1 order | 1116,64.4,24.3,92.9,12.6,6.1,42.6,2500.2
+Cheese Quesadilla | 1 quesadilla | 795,50.2,28.4,46.8,1.8,0.9,40.4,1442.4
+Beef Quesadilla | 1 quesadilla | 905,58.5,31.6,48,2.3,1.2,47.7,1824.9
+Chicken Quesadilla | 1 quesadilla | 873,52.3,29,48.8,2.1,1.8,52.9,1845.6
+Steak Quesadilla | 1 quesadilla | 953,56.2,30.6,47,2.2,1.1,66,1796.7
+Party Quesadilla | 1 quesadilla | 398,25,14.2,23.4,0.9,0.4,20.2,721.6
+Mucho Tostada | 1 tostada | 405,26.4,11.4,25.1,4.9,2.5,18,907.7
+Party Tostada | 1 tostada | 354,22.2,9.5,27.2,5.8,1.4,12.7,653.2
+# Main dishes
+Beef Wholotta Platter | 1 platter | 2099,119.7,43,197.1,21.1,10.1,62.2,4271.8
+Chicken Wholotta Platter | 1 platter | 2066,105.2,37.1,198.4,20.4,11.2,70.9,4217.6
+Beef Taco Platter | 1 platter | 1204,66.9,24.1,119,13.7,3.8,35.2,1978.1
+Chicken Taco Platter | 1 platter | 1167,56.9,19.9,123.7,12.8,4.7,44.4,2199.2
+Beef Muchaco Platter, crispy taco | 1 platter | 1511,85.9,30.5,146,17.6,5.8,42.4,2270.5
+Beef Muchaco Platter, soft taco | 1 platter | 1523,85.2,30.1,149.5,17.1,6,43.7,2459.9
+Beef Bueno Chilada Platter | 1 platter | 1367,73.8,25.7,138.9,14.5,4.8,40.5,3047.5
+Chicken Bueno Chilada Platter | 1 platter | 1318,64.5,21.9,140.1,14.1,5.7,48.4,3078.6
+Chicken Fajita Platter | 1 platter | 1325,60.2,20.6,150,13.3,7.6,49.3,2479.8
+Steak Fajita Platter | 1 platter | 1400,65.6,22.8,144.9,13.8,5.2,61.7,2142.2
+# Sides
+Chips with Queso, small | 1 small | 435,23.4,8.5,48.2,2.2,2.1,7.5,642.5
+Chips with Queso, regular | 1 regular | 558,30.7,11.2,59.9,2.8,3.1,9.9,943.2
+Chips with Guac, small | 1 small | 482,29.7,7.9,52.5,6.9,0.7,7,207
+Chips with Guac, regular | 1 regular | 629,40.1,10.3,66.3,9.7,0.8,9.2,289.7
+Party Beans | 6 oz | 467,32.3,12.8,30.5,9.8,0.6,14.4,907.8
+Black Beans | 6 oz | 170,0,0,34,11.9,6.8,10.2,1003.6
+Mexican Rice | 6 oz | 208,4.2,0.7,38.9,1.4,1.1,4.7,757.9
+Cilantro Lime Rice | 6 oz | 100,0.1,0,23.1,0.5,0,2.1,1044.3
+Guacamole | 3 oz | 164,16.4,2.7,8.3,5.5,0.1,2.8,157.3
+Queso | 3 oz | 136,11.1,4.3,4.3,0,2.6,4.3,850.5`, { src: 'https://tacobueno.com/wp-content/uploads/2026/06/TB_2016_Nutrition_Allergen_Ingredients_v4-1.pdf' }],
+  ['tacocabana', 'Taco Cabana', ['cabana', 'tacoc'], `
+# Tacos
+Beef Soft Taco | 1 taco | 270,14,6,22,2,1,13,680
+Shredded Chicken Soft Taco | 1 taco | 240,11,5,22,1,1,13,780
+Steak Fajita Soft Taco | 1 taco | 220,9,4,21,1,0,15,790
+Chicken Fajita Soft Taco | 1 taco | 210,6,2,21,1,0,18,850
+Mixed Fajita Soft Taco | 1 taco | 220,7,3,21,1,0,16,820
+Carne Guisada Soft Taco | 1 taco | 210,8,3,20,1,0,13,660
+Bean & Cheese Soft Taco | 1 taco | 300,14,7,31,4,1,10,580
+Brisket Soft Taco | 1 taco | 250,10,4,30,0,9,9,1000
+Beef Crispy Taco | 1 taco | 230,15,6,13,3,1,11,400
+Chicken Crispy Taco | 1 taco | 210,12,4,13,1,1,12,500
+Carne Asada Street Taco | 1 taco | 90,5,2,8,0,1,7,160
+Steak Fajita Street Taco | 1 taco | 90,3,1,9,0,1,6,240
+Chicken Fajita Street Taco | 1 taco | 80,2,0,9,0,1,7,250
+Brisket Street Taco | 1 taco | 140,8,3,9,0,1,8,350
+# Main dishes
+Cheese Enchilada (no topping) | 1 enchilada | 320,24,10,14,1,1,13,310
+Beef Enchilada (no topping) | 1 enchilada | 250,18,4,15,3,2,9,360
+Chicken Enchilada (no topping) | 1 enchilada | 230,14,2,15,1,2,10,460
+Tex Mex Cheese Enchilada Cabana Bowl, refried beans | 1 bowl | 1200,69,28,99,10,8,37,2350
+Tex Mex Cheese Enchilada Cabana Bowl, black beans | 1 bowl | 1070,57,23,96,12,8,36,2350
+Beef Double Crunch Pizza | 1 pizza | 550,38,14,37,0,2,22,950
+Chicken Double Crunch Pizza | 1 pizza | 540,35,12,37,0,3,22,1040
+# Breakfast
+Chicken Ranchero & Cheese Tacos | 2 tacos | 550,21,9,46,0,3,42,2220
+Country Sausage & Egg Tacos | 2 tacos | 410,20,7,39,0,1,17,960
+# Sides
+Chips & Queso | 1 order | 440,18,5,45,12,5,10,1180
+Chips & Guacamole | 1 order | 450,27,6,47,16,5,7,770
+Guacamole | 3 oz | 110,9,1,7,4,1,1,340
+Queso | 3 oz | 110,8,5,5,0,2,5,830
+Sour Cream | 3 oz | 160,15,10,3,0,3,3,40`, { src: 'https://tacocabana.com/wp-content/uploads/2022/04/TC_Nutritional_Guide.pdf', dated: '2022-04' }],
+  ['tacocasa', 'Taco Casa', ['casa'], `
+# Tacos
+Taco | 1 taco | 210,13,7,10,1,1,14,450
+Soft Taco | 1 taco | 260,14,6,15,1,1,17,750
+Super Taco | 1 taco | 380,23,12,16,2,2,24,760
+Taco Lite | 1 taco | 470,30,17,23,2,3,26,920
+Tostada | 1 tostada | 250,14,8,22,5,1,12,650
+Super Tostada | 1 tostada | 410,24,11,27,6,3,22,1160
+# Burritos
+Bean Burrito, mild | 1 burrito | 440,17,8,55,8,1,17,1380
+Bean Burrito, spicy | 1 burrito | 440,17,8,54,7,2,17,1250
+Combination Burrito, mild | 1 burrito | 480,21,10,47,5,1,25,1610
+Combination Burrito, spicy | 1 burrito | 480,21,10,46,4,2,24,1470
+Meat Burrito, mild | 1 burrito | 520,25,11,40,2,1,32,1830
+Meat Burrito, spicy | 1 burrito | 520,25,11,39,2,2,32,1700
+Super Burrito | 1 burrito | 550,26,12,50,5,3,26,1750
+# Nachos, quesadillas & more
+Nachos | 1 order | 1070,60,19,110,7,5,21,2190
+Super Nachos | 1 order | 1380,79,29,124,11,8,37,2790
+Chilada | 1 chilada | 480,28,12,30,5,1,27,1800
+Chili Burger | 1 burger | 250,8,2.5,30,2,4,15,900
+Super Salad | 1 salad | 890,56,34,59,8,9,35,1990
+# Sides
+Frijoles | 1 order | 390,19,9,38,13,1,19,1170
+# Desserts & shakes
+Casa Delites | 1 order | 560,32,25,61,3,25,6,520
+# Drinks
+Coke, small | 1 small | 150,0,0,41,0,41,0,0
+Coke, medium | 1 medium | 210,0,0,57,0,57,0,5
+Coke, large | 1 large | 280,0,0,78,0,78,0,5
+Dr Pepper, small | 1 small | 150,0,0,41,0,41,0,55
+Dr Pepper, medium | 1 medium | 210,0,0,57,0,57,0,75
+Dr Pepper, large | 1 large | 290,0,0,78,0,78,0,100
+Pink Lemonade, small | 1 small | 160,0,0,43,0,41,0,105
+Pink Lemonade, medium | 1 medium | 220,0,0,61,0,58,0,150
+Pink Lemonade, large | 1 large | 300,0,0,82,0,78,0,200`, { src: 'https://tacocasatexas.com/nutrition' }],
+  ['texasroadhouse', 'Texas Roadhouse', ['texasroadhouse', 'txroadhouse', 'roadhouse'], `
+# Steaks
+USDA Choice Sirloin, 6 oz | 1 steak | 250,6,2.5,3,1,1,46,560
+USDA Choice Sirloin, 8 oz | 1 steak | 340,8,3,5,2,2,61,740
+USDA Choice Sirloin, 11 oz | 1 steak | 460,11,4.5,6,2,3,84,1020
+USDA Choice Sirloin, 16 oz | 1 steak | 670,16,6,9,3,4,122,1490
+Dallas Filet, 6 oz | 1 steak | 270,10,4,6,2,2,45,720
+Dallas Filet, 8 oz | 1 steak | 360,13,6,8,2,2,60,960
+Ft. Worth Ribeye, 12 oz | 1 steak | 960,72,30,12,4,2,78,1180
+Ft. Worth Ribeye, 14 oz | 1 steak | 1120,84,35,14,4,2,90,1370
+Ft. Worth Ribeye, 16 oz | 1 steak | 1280,96,40,16,5,3,103,1570
+Bone-In Ribeye | 1 steak | 1480,101,44,20,4,4,143,1720
+New York Strip, 8 oz thick cut | 1 steak | 420,22,9,_,_,2,57,660
+New York Strip, 12 oz | 1 steak | 640,33,13,1,1,3,85,980
+New York Strip, 16 oz | 1 steak | 850,44,17,2,2,3,114,1310
+Porterhouse T-Bone | 1 steak | 1040,54,24,1,2,4,139,1440
+Prime Rib, 12 oz | 1 serving | 950,72,31,3,2,2,74,1660
+Prime Rib, 14 oz | 1 serving | 1110,84,37,3,3,2,87,1810
+Prime Rib, 16 oz | 1 serving | 1260,95,42,4,3,2,99,1960
+Filet Medallions with Rice | 1 order | 760,30,10,56,5,5,74,2510
+Steak Kabob with Rice | 1 order | 920,41,11,78,4,24,58,2740
+Road Kill | 1 order | 760,56,23,10,3,4,55,1420
+6 oz Sirloin & Grilled Shrimp | 1 combo | 670,30,10,34,3,6,66,2430
+6 oz Sirloin & Ribs | 1 combo | 800,45,18,9,3,5,90,1420
+8 oz Sirloin & Ribs | 1 combo | 890,47,19,10,3,6,105,1600
+Dallas Filet & Ribs | 1 combo | 820,49,20,12,3,5,90,1580
+Grilled BBQ Chicken & Ribs | 1 combo | 890,43,17,34,4,25,91,1450
+Grilled BBQ Chicken & Sirloin | 1 combo | 590,10,3.5,31,3,23,92,1150
+# Main dishes
+Ribs, half slab | 1 half slab | 900,63,25,9,3,6,72,1400
+Ribs, full slab | 1 full slab | 1450,102,41,15,4,10,116,2260
+Chicken Critters | 1 order | 480,21,4,26,3,2,45,1190
+Country Fried Chicken | 1 order | 770,44,16,45,1,9,48,1460
+Grilled BBQ Chicken | 1 order | 300,3.5,1,19,2,15,46,450
+Herb Crusted Chicken | 1 order | 260,4,1,12,4,8,47,1210
+Smothered Chicken with Cream Gravy | 1 order | 330,12,3.5,8,3,4,48,600
+Smothered Chicken with Jack Cheese | 1 order | 430,20,8,8,3,4,55,780
+Country Fried Sirloin | 1 order | 1170,75,22,72,2,9,52,2220
+Beef Tips with Mashed Potatoes | 1 order | 960,58,19,48,6,12,61,3300
+Beef Tips with Seasoned Rice | 1 order | 1060,57,16,71,5,12,63,4400
+Grilled Pork Chop, single | 1 chop | 440,26,9,10,2,2,42,2430
+Grilled Pork Chops, double | 2 chops | 730,38,13,13,3,2,82,4060
+Pulled Pork Dinner | 1 order | 890,41,14,54,4,23,80,1130
+# Seafood
+Grilled Salmon, 5 oz | 1 fillet | 410,33,8,2,_,_,27,770
+Grilled Salmon, 8 oz | 1 fillet | 560,42,10,2,_,_,45,950
+Grilled Shrimp Dinner, 9 shrimp | 9 shrimp | 660,37,10,50,3,4,29,3880
+Grilled Shrimp Dinner, 12 shrimp | 12 shrimp | 700,38,11,50,3,4,37,4520
+Fried Catfish, 3 piece | 3 pieces | 990,82,13,35,_,_,30,1230
+Fried Catfish, 4 piece | 4 pieces | 1170,93,15,45,1,1,40,1490
+# Burgers
+All-American Cheeseburger | 1 burger | 880,55,22,48,5,11,50,1970
+Bacon Cheeseburger | 1 burger | 980,62,24,48,5,12,59,2410
+Smokehouse Burger | 1 burger | 1080,67,28,60,6,20,58,2490
+# Sandwiches & wraps
+BBQ Chicken Sandwich | 1 sandwich | 640,18,5,63,6,24,55,1310
+Mushroom Jack Chicken Sandwich | 1 sandwich | 710,30,11,48,6,11,63,1410
+Pulled Pork Sandwich | 1 sandwich | 870,40,13,62,4,22,68,1220
+# Appetizers
+Cactus Blossom (no sauce) | 1 whole blossom | 2250,135,26,236,19,36,25,5000
+Rattlesnake Bites (no sauce) | 1 order | 560,36,19,34,3,3,25,1430
+Tater Skins | 1 order | 1320,88,49,63,7,5,63,2470
+Fried Pickles (no sauce) | 1 order | 550,38,7,48,5,1,6,2580
+Cheese Fries, small | 1 small | 860,44,17,90,10,2,25,3770
+Cheese Fries, regular | 1 regular | 1240,65,25,126,14,2,38,5400
+Boneless Buffalo Wings, mild | 1 order | 860,50,12,43,5,1,58,2830
+Boneless Buffalo Wings, hot | 1 order | 760,42,11,37,12,2,60,2130
+Killer Ribs | 1 order | 910,53,18,59,8,5,49,2830
+Grilled Shrimp | 1 order | 370,19,6,29,1,4,20,1740
+Twisted Mozzarella | 1 order | 710,39,15,64,4,6,27,2610
+# Salads & soups
+House Salad (no dressing) | 1 side salad | 230,16,8,9,2,4,13,290
+Caesar Salad | 1 side salad | 440,43,8,9,2,2,6,450
+Chicken Caesar Salad | 1 salad | 1100,89,16,20,7,5,60,1070
+Chicken Critter Salad (no dressing) | 1 salad | 690,40,17,27,6,8,56,1440
+Grilled Salmon Salad (no dressing) | 1 salad | 830,55,22,19,6,9,66,1310
+Steakhouse Filet Salad | 1 salad | 1340,103,25,42,8,21,71,2870
+Texas Red Chili, no beans, cup | 1 cup | 250,15,5,13,3,4,17,800
+Texas Red Chili, no beans, bowl | 1 bowl | 500,31,13,23,5,8,33,1460
+Texas Red Chili, with beans, cup | 1 cup | 210,10,4,14,4,3,16,640
+Texas Red Chili, with beans, bowl | 1 bowl | 430,23,10,25,6,5,31,1180
+# Sides
+Fresh-Baked Bread | 1 roll | 200,8,3,28,1,4,5,200
+Baked Potato | 1 potato | 380,13,5,60,6,3,7,1950
+Sweet Potato | 1 potato | 350,9,3.5,62,10,19,6,105
+Mashed Potatoes (no gravy) | 1 side | 260,17,6,24,2,2,3,330
+Mac and Cheese | 1 side | 380,18,11,37,2,2,17,450
+Seasoned Rice | 1 side | 360,15,3.5,47,2,3,6,1430
+Seasoned Corn | 1 side | 190,9,2.5,29,3,6,5,550
+Green Beans | 1 side | 100,3.5,1,13,2,4,6,1070
+Fresh Vegetables | 1 side | 190,15,4.5,13,5,4,3,480
+Applesauce | 1 side | 110,0,0,28,3,23,0,15
+Sauteed Mushrooms | 1 side | 120,11,3,5,2,2,3,480
+Sauteed Onions | 1 side | 150,10,2,13,2,6,2,570
+# Sauces
+Ranch Dressing | 2 oz | 290,31,4.5,4,0,_,_,350
+Bleu Cheese Dressing | 2 oz | 280,30,5,4,0,_,2,400
+Italian Dressing | 2 oz | 270,24,3.5,12,0,10,0,430
+Honey Mustard Dressing | 2 oz | 320,32,4.5,11,0,8,0,280
+Barbecue Sauce | 2 oz | 80,0,0,18,0,14,0,270
+Brown Gravy (for potatoes) | 1 topping | 70,6,1,3,0,0,_,330
+Cream Gravy (for potatoes) | 1 topping | 90,7,3.5,5,0,3,2,180`, { src: 'https://www.nutritionix.com/texas-roadhouse/menu/premium', dated: '2026-12-28', note: SIDES }],
+  ['wafflehouse', 'Waffle House', ['waho'], `
+# Breakfast
+Classic Waffle | 1 waffle | 410,18,10,55,2,15,8,870
+Scrambled Eggs | 2 eggs | 180,14,4,2,0,2,12,176
+Cheese 'N Eggs | 1 order | 280,23,9,4,0,3,17,676
+T-Bone & Eggs | 1 order | 600,43,15,2,0,2,49,436
+Steak & Eggs | 1 order | 480,28,9,2,0,2,53,636
+Country Ham & Eggs | 1 order | 370,23,7,3,0,3,37,2286
+Chicken & Eggs | 1 order | 310,15,4,4,0,2,41,1106
+Sausage, Egg & Cheese Hashbrown Bowl | 1 bowl | 920,61,22,63,6,3,33,1666
+Chicken Sausage, Egg & Cheese Hashbrown Bowl | 1 bowl | 840,50,18,62,6,3,37,1856
+Bacon, Egg & Cheese Hashbrown Bowl | 1 bowl | 795,49,19,62,6,3,32,1531
+Ham, Egg & Cheese Hashbrown Bowl | 1 bowl | 800,43,16,66,6,5,41,2416
+# Sides
+Hashbrowns, regular | 1 regular | 190,7,3,29,3,0,3,240
+Hashbrowns, large | 1 large | 380,14,5,58,6,0,6,480
+Grits | 1 order | 90,3,1,16,1,0,3,300
+Bacon | 3 slices | 135,12,5,0,0,0,9,375
+Sausage | 2 patties | 260,24,8,1,0,0,10,510
+Chicken Sausage | 1 order | 180,13,4,0,0,0,14,700
+City Ham | 1 order | 100,3,1,7,0,6,14,850
+Country Ham | 1 order | 190,9,3,1,0,1,25,2110
+White Toast | 2 slices | 130,2,0,25,1,3,4,260
+Wheat Toast | 2 slices | 120,2,0,26,4,2,6,250
+Raisin Toast | 1 order | 220,3,0,42,2,16,6,280
+Texas Toast | 1 slice | 100,1,0,19,1,2,3,190
+Grilled Biscuit | 1 biscuit | 300,15,9,34,1,2,5,800`, { src: 'https://www.wafflehouse.com/wp-content/uploads/2026/05/Menu-Nutritionals-2026-05-05.pdf', dated: '2026-05-05' }],
 ];
 
 const parse = (raw: string) => {
@@ -785,14 +769,14 @@ const parse = (raw: string) => {
   for (const line of raw.trim().split('\n')) {
     if (line.startsWith('# ')) { sections.push({ name: line.slice(2), items: [] }); continue; }
     const [name, serving, nums] = line.split(' | ');
-    const [cal, fat, sat, carbs, fiber, sugar, protein, sodium] = nums.split(',').map(Number);
-    sections[sections.length - 1].items.push({ name, serving, cal, fat, sat, unsat: Math.max(0, Math.round((fat - sat) * 10) / 10), carbs, fiber, sugar, protein, sodium });
+    const [cal, fat, sat, carbs, fiber, sugar, protein, sodium] = nums.split(',').map((x) => (x === '_' ? undefined : +x));
+    sections[sections.length - 1].items.push({ name, serving, cal, fat, sat, carbs, fiber, sugar, protein, sodium });
   }
   return sections;
 };
-export const RESTAURANTS: Restaurant[] = RAW.map(([id, name, aka, raw, note]) => ({ id, name, aka, note, sections: parse(raw) }));
+export const RESTAURANTS: Restaurant[] = RAW.map(([id, name, aka, raw, info]) => ({ id, name, aka, ...info, sections: parse(raw) }));
 
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '');
-// "mcdonalds", "McDonald's" and "mcd" all find McDonald's
+// "Chili's", "chilis" and "Texas roadhouse" all find the right place
 export const findRestaurant = (s: string) => { const q = plain(s); return q ? RESTAURANTS.find((r) => plain(r.name) === q || r.aka.includes(q)) : undefined; };
 export const matchRestaurants = (s: string) => { const q = plain(s); return q ? RESTAURANTS.filter((r) => plain(r.name).includes(q) || r.aka.some((a) => a.startsWith(q))) : RESTAURANTS; };

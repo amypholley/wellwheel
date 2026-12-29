@@ -1809,5 +1809,7 @@
 "Main dishes": "メイン料理",
 "Pizza": "ピザ",
 "Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "ボウルはライス、豆、サルサ、サワークリーム、チーズ入りで計算しています。違う場合は数値を変えてください。",
-"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "ピザの数値は 1 切れ分です。数量に食べた枚数を入れてください。"
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "ピザの数値は 1 切れ分です。数量に食べた枚数を入れてください。",
+"Restaurants change their recipes, so check with them if you have allergies or a medical diet.": "レストランはレシピを変更することがあります。アレルギーや医療上の食事制限がある方は、お店に確認してください。",
+"Go slowly and stop if anything hurts. If you’re pregnant, injured, or have a health condition, check with your doctor first.": "ゆっくり行い、痛みを感じたらやめてください。妊娠中の方、けがや持病のある方は、先に医師に相談してください。"
 }

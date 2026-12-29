@@ -1,7 +1,7 @@
 'use client';
 // Physical Tracker: food, exercise, water and sleep together on one tab of the app.
 //   Food     – the food log (tools.food)
-//   Exercise – tools.walk = { unit, goal, entries: [{ id, d, type, min, steps, dist, note }] } (named "walk" from when it was walking only)
+//   Exercise – tools.walk (named "walk" from when it was walking only), drawn by Exercise.tsx
 //   Water    – tools.water = { unit, goal, log: { [date]: oz[] } }   (amounts stored in US fluid ounces)
 //   Sleep    – the Sleep Journal worksheet (tools.sleep), drawn by the worksheet engine
 import { useEffect, useState } from 'react';
@@ -11,6 +11,7 @@ import { P } from '@/lib/data';
 import { useWW } from './store';
 import { FoodPage } from './Food';
 import { EngineView } from './resources/Resources';
+import { ExerciseTracker } from './Exercise';
 
 export type PhysTab = 'food' | 'move' | 'water' | 'sleep';
 const TABS: [PhysTab, string][] = [['food', 'Food'], ['move', 'Exercise'], ['water', 'Water'], ['sleep', 'Sleep']];
@@ -18,98 +19,13 @@ export const PHYS_TAB_KEY = 'ww-phys-tab';
 const readTab = (): PhysTab => { try { const v = localStorage.getItem(PHYS_TAB_KEY); return v === 'move' || v === 'water' || v === 'sleep' ? v : v === 'walk' ? 'move' : 'food'; } catch { return 'food'; } };
 export const openPhysTab = (tab: PhysTab) => { try { localStorage.setItem(PHYS_TAB_KEY, tab); } catch {} };
 
-const n = (x: string) => { const v = parseFloat(x); return isFinite(v) && v > 0 ? v : undefined; };
-const fmt = (x: number, d = 0) => x.toLocaleString(loc(), { maximumFractionDigits: d });
-const week7 = (TODAY: Date) => Array.from({ length: 7 }, (_, i) => key(addDays(TODAY, i - 6)));
+export const n = (x: string) => { const v = parseFloat(x); return isFinite(v) && v > 0 ? v : undefined; };
+export const fmt = (x: number, d = 0) => x.toLocaleString(loc(), { maximumFractionDigits: d });
+export const week7 = (TODAY: Date) => Array.from({ length: 7 }, (_, i) => key(addDays(TODAY, i - 6)));
 const dayLetter = (d: string) => fromKey(d).toLocaleDateString(loc(), { weekday: 'narrow' });
 
-function Bars({ days, vals, max, goal, label }: { days: string[]; vals: number[]; max: number; goal?: number; label: (v: number) => string }) {
+export function Bars({ days, vals, max, goal, label }: { days: string[]; vals: number[]; max: number; goal?: number; label: (v: number) => string }) {
   return <div className="sbars wk-bars">{days.map((d, i) => <div key={d}><span style={{ height: `${Math.min(100, (vals[i] / max) * 100)}%`, background: goal && vals[i] < goal ? 'var(--gold)' : P.physical.color }} title={label(vals[i])} /><em>{vals[i] ? label(vals[i]) : ''}</em><small>{dayLetter(d)}</small></div>)}</div>;
-}
-
-/* ---------- Exercise ---------- */
-const KINDS = ['Walking', 'Running', 'Cycling', 'Swimming', 'Strength training', 'Yoga or stretching', 'Dancing', 'Sports', 'Hiking', 'Other'];
-type Move = { id: string; d: string; type?: string; min?: number; steps?: number; dist?: number; note?: string };
-type MoveData = { unit?: 'mi' | 'km'; goal?: number; entries?: Move[] };
-
-function ExerciseTracker() {
-  const { S, act, toast } = useWW();
-  const { T, TODAY } = today();
-  const data = (S.tools.walk || {}) as MoveData;
-  const unit = data.unit || 'mi', uLabel = t(unit === 'km' ? 'km' : 'miles');
-  const entries = [...(data.entries || [])].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
-  const saveData = (d: MoveData) => act.saveTool('walk', d);
-  const blank = { d: T, type: 'Walking', min: '', steps: '', dist: '', note: '' };
-  const [f, setF] = useState(blank);
-  const up = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
-  const [showAll, setShowAll] = useState(false);
-
-  const week = week7(TODAY);
-  const inWeek = entries.filter((e) => week.includes(e.d));
-  const tot = (k: 'min' | 'steps' | 'dist') => inWeek.reduce((a, e) => a + (e[k] || 0), 0);
-  const wk = { min: tot('min'), steps: tot('steps'), dist: tot('dist'), n: inWeek.length };
-  const vals = week.map((d) => entries.filter((e) => e.d === d).reduce((a, e) => a + (e.min || 0), 0));
-  const goal = data.goal || 0;
-  const showSteps = f.type === 'Walking' || f.type === 'Running' || f.type === 'Hiking';
-  const showDist = showSteps || f.type === 'Cycling' || f.type === 'Swimming';
-
-  const add = (e: React.FormEvent) => {
-    e.preventDefault();
-    const m: Move = { id: uid(), d: f.d || T, type: f.type, min: n(f.min), steps: showSteps && n(f.steps) ? Math.round(n(f.steps)!) : undefined, dist: showDist ? n(f.dist) : undefined, note: f.note.trim().slice(0, 140) || undefined };
-    if (!m.min && !m.steps && !m.dist) { toast(t('Add minutes, steps, or distance')); return; }
-    saveData({ ...data, entries: [...(data.entries || []), m] });
-    setF({ ...blank, type: f.type }); toast(t('Exercise saved'));
-  };
-  const del = (id: string) => { if (!confirm(t('Delete this entry?'))) return; saveData({ ...data, entries: (data.entries || []).filter((x) => x.id !== id) }); };
-  const line = (m: Move) => [m.min && `${fmt(m.min)} ${t('min')}`, m.steps && `${fmt(m.steps)} ${t('steps')}`, m.dist && `${fmt(m.dist, 2)} ${uLabel}`].filter(Boolean).join(' · ');
-  const shown = showAll ? entries : entries.slice(0, 10);
-
-  return (
-    <div className="stack">
-      <section className="card">
-        <h2>{t('This week')}</h2><div className="rule" />
-        <div className="wk-stats">
-          <div><b>{fmt(wk.min)}</b><span>{t('minutes')}</span></div>
-          <div><b>{wk.n}</b><span>{t('workouts')}</span></div>
-          <div><b>{fmt(wk.steps)}</b><span>{t('steps')}</span></div>
-          <div><b>{fmt(wk.dist, 1)}</b><span>{uLabel}</span></div>
-        </div>
-        {goal > 0 && <div className="wk-goal"><div className="sub">{t('Weekly goal: {m} minutes', { m: fmt(goal) })} · {Math.min(100, Math.round((wk.min / goal) * 100))}%</div><div className="wk-bar"><span style={{ width: `${Math.min(100, (wk.min / goal) * 100)}%` }} /></div></div>}
-        <Bars days={week} vals={vals} max={Math.max(...vals, 30)} label={(v) => fmt(v)} />
-        <p className="hint">{t('Minutes of exercise each day, last 7 days.')}</p>
-      </section>
-
-      <section className="card">
-        <h2>{t('Log exercise')}</h2><div className="rule" />
-        <form className="wk-form" onSubmit={add}>
-          <label>{t('Activity')}<select value={f.type} onChange={up('type')}>{KINDS.map((k) => <option key={k} value={k}>{t(k)}</option>)}</select></label>
-          <label>{t('Date')}<input type="date" value={f.d} max={T} onChange={up('d')} /></label>
-          <label>{t('Minutes')}<input type="number" min="0" step="any" inputMode="decimal" placeholder="30" value={f.min} onChange={up('min')} /></label>
-          {showSteps && <label>{t('Steps')}<input type="number" min="0" step="1" inputMode="numeric" placeholder="3000" value={f.steps} onChange={up('steps')} /></label>}
-          {showDist && <label>{t(unit === 'km' ? 'Distance (km)' : 'Distance (miles)')}<input type="number" min="0" step="any" inputMode="decimal" placeholder="1.5" value={f.dist} onChange={up('dist')} /></label>}
-          <label className="wk-note"><span>{t('Notes')} <span className="sub">{t('(optional)')}</span></span><input type="text" maxLength={140} placeholder={t('e.g. Walked the dog around the park')} value={f.note} onChange={up('note')} /></label>
-          <button className="btn primary wide" type="submit">{t('Save exercise')}</button>
-        </form>
-        <p className="hint">{t('Fill in whatever you know. Minutes are enough.')}</p>
-      </section>
-
-      <section className="card">
-        <h2>{t('My exercise')}</h2><div className="rule" />
-        {entries.length ? shown.map((m) => (
-          <div key={m.id} className="food-item"><div className="food-item-main"><b>{t(m.type || 'Walking')}</b><span className="sub"> · {fmtDate(m.d, { weekday: 'short', month: 'short', day: 'numeric', year: fromKey(m.d).getFullYear() !== TODAY.getFullYear() ? 'numeric' : undefined })} · {line(m)}</span>{m.note && <div className="sub" data-notr>{m.note}</div>}</div>
-            <button className="x" onClick={() => del(m.id)} aria-label={t('Delete')}>×</button></div>
-        )) : <p className="empty">{t('Your workouts will show up here.')}</p>}
-        {entries.length > 10 && <button className="linkish" style={{ marginTop: 8 }} onClick={() => setShowAll(!showAll)}>{showAll ? t('Show fewer') : t('Show all {n}', { n: entries.length })}</button>}
-      </section>
-
-      <details className="card fold"><summary><b>{t('Exercise settings')}</b></summary>
-        <label className="lbl" htmlFor="wk-goal">{t('Weekly goal in minutes (optional)')}</label>
-        <input id="wk-goal" type="number" min="0" step="5" inputMode="numeric" placeholder="150" defaultValue={goal || ''} onBlur={(e) => saveData({ ...data, goal: n(e.target.value) })} style={{ maxWidth: 160 }} />
-        <div className="lbl" style={{ marginTop: 12 }}>{t('Distance in')}</div>
-        <div className="seg" style={{ maxWidth: 220 }}>{(['mi', 'km'] as const).map((u) => <button key={u} aria-pressed={unit === u} onClick={() => saveData({ ...data, unit: u })}>{t(u === 'mi' ? 'Miles' : 'Kilometers')}</button>)}</div>
-      </details>
-    </div>
-  );
 }
 
 /* ---------- Water ---------- */

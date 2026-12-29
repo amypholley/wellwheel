@@ -13,7 +13,7 @@ const REASONS: Record<string, string> = {
   custom: 'Writing your own goals is part of Plus.',
   challenge: 'The 30-day challenges are part of Plus.',
   tool: 'This worksheet is part of Plus.',
-  portfolio: 'The Financial Wellness Planner is part of Plus.',
+  portfolio: 'Bills and savings are free. The full Finance planner is part of Plus.',
   couple: 'Couple connection is part of Plus. The couples plan covers both of you.',
   report: 'The monthly pillar report is part of Plus.',
 };
@@ -160,7 +160,7 @@ export function PlusStatus() {
         {p.status === 'past_due' && <p className="note">{t("Your last payment didn’t go through. Update your card to keep Plus.")}</p>}
         {p.can_manage && <button className="btn" disabled={busy} onClick={manage}>{busy ? 'Opening…' : t('Manage subscription')}</button>}
       </>) : (<>
-        <p style={{ marginTop: 0, color: 'var(--muted)' }}>{t("All 9 pillars, custom goals, the monthly pillar report, every challenge, all worksheets, and couple connection.")}</p>
+        <p style={{ marginTop: 0, color: 'var(--muted)' }}>{t("All 9 pillars, custom goals, the monthly pillar report, every challenge, all worksheets, the full Finance planner, and couple connection.")}</p>
         <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
           <button className="btn primary" onClick={() => setPlusOpen('profile')}>{t("See WellWheel Plus")}</button>
           {p.can_manage && <button className="btn" disabled={busy} onClick={manage}>{busy ? 'Opening…' : t('Billing & receipts')}</button>}

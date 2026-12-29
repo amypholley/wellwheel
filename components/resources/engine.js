@@ -49,7 +49,7 @@ export function mountResources(root, api) {
   const chk = (path, label, rr = false) => `<label class="ck"><input type="checkbox" data-b="${esc(path)}" ${rr ? 'data-rr' : ''} ${getP(path) ? 'checked' : ''}><span>${label}</span></label>`;
   const pick = (path, opts, multi = false) => `<div class="chips" role="group">${opts.map((o) => { const v = getP(path); const on = multi ? Array.isArray(v) && v.includes(o) : v === o; return `<button type="button" class="chip" data-r="pick" data-path="${esc(path)}" data-v="${esc(o)}" ${multi ? 'data-multi' : ''} aria-pressed="${on}">${esc(o)}</button>`; }).join('')}</div>`;
   const out = (name) => `<span data-o="${name}"></span>`;
-  const toolHead = (r) => { if (api.embed) return ''; const p = P[r.pillar]; const back = api.home === r.id ? '' : `<button class="linkish" data-r="back">← ${api.home ? 'Finance' : 'Resources'}</button>`; return `<header class="top"><div>${back}<div class="brand" style="margin-top:${api.home === r.id ? 0 : 10}px;color:color-mix(in srgb,${p.color} 75%,var(--ink));display:flex;align-items:center;gap:6px">${icon(r.pillar, 16)}${p.name}</div><h1>${esc(r.title)}</h1><div class="sub">${esc(r.tag || r.desc)}</div></div></header>`; };
+  const toolHead = (r) => { if (api.embed) return ''; const p = P[r.pillar]; const back = api.home === r.id ? '' : `<button class="linkish" data-r="back">← ${api.home ? 'Finance' : 'Resources'}</button>`; return `<header class="top"><div>${back}<div class="brand" style="margin-top:${api.home === r.id ? 0 : 10}px;color:color-mix(in srgb,${p.color} 75%,var(--ink));display:flex;align-items:center;gap:6px">${icon(r.pillar, 16)}${p.name}</div><h1>${esc(r.title)}</h1><div class="sub">${esc((r.id === 'money' && api.moneyLite ? 'Keep track of your bills and savings.' : r.tag) || r.desc)}</div></div></header>`; };
   const ik = (s) => s.replace(/[.]/g, '');
 
   /* ---------- 1. Intentional spending ---------- */
@@ -738,8 +738,29 @@ export function mountResources(root, api) {
       ${(oth[ck] || []).map((r0, i) => { const r = r0 || {}, P = `spending.other.${ck}.${i}`; return `<div class="item other"><div class="oth-in"><label>Other expense${inp(`${P}.label`, { ph: 'Name it' })}</label><label>${freqOf(r) !== '' ? 'Cost each time' : 'Monthly cost'}<div class="money">${inp(`${P}.cost`, { type: 'number', ph: '0' })}</div></label>${whenFields(P, r)}<label>Necessary?${needSel(`${P}.need`, r.need)}</label><button class="x" data-r="del" data-path="spending.other.${ck}" data-i="${i}" aria-label="Remove">×</button></div></div>`; }).join('')}
       </div><div class="fold-foot"><button class="btn small" data-r="add" data-path="spending.other.${ck}">+ Add other</button><label class="actual">Actually spent this month<div class="money">${inp(`spending.actual.${ck}`, { type: 'number', ph: '0' })}</div></label></div></details>`; }).join('');
   }
+  // Free accounts: just bills and savings. Uses the same saved numbers as the full planner, so nothing is lost either way.
+  function moneyLite() {
+    const bills = getP('monthly.bills') || [], c = efCalc(), log = getP('efund.log') || [];
+    return `<div class="stack money-lite">
+      <section class="card"><div class="card-head"><h2>My bills</h2><span class="sub">${out('m-bills')}</span></div>
+        <p class="sub" style="margin:0 0 10px">Add each bill, when it’s due, and how much it is. Check it off when it’s paid.</p>
+        ${bills.length ? bills.map((b, i) => `<div class="bill ${b.paid ? 'paid' : ''}"><label class="ck"><input type="checkbox" data-b="monthly.bills.${i}.paid" data-rr ${b.paid ? 'checked' : ''}><span class="sr">Paid</span></label>${inp(`monthly.bills.${i}.name`, { ph: 'Bill' })}<input type="date" data-b="monthly.bills.${i}.date" value="${esc(b.date || '')}" aria-label="Due date"><div class="money">${inp(`monthly.bills.${i}.amt`, { type: 'number', ph: '0' })}</div><button class="x" data-r="del" data-path="monthly.bills" data-i="${i}" aria-label="Remove bill">×</button></div>`).join('') : '<p class="empty">No bills added yet. Check them off as you pay them.</p>'}
+        <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn small" data-r="add" data-path="monthly.bills">+ Add a bill</button>${bills.some((b) => b.paid) ? '<button class="btn small" data-r="billsnew">Uncheck all for a new month</button>' : ''}</div></section>
+      <section class="card"><h2>My savings</h2><div class="rule"></div><div class="rows">
+        <div class="r2"><span>Current amount saved</span><div class="money">${inp('efund.cur', { type: 'number', ph: '0', rr: true })}</div></div>
+        <div class="r2"><span>Goal amount</span><div class="money">${inp('efund.goal', { type: 'number', ph: '0', rr: true })}</div></div>
+        <div class="r2 total"><span>Still needed</span><b>${money(c.need)}</b></div></div>
+        ${c.goal ? `<div class="bar" style="height:12px;margin-top:14px"><span style="width:${Math.min(100, (c.cur / c.goal) * 100)}%;background:${P.financial.color}"></span></div>` : ''}
+        <form class="payadd" data-r-form="saveadd" style="margin-top:14px"><div class="money"><input type="number" name="a" step="any" min="0" inputmode="decimal" placeholder="0" aria-label="Amount to add"></div><button class="btn small primary" type="submit">Add to savings</button></form>
+        ${log.length ? `<details class="mini" style="margin-top:10px"><summary>What I’ve added</summary><table class="duetbl" style="margin-top:6px"><tbody>${log.slice(-12).reverse().map((x) => `<tr><td>${esc(fmtDate(x.d))}</td><td class="num">${money(num(x.a))}</td></tr>`).join('')}</tbody></table></details>` : ''}</section>
+      <section class="card"><h2>More planning with Plus</h2><div class="rule"></div>
+        <ul class="checks"><li>Week-to-week and paycheck planning</li><li>Full monthly budget with a spending wheel</li><li>Debt payoff plan</li><li>Big money goals and an emergency fund plan</li><li>Net worth and past months</li><li>A shared plan with your partner</li></ul>
+        <p class="hint">Your bills and savings carry over if you upgrade.</p>
+        <button class="btn primary" data-r="moneyplus">See WellWheel Plus</button></section></div>`;
+  }
   const TOOL_MONEY = {
     render() {
+      if (api.moneyLite) { ui.joint = false; return moneyLite(); }
       if (!getP('monthly.month')) setP('monthly.month', TODAY.toLocaleDateString(loc(), { month: 'long', year: 'numeric' }));
       const d = portfolioData(), bills = getP('monthly.bills') || [], up = getP('monthly.up') || [], sugg = suggestions(d);
       const secH = (t, id) => `<h2 class="pf-h" id="${id}">${t}</h2>`;
@@ -826,6 +847,7 @@ export function mountResources(root, api) {
 </div>`;
     },
     outs() {
+      if (api.moneyLite) { const c = monthlyCalc(); return { 'm-bills': `${money(c.bt)} total · ${money(c.bu)} unpaid` }; }
       const t = spendTotals(), c = monthlyCalc();
       const o = { ...TOOL_EFUND.outs(), ...TOOL_DEBT.outs(), ...TOOL_NW.outs() };
       const html = { ...(o.__html || {}) };
@@ -897,6 +919,8 @@ export function mountResources(root, api) {
     else if (a === 'newgoal') api.newGoal && api.newGoal(b.dataset.v, ui.tool === 'money' && ui.joint);
     else if (a === 'plan') { flush(); ui.joint = b.dataset.v === 'us'; render(); window.scrollTo(0, 0); }
     else if (a === 'copyplan') { MONEY_KEYS.forEach((k) => { if (tools[k]) { jointTools[k] = JSON.parse(JSON.stringify(tools[k])); dirty.add('c:' + k); } }); flush(); render(); toast('Copied your plan into “Our plan.”'); }
+    else if (a === 'moneyplus') { flush(); api.openPlus('portfolio'); }
+    else if (a === 'billsnew') { setP('monthly.bills', (getP('monthly.bills') || []).map((x) => ({ ...x, paid: false }))); save(); rerenderKeep(); }
     else if (a === 'back') openTool(api.home || null);
     else if (a === 'pick') { const p = b.dataset.path, v = b.dataset.v; if (b.hasAttribute('data-multi')) { const arr = [...(getP(p) || [])]; const i = arr.indexOf(v); i < 0 ? arr.push(v) : arr.splice(i, 1); setP(p, arr); } else setP(p, String(getP(p)) === v ? '' : v); save(); rerenderKeep(); }
     else if (a === 'set') { setP(b.dataset.path, b.dataset.v); save(); rerenderKeep(); }
@@ -941,6 +965,10 @@ export function mountResources(root, api) {
     const f = e.target; if (!f.dataset.rForm) return; e.preventDefault();
     if (more.submit(f.dataset.rForm, root, f)) return;
     if (f.dataset.rForm === 'groc') { const inpEl = root.querySelector('#g-item'); const t = inpEl.value.trim(); if (!t) return; const g = getP('meals.groc') || []; const a = root.querySelector('#g-aisle').value; ui.lastAisle = a; g.push({ t, a, done: false }); setP('meals.groc', g); save(); rerenderKeep(); root.querySelector('#g-item')?.focus(); }
+    if (f.dataset.rForm === 'saveadd') {
+      const amt = num(f.querySelector('[name=a]').value); if (!(amt > 0)) { toast(t2('Type an amount first')); return; }
+      setP('efund.cur', String(Math.round((num(getP('efund.cur')) + amt) * 100) / 100)); setP('efund.log', [...(getP('efund.log') || []), { d: T, a: amt }]); save(); rerenderKeep(); toast(t2('Added to savings')); return;
+    }
     if (f.dataset.rForm === 'payamt') {
       const v = f.querySelector('[name=a]').value.trim(), o = { ...(getP('monthly.payOver') || {}) }, k = f.dataset.k;
       if (v === '') delete o[k]; else o[k] = Math.max(0, num(v));

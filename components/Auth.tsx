@@ -135,8 +135,11 @@ export function Auth() {
     {E}
     <ul className="auth-hl">
       <li><span aria-hidden="true">🎯</span>{t("Goals for 9 parts of life, with ready-made ideas")}</li>
-      <li><span aria-hidden="true">🙂</span>{t("Mood, food and weight trackers")}</li>
-      <li><span aria-hidden="true">📓</span>{t("Journal, gratitude and helpful worksheets")}</li>
+      <li><span aria-hidden="true">🙂</span>{t("Mood, journal and gratitude")}</li>
+      <li><span aria-hidden="true">🍎</span>{t("Food log with restaurant menus")}</li>
+      <li><span aria-hidden="true">💪</span>{t("Exercise with a timer, plus water and sleep")}</li>
+      <li><span aria-hidden="true">💵</span>{t("Bills and savings tracking")}</li>
+      <li><span aria-hidden="true">🧰</span>{t("Helpful worksheets and adventures")}</li>
       <li><span aria-hidden="true">💚</span>{t("Free to start. Your data stays private.")}</li>
     </ul>
     <button className="btn primary wide" onClick={() => go('signup')}>{t("Create an account")}</button>

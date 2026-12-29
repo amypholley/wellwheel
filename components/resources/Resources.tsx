@@ -4,8 +4,7 @@ import { useWW, savePlace } from '../store';
 import { translateTree, tmsg } from '@/lib/domT';
 import { mountResources } from './engine';
 import { Goal, today } from '@/lib/core';
-import { FREE_PORTFOLIO, FREE_TOOLS } from '@/lib/plus';
-import { PlusLock } from '../Plus';
+import { FREE_FINANCE, FREE_TOOLS } from '@/lib/plus';
 import { t } from '@/lib/i18n';
 
 // The worksheet engine (engine.js) drawn inside a React element.
@@ -13,7 +12,7 @@ import { t } from '@/lib/i18n';
 export function EngineView({ intent, home, portfolio = false, embed = false, onToolChange, openReact }:
   { intent: any; home: string | null; portfolio?: boolean; embed?: boolean; onToolChange?: (id: string | null) => void; openReact?: (id: string) => void }) {
   const { S, act, toast, setWizard, profile, isPlus, setPlusOpen } = useWW();
-  const isLocked = (id: string) => !isPlus && (id === 'money' ? !FREE_PORTFOLIO : !FREE_TOOLS.includes(id));
+  const isLocked = (id: string) => !isPlus && (id === 'money' ? !FREE_FINANCE : !FREE_TOOLS.includes(id));
   const ref = useRef<HTMLDivElement>(null);
   const latest = useRef({ S, act, toast, openReact });
   latest.current = { S, act, toast, openReact };
@@ -28,6 +27,7 @@ export function EngineView({ intent, home, portfolio = false, embed = false, onT
       persistCouple: (key: string, data: any) => L().act.saveCouple(key, data),
       onToolChange: (id: string | null) => onToolChange?.(id),
       openReact: (id: string) => L().openReact?.(id),
+      moneyLite: !isPlus, // free accounts get bills and savings; the rest of the planner is Plus
       isLocked, openPlus: (reason: string) => setPlusOpen(reason),
       toast: (msg: string) => L().toast(tmsg(msg)),
       persist: (tool: string, data: any) => L().act.saveTool(tool, data),
@@ -59,18 +59,11 @@ const openPhys = (setView: (v: any) => void, tab?: string) => { try { if (tab) l
 // Hosts the worksheets inside the React app.
 // portfolio: the Finance tab, which opens straight into the Financial Wellness Planner
 export function Resources({ portfolio = false }: { portfolio?: boolean }) {
-  const { intent, setIntent, isPlus, setView } = useWW();
-  const portfolioLocked = portfolio && !isPlus && !FREE_PORTFOLIO;
+  const { intent, setIntent, setView } = useWW();
   const [start] = useState(() => intent);
   const toPhys = !portfolio && (start?.tool === 'phys' || start?.tool === 'sleep');
   useEffect(() => { if (intent) setIntent(null); if (toPhys) { savePlace({ tool: null, y: 0 }); openPhys(setView, start?.tool === 'sleep' ? 'sleep' : undefined); } }, []);
 
-  if (portfolioLocked) return (
-    <>
-      <header className="top"><div><div className="brand">{t("Finance")}</div><h1>{t("Financial Wellness Planner")}</h1><div className="sub">{t("Your whole money picture on one page.")}</div></div></header>
-      <PlusLock reason="portfolio" title={t("Your money, all in one place")} text={t("A spending wheel by category, your monthly budget, emergency fund, debt payoff plan, net worth, money goals, and suggested next steps. With a partner, plan together in “Our plan.”")} />
-    </>
-  );
   if (toPhys) return null;
   const eIntent = portfolio ? { tool: 'money', joint: !!start?.joint } : start;
   return <EngineView key="res" intent={eIntent} home={portfolio ? 'money' : null} portfolio={portfolio}
