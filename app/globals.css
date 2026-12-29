@@ -1037,3 +1037,9 @@ nav.tabs .in{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:
 .scan-type{display:flex;gap:8px;margin-top:12px}
 .scan-type input{flex:1;min-width:0}
 .scan-msg{margin:10px 0 0;font-weight:600}
+/* Pages grouped under one tab (My pillars, Mind) */
+.seg.sub-tabs{grid-template-columns:repeat(3,1fr);margin:calc(16px + env(safe-area-inset-top)) 0 0}
+@media (max-width:699px){.seg.sub-tabs{margin-top:14px}}
+nav.tabs button{white-space:normal;line-height:1.2;text-align:center}
+.food-hide{display:grid;gap:12px}
+.food-hide .hint{margin:0}

@@ -14,7 +14,7 @@ export const FREE_PILLAR_LIMIT = 3;          // free: goals in up to 3 pillars
 export const FREE_CUSTOM_GOALS = false;      // free: preset goals only ("Write my own goal" is Plus)
 export const FREE_CHALLENGES = false;        // free: regular daily prompt; 30-day challenge prompts are Plus
 export const FREE_COUPLE = false;            // free: couple connection is Plus (a couples plan covers both)
-export const FREE_PORTFOLIO = false;         // free: the Portfolio tab / Financial Wellness Planner is Plus
+export const FREE_PORTFOLIO = false;         // free: the Finance tab / Financial Wellness Planner is Plus
 // Worksheets anyone can use; every other worksheet is Plus
 export const FREE_TOOLS = ['coping', 'selfc', 'sleep', 'phys', 'prayer', 'recovery', 'eating', 'burnout', 'rainbow'];
 
@@ -24,7 +24,7 @@ export const PLUS_PERKS = [
   'Goals in all 9 pillars, and your own custom goals',
   'Monthly pillar report: where your energy went and what to focus on next',
   'Every 30-day challenge',
-  'All interactive worksheets, including the Financial Wellness Planner and Portfolio',
+  'All interactive worksheets, including the Financial Wellness Planner',
   'Couple connection: shared goals, map, bucket list, and joint money plan',
 ];
 export const pillarsInUse = (goals: { pillar: PillarId }[]) => [...new Set(goals.map((g) => g.pillar))];

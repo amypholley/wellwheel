@@ -390,6 +390,12 @@ export function FoodPage({ embedded = false }: { embedded?: boolean } = {}) {
           <label className="food-goto"><span className="sub">{t('Go to a date')}</span><input type="date" value={day} max={T} onChange={(e) => go(e.target.value)} /></label>
           {day !== T && <button className="linkish" onClick={() => go(T)}>{t('Back to today')}</button>}</div></div></header>
       <div className="stack">
+        {/* Hiding calories hides weight too, so that box shows as on and can't be changed until calories are back */}
+        <section className="card food-hide no-print">
+          <label className="ck"><input type="checkbox" checked={!!set.hide} onChange={(e) => act.saveTool('foodSet', { ...set, hide: e.target.checked, ...(e.target.checked ? { noWeight: true } : {}) })} /><span>{t('Hide calories and nutrition numbers (just log what I eat)')}</span></label>
+          <label className="ck"><input type="checkbox" checked={!!set.hide || !!set.noWeight} disabled={!!set.hide} onChange={(e) => act.saveTool('foodSet', { ...set, noWeight: e.target.checked })} /><span>{t('Hide weight tracking')}</span></label>
+          <p className="hint">{t('Turn this on if focusing on weight or your body isn’t good for you right now. Anything you saved stays private and comes back if you turn it off.')}</p>
+        </section>
         {!set.hide && (
           <section className="card no-print">
             <div className="food-big"><b>{n0(total(list, 'cal'))}</b><span>{t('calories')}{goals.cal ? ` / ${n0(goals.cal)}` : ''}</span></div>
@@ -432,15 +438,12 @@ export function FoodPage({ embedded = false }: { embedded?: boolean } = {}) {
               <div className="row" style={{ gap: 6 }}><button className="btn small" onClick={() => again(m)}>{t('Add')}</button><button className="x" onClick={() => act.saveTool('foodMine', mine.filter((x) => x.name !== m.name))} aria-label={t('Remove')}>×</button></div></div>)}
           </details>
         )}
-        <details className="card fold no-print"><summary><b>{t('Settings')}</b></summary>
-          <label className="ck" style={{ marginTop: 10 }}><input type="checkbox" checked={!!set.hide} onChange={(e) => act.saveTool('foodSet', { ...set, hide: e.target.checked, ...(e.target.checked ? { noWeight: true } : {}) })} /><span>{t('Hide calories and nutrition numbers (just log what I eat)')}</span></label>
-          <p className="hint">{t('Helpful if counting numbers isn’t good for you right now, for example during eating disorder recovery.')}</p>
-          <label className="ck" style={{ marginTop: 10 }}><input type="checkbox" checked={!!set.noWeight} onChange={(e) => act.saveTool('foodSet', { ...set, noWeight: e.target.checked })} /><span>{t('Hide weight tracking')}</span></label>
-          <p className="hint">{t('Turn this on if focusing on weight or your body isn’t good for you right now. Anything you saved stays private and comes back if you turn it off.')}</p>
-          {!set.hide && <><div className="lbl" style={{ marginTop: 12 }}>{t('My daily targets')}</div>
+        {!set.hide && (
+          <details className="card fold no-print"><summary><b>{t('My daily targets')}</b></summary>
             <div className="food-nuts">{NUTS.map(([f, l, u]) => <label key={f}><span>{t(l)}{u && <span className="sub"> ({u})</span>}</span><input type="number" min="0" step="any" inputMode="decimal" defaultValue={set.goals?.[f] ?? ''} placeholder={goals[f] ? String(NUTS.find((x) => x[0] === f)![3] || '') : '—'} onBlur={(e) => setGoal(f, e.target.value)} /></label>)}</div>
-            <p className="hint">{t('Leave a box empty to use the standard value. Talk with a doctor or dietitian about what’s right for you.')}</p></>}
-        </details>
+            <p className="hint">{t('Leave a box empty to use the standard value. Talk with a doctor or dietitian about what’s right for you.')}</p>
+          </details>
+        )}
       </div>
     </div>
   );

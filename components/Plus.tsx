@@ -13,7 +13,7 @@ const REASONS: Record<string, string> = {
   custom: 'Writing your own goals is part of Plus.',
   challenge: 'The 30-day challenges are part of Plus.',
   tool: 'This worksheet is part of Plus.',
-  portfolio: 'The Financial Wellness Planner and Portfolio are part of Plus.',
+  portfolio: 'The Financial Wellness Planner is part of Plus.',
   couple: 'Couple connection is part of Plus. The couples plan covers both of you.',
   report: 'The monthly pillar report is part of Plus.',
 };

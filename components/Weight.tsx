@@ -78,7 +78,7 @@ export function WeightCard() {
   };
   const del = (x: WEntry) => { if (!confirm(t('Delete this check-in?'))) return; if (x.photo) deletePhoto(x.photo); save({ ...w, entries: (w.entries || []).filter((y) => y.id !== x.id) }); };
   const removePhoto = (x: WEntry) => { if (!x.photo || !confirm(t('Remove this photo?'))) return; deletePhoto(x.photo); save({ ...w, entries: (w.entries || []).map((y) => (y.id === x.id ? { ...y, photo: undefined } : y)) }); };
-  const hide = () => { if (confirm(t('Hide weight tracking? Your saved entries stay private, and you can turn it back on in Settings at the bottom of this page.'))) act.saveTool('foodSet', { ...set, noWeight: true }); };
+  const hide = () => { if (confirm(t('Hide weight tracking? Your saved entries stay private, and you can turn it back on at the top of this page.'))) act.saveTool('foodSet', { ...set, noWeight: true }); };
 
   const goalForm = (
     <form className="food-form" onSubmit={saveGoal}>

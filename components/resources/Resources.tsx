@@ -57,7 +57,7 @@ const PHYS_TAB_KEY = 'ww-phys-tab';
 const openPhys = (setView: (v: any) => void, tab?: string) => { try { if (tab) localStorage.setItem(PHYS_TAB_KEY, tab); } catch {} window.scrollTo(0, 0); setView('food'); };
 
 // Hosts the worksheets inside the React app.
-// portfolio: the Portfolio tab, which opens straight into the Financial Wellness Planner
+// portfolio: the Finance tab, which opens straight into the Financial Wellness Planner
 export function Resources({ portfolio = false }: { portfolio?: boolean }) {
   const { intent, setIntent, isPlus, setView } = useWW();
   const portfolioLocked = portfolio && !isPlus && !FREE_PORTFOLIO;
@@ -67,7 +67,7 @@ export function Resources({ portfolio = false }: { portfolio?: boolean }) {
 
   if (portfolioLocked) return (
     <>
-      <header className="top"><div><div className="brand">{t("Portfolio")}</div><h1>{t("Financial Wellness Planner")}</h1><div className="sub">{t("Your whole money picture on one page.")}</div></div></header>
+      <header className="top"><div><div className="brand">{t("Finance")}</div><h1>{t("Financial Wellness Planner")}</h1><div className="sub">{t("Your whole money picture on one page.")}</div></div></header>
       <PlusLock reason="portfolio" title={t("Your money, all in one place")} text={t("A spending wheel by category, your monthly budget, emergency fund, debt payoff plan, net worth, money goals, and suggested next steps. With a partner, plan together in “Our plan.”")} />
     </>
   );

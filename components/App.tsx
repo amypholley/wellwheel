@@ -20,17 +20,34 @@ import { t } from '@/lib/i18n';
 const TABS: [View, string, string][] = [
   ['today', 'Today', '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>'],
   ['pillars', 'My pillars', '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4.5" r="1.8"/><circle cx="12" cy="19.5" r="1.8"/><circle cx="4.5" cy="12" r="1.8"/><circle cx="19.5" cy="12" r="1.8"/><circle cx="6.7" cy="6.7" r="1.5"/><circle cx="17.3" cy="17.3" r="1.5"/><circle cx="17.3" cy="6.7" r="1.5"/><circle cx="6.7" cy="17.3" r="1.5"/>'],
-  ['goals', 'Goals', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>'],
-  ['progress', 'Progress', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
-  ['mood', 'Mood', '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/>'],
+  ['mood', 'Mind', '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/>'],
   ['food', 'Physical', '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>'],
-  ['journal', 'Journal', '<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h6M9 11h4"/>'],
-  ['grateful', 'Gratitude', '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
-  ['portfolio', 'Portfolio', '<ellipse cx="9" cy="7" rx="4.5" ry="2"/><path d="M4.5 7v4c0 1.1 2 2 4.5 2s4.5-.9 4.5-2V7"/><ellipse cx="15" cy="14" rx="4.5" ry="2"/><path d="M10.5 14v4c0 1.1 2 2 4.5 2s4.5-.9 4.5-2v-4"/>'],
+  ['portfolio', 'Finance', '<ellipse cx="9" cy="7" rx="4.5" ry="2"/><path d="M4.5 7v4c0 1.1 2 2 4.5 2s4.5-.9 4.5-2V7"/><ellipse cx="15" cy="14" rx="4.5" ry="2"/><path d="M10.5 14v4c0 1.1 2 2 4.5 2s4.5-.9 4.5-2v-4"/>'],
   ['resources', 'Resources', '<path d="M4 19V5a1 1 0 0 1 1-1h4v16H5a1 1 0 0 1-1-1zM9 4h4v16H9zM14 5.5l3.8-1 3.7 14.5-3.8 1z"/>'],
   ['adventures', 'Adventures', '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'],
   ['blog', 'Blog', '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 12h8M8 15h5"/>'],
 ];
+
+// Tabs that hold more than one page. The first page is the one the tab opens on.
+const GROUPS: [View, string][][] = [
+  [['pillars', 'My pillars'], ['goals', 'Goals'], ['progress', 'Progress']],
+  [['mood', 'Mood'], ['journal', 'Journal'], ['grateful', 'Gratitude']],
+];
+const groupOf = (v: View) => GROUPS.find((g) => g.some(([id]) => id === v));
+// The main tab a page belongs to
+const tabOf = (v: View): View => groupOf(v)?.[0][0] ?? v;
+
+function SubTabs() {
+  const { view, setView } = useWW();
+  const group = groupOf(view);
+  if (!group) return null;
+  const name = TABS.find(([id]) => id === group[0][0])![1];
+  return (
+    <nav className="seg phys-tabs sub-tabs no-print" aria-label={t(name)}>
+      {group.map(([id, label]) => <button key={id} aria-pressed={view === id} aria-current={view === id ? 'page' : undefined} onClick={() => setView(id)}>{t(label)}</button>)}
+    </nav>
+  );
+}
 
 function Toast() {
   const { toastMsg } = useWW();
@@ -47,7 +64,7 @@ const tabIcon = (d: string, size = 21) => (
 function MobileMenu() {
   const { view, setView, setProfileOpen, setFeedbackOpen } = useWW();
   const [open, setOpen] = useState(false);
-  const current = TABS.find(([id]) => id === view);
+  const current = TABS.find(([id]) => id === tabOf(view));
   useEffect(() => {
     if (!open) return;
     document.body.style.overflow = 'hidden';
@@ -73,7 +90,7 @@ function MobileMenu() {
           <button className="x" aria-label={t("Close menu")} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>×</button>
         </div>
         {TABS.map(([id, label, d]) => (
-          <button key={id} tabIndex={open ? 0 : -1} aria-current={view === id ? 'page' : undefined} onClick={() => go(() => setView(id))}>
+          <button key={id} tabIndex={open ? 0 : -1} aria-current={tabOf(view) === id ? 'page' : undefined} onClick={() => go(() => setView(id))}>
             {tabIcon(d)}<span>{t(label)}</span>
           </button>
         ))}
@@ -99,10 +116,10 @@ function Shell() {
     <>
       {mode !== 'auth' && (<>
         <MobileMenu />
-        <div className="app" key={dayKey + lang}>{screen}</div>
+        <div className="app" key={dayKey + lang}><SubTabs />{screen}</div>
         <nav className="tabs" aria-label={t("Main")}><div className="in">
           {TABS.map(([id, label, d]) => (
-            <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => setView(id)}>
+            <button key={id} aria-current={tabOf(view) === id ? 'page' : undefined} onClick={() => setView(id)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: d }} />{t(label)}
             </button>))}
         </div></nav>
