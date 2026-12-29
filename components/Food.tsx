@@ -8,12 +8,13 @@ import { addDays, fmtDate, fromKey, key, today, uid } from '@/lib/core';
 import { loc, t } from '@/lib/i18n';
 import { GUIDE, GUIDE_GROUPS, GuideFood, withFlavor, hasLabel } from '@/lib/foods';
 import { RAINBOW } from '@/lib/rainbow';
+import { BarcodeScanner, Scanned } from './Barcode';
 import { useWW } from './store';
 import { WeightCard, useWeight } from './Weight';
 
 type Nut = { cal?: number; fat?: number; sat?: number; trans?: number; unsat?: number; carbs?: number; fiber?: number; sugar?: number; protein?: number; sodium?: number };
-export type FoodEntry = Nut & { id: string; name: string; meal: string; servings: number; size?: string; at?: string };
-type Mine = Nut & { name: string; size?: string; n?: number; rb?: string };
+export type FoodEntry = Nut & { id: string; name: string; meal: string; servings: number; size?: string; at?: string; code?: string };
+type Mine = Nut & { name: string; size?: string; n?: number; rb?: string; code?: string };
 type FoodSet = { hide?: boolean; noWeight?: boolean; goals?: Partial<Record<keyof Nut, number>>; shareTo?: string };
 // [field, label, unit, standard Daily Value on a 2,000-calorie label (0 = no Daily Value), is a limit]
 const NUTS: [keyof Nut, string, string, number, boolean][] = [
@@ -70,11 +71,13 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
   const [pick, setPick] = useState<GuideFood | null>(null);
   const [sel, setSel] = useState('');
   const [flavor, setFlavor] = useState('');
+  const [scan, setScan] = useState(false);
+  const [code, setCode] = useState(edit?.code || '');
   const up = (k: string, x: string) => setV((o) => ({ ...o, [k]: x }));
   const fill = (o: Nut & { name: string; size?: string }) => setV((p) => ({ ...p, name: o.name, size: o.size || '', ...Object.fromEntries(NUTS.map(([f]) => [f, o[f] == null ? '' : String(o[f])])) }));
   // Picking a food you've logged before fills in its numbers
   const pickName = (name: string) => {
-    up('name', name);
+    up('name', name); if (code && !v.name) setCode('');
     if (pick && name !== nameOf(pick, flavor)) { setPick(null); setSel(''); }
     const m = mine.find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
     if (m) fill(m);
@@ -83,7 +86,8 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
   const pickGuide = (val: string) => {
     setSel(val);
     if (!val) { setPick(null); return; }
-    if (val.startsWith('m:')) { const m = mine[+val.slice(2)]; setPick(null); setFlavor(''); if (m) { fill(m); up('servings', '1'); } return; }
+    setCode('');
+    if (val.startsWith('m:')) { const m = mine[+val.slice(2)]; setPick(null); setFlavor(''); if (m) { fill(m); up('servings', '1'); if (m.code) setCode(m.code); } return; }
     const [c, i] = val.split(':').map(Number), f = GUIDE[c].foods[i];
     const fl = f.flavors?.[0] || ''; setFlavor(fl);
     setPick(f); fill({ name: nameOf(f, fl), size: sizeOf(f), ...guideNums(withFlavor(f, fl)) }); up('servings', '1');
@@ -91,16 +95,23 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
   // A new flavor brings that flavor's own label numbers
   const pickFlavor = (fl: string) => { if (!pick) return; setFlavor(fl); fill({ name: nameOf(pick, fl), size: sizeOf(pick), ...guideNums(withFlavor(pick, fl)) }); };
   const shown = pick ? withFlavor(pick, flavor) : null;
+  // A scanned barcode: foods scanned before come straight from My foods
+  const scanLocal = (c: string): Scanned | null => { const m = mine.find((x) => x.code === c); return m ? { ...m, code: c } : null; };
+  const onScan = (s: Scanned) => {
+    setScan(false); setPick(null); setSel(''); setFlavor(''); setCode(s.code);
+    fill(s); up('servings', '1'); setMore(true);
+    toast(s.per100 ? t('Found {x}. Numbers are per 100 g, so set your servings to match.', { x: s.name }) : t('Found {x}', { x: s.name }));
+  };
   const save = (e?: any) => {
     e?.preventDefault();
     if (!v.name.trim()) { toast(t('What did you eat?')); return; }
-    const entry: FoodEntry = { id: edit?.id || uid(), name: v.name.trim().slice(0, 80), meal: v.meal, servings: Math.max(0.1, +v.servings || 1), size: v.size.trim().slice(0, 40), at: edit?.at || new Date().toISOString(), ...Object.fromEntries(NUTS.map(([f]) => [f, numOr(v[f])])) };
+    const entry: FoodEntry = { id: edit?.id || uid(), ...(code ? { code } : {}), name: v.name.trim().slice(0, 80), meal: v.meal, servings: Math.max(0.1, +v.servings || 1), size: v.size.trim().slice(0, 40), at: edit?.at || new Date().toISOString(), ...Object.fromEntries(NUTS.map(([f]) => [f, numOr(v[f])])) };
     const l = log[day] || [];
     saveDay(day, edit ? l.map((x) => (x.id === edit.id ? entry : x)) : [...l, entry]);
     const known = mine.find((m) => m.name.toLowerCase() === entry.name.toLowerCase());
     const rb = pick?.rb || known?.rb;
     remember({ ...entry, rb }); if (!edit) tickRb(day, rb);
-    setV({ ...blank, meal: v.meal }); setPick(null); setSel(''); setFlavor(''); if (compact) setMore(false);
+    setV({ ...blank, meal: v.meal }); setCode(''); setPick(null); setSel(''); setFlavor(''); if (compact) setMore(false);
     toast(edit ? t('Food updated') : known || pick ? t('Added {x}', { x: entry.name }) : t('Added {x}. Saved to My foods for next time.', { x: entry.name }));
     onDone?.();
   };
@@ -108,6 +119,8 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
     <label key={f}><span>{t(label)}{unit && <span className="sub"> ({unit})</span>}</span><input type="number" min="0" step="any" inputMode="decimal" value={v[f] || ''} placeholder="0" onChange={(e) => up(f, e.target.value)} /></label>);
   return (
     <form className="food-form" onSubmit={save}>
+      {!edit && <button type="button" className="btn scan-btn" onClick={() => setScan(true)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg>{t('Scan a barcode')}</button>}
+      {scan && <BarcodeScanner onFound={onScan} onClose={() => setScan(false)} local={scanLocal} />}
       {!edit && (
         <label className="food-pick"><span>{t('Choose a common food')} <span className="sub">{t('(optional)')}</span></span>
           <select value={sel} onChange={(e) => pickGuide(e.target.value)}>
@@ -151,7 +164,7 @@ export function FoodQuickAdd() {
   const again = (m: Mine) => { const e = { ...m, id: uid(), meal: mealNow(), servings: 1, at: new Date().toISOString() } as FoodEntry & Mine; delete e.n; delete e.rb; saveDay(T, [...day, e]); remember({ ...e, rb: m.rb }); tickRb(T, m.rb); toast(t('Added {x}', { x: m.name })); };
   return (
     <section className="card food-quick">
-      <div className="card-head"><h2>{t('Food')}</h2><button className="linkish" onClick={() => setView('food')}>{t('Food log')} ›</button></div>
+      <div className="card-head"><h2>{t('Food')}</h2><button className="linkish" onClick={() => { try { localStorage.setItem('ww-phys-tab', 'food'); } catch {} setView('food'); }}>{t('Food log')} ›</button></div>
       {day.length > 0 && <p className="sub" style={{ margin: '0 0 8px' }}>{day.length === 1 ? t('1 item today') : t('{n} items today', { n: day.length })}{!set.hide && <> · <b>{n0(total(day, 'cal'))}</b> {t('calories')}{total(day, 'protein') > 0 && <> · {n1(total(day, 'protein'))} g {t('protein')}</>}</>}</p>}
       {mine.length > 0 && <div className="chips" style={{ marginBottom: 8 }}>{mine.slice(0, 5).map((m) => <button key={m.name} className="chip" onClick={() => again(m)} data-notr>+ {m.name}</button>)}</div>}
       <FoodForm day={T} compact />

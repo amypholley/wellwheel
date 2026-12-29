@@ -6,12 +6,11 @@ import { mountResources } from './engine';
 import { Goal, today } from '@/lib/core';
 import { FREE_PORTFOLIO, FREE_TOOLS } from '@/lib/plus';
 import { PlusLock } from '../Plus';
-import { PhysicalTracker, PhysTab } from '../Physical';
 import { t } from '@/lib/i18n';
 
 // The worksheet engine (engine.js) drawn inside a React element.
 // embed: show just the worksheet's body (no title or back link), for use inside another page.
-function EngineView({ intent, home, portfolio = false, embed = false, onToolChange, openReact }:
+export function EngineView({ intent, home, portfolio = false, embed = false, onToolChange, openReact }:
   { intent: any; home: string | null; portfolio?: boolean; embed?: boolean; onToolChange?: (id: string | null) => void; openReact?: (id: string) => void }) {
   const { S, act, toast, setWizard, profile, isPlus, setPlusOpen } = useWW();
   const isLocked = (id: string) => !isPlus && (id === 'money' ? !FREE_PORTFOLIO : !FREE_TOOLS.includes(id));
@@ -52,19 +51,19 @@ function EngineView({ intent, home, portfolio = false, embed = false, onToolChan
   return <div ref={ref} />;
 }
 
-// Tools drawn in React rather than by the engine. The Sleep Journal now lives inside the Physical Tracker.
+// The Physical Tracker (food, exercise, water, sleep) is its own tab of the app; its Resources tile, and old
+// links to the Sleep Journal, open that tab.
 const PHYS_TAB_KEY = 'ww-phys-tab';
-const savedTab = (): PhysTab => { try { const v = localStorage.getItem(PHYS_TAB_KEY); return v === 'walk' || v === 'sleep' ? v : 'food'; } catch { return 'food'; } };
+const openPhys = (setView: (v: any) => void, tab?: string) => { try { if (tab) localStorage.setItem(PHYS_TAB_KEY, tab); } catch {} window.scrollTo(0, 0); setView('food'); };
 
 // Hosts the worksheets inside the React app.
 // portfolio: the Portfolio tab, which opens straight into the Financial Wellness Planner
 export function Resources({ portfolio = false }: { portfolio?: boolean }) {
-  const { intent, setIntent, isPlus } = useWW();
+  const { intent, setIntent, isPlus, setView } = useWW();
   const portfolioLocked = portfolio && !isPlus && !FREE_PORTFOLIO;
   const [start] = useState(() => intent);
-  const [phys, setPhys] = useState<PhysTab | null>(() => (portfolio ? null : start?.tool === 'phys' ? savedTab() : start?.tool === 'sleep' ? 'sleep' : null));
-  useEffect(() => { if (intent) setIntent(null); }, []);
-  useEffect(() => { if (phys) { savePlace({ tool: 'phys', y: 0 }); try { localStorage.setItem(PHYS_TAB_KEY, phys); } catch {} } }, [phys]);
+  const toPhys = !portfolio && (start?.tool === 'phys' || start?.tool === 'sleep');
+  useEffect(() => { if (intent) setIntent(null); if (toPhys) { savePlace({ tool: null, y: 0 }); openPhys(setView, start?.tool === 'sleep' ? 'sleep' : undefined); } }, []);
 
   if (portfolioLocked) return (
     <>
@@ -72,12 +71,9 @@ export function Resources({ portfolio = false }: { portfolio?: boolean }) {
       <PlusLock reason="portfolio" title={t("Your money, all in one place")} text={t("A spending wheel by category, your monthly budget, emergency fund, debt payoff plan, net worth, money goals, and suggested next steps. With a partner, plan together in “Our plan.”")} />
     </>
   );
-  if (phys) return (
-    <PhysicalTracker tab={phys} setTab={setPhys} onBack={() => { setPhys(null); savePlace({ tool: null, y: 0 }); window.scrollTo(0, 0); }}
-      sleep={<EngineView key="sleep" intent={{ tool: 'sleep' }} home="sleep" embed />} />
-  );
-  const eIntent = portfolio ? { tool: 'money', joint: !!start?.joint } : start && start.tool !== 'phys' && start.tool !== 'sleep' ? start : null;
+  if (toPhys) return null;
+  const eIntent = portfolio ? { tool: 'money', joint: !!start?.joint } : start;
   return <EngineView key="res" intent={eIntent} home={portfolio ? 'money' : null} portfolio={portfolio}
     onToolChange={(id) => { if (!portfolio) savePlace({ tool: id, y: 0 }); }}
-    openReact={(id) => { if (id === 'phys') { setPhys(savedTab()); window.scrollTo(0, 0); } }} />;
+    openReact={(id) => { if (id === 'phys') openPhys(setView); }} />;
 }

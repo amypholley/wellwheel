@@ -842,7 +842,7 @@ export function mountResources(root, api) {
   const RES = [
     { id: 'money', pillar: 'financial', title: 'Financial Wellness Planner', desc: 'Your whole money picture on one page: budget, spending wheel, emergency fund, debt, net worth, goals, and next steps.', tag: 'Everything about your money on one page. Fill in your budget and the wheel shows where it goes.', tool: TOOL_MONEY, wide: true },
     // The Physical Tracker (food, walking, sleep) is drawn in React (components/Physical.tsx); the Sleep Journal lives inside it
-    { id: 'phys', pillar: 'physical', title: 'Physical Tracker', desc: 'Food, walking, and sleep in one place.', react: true, tool: { render: () => '' } },
+    { id: 'phys', pillar: 'physical', title: 'Physical Tracker', desc: 'Food, exercise, water, and sleep in one place.', react: true, tool: { render: () => '' } },
     { id: 'sleep', pillar: 'physical', title: 'Sleep Journal', desc: 'Log your nights, spot patterns, and build a wind-down routine.', tool: TOOL_SLEEP, hidden: true },
     { id: 'meals', pillar: 'physical', title: 'Meal & Grocery Planner', desc: 'Plan the week, build your list by aisle, and track the budget.', tool: TOOL_MEALS },
     { id: 'coping', pillar: 'mental', title: 'Coping Skills Library', desc: `${COPE_COUNT} skills you can search, filter, and save as favorites.`, tool: TOOL_COPING },
