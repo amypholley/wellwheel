@@ -49,7 +49,7 @@ const useFood = () => {
   const remember = (e: FoodEntry & { rb?: string }) => {
     const k = e.name.trim().toLowerCase(), old = mine.find((m) => m.name.toLowerCase() === k);
     const { id, meal, servings, at, ...per } = e; void id; void meal; void servings; void at;
-    const next = [{ ...per, n: (old?.n || 0) + 1 }, ...mine.filter((m) => m.name.toLowerCase() !== k)].sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, 60);
+    const next = [{ ...per, n: (old?.n || 0) + 1 }, ...mine.filter((m) => m.name.toLowerCase() !== k)].sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, 200);
     act.saveTool('foodMine', next);
   };
   const saveDay = (k: string, l: FoodEntry[]) => { const next = { ...log }; if (l.length) next[k] = l; else delete next[k]; act.saveTool('food', next); };
@@ -83,6 +83,7 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
   const pickGuide = (val: string) => {
     setSel(val);
     if (!val) { setPick(null); return; }
+    if (val.startsWith('m:')) { const m = mine[+val.slice(2)]; setPick(null); setFlavor(''); if (m) { fill(m); up('servings', '1'); } return; }
     const [c, i] = val.split(':').map(Number), f = GUIDE[c].foods[i];
     const fl = f.flavors?.[0] || ''; setFlavor(fl);
     setPick(f); fill({ name: nameOf(f, fl), size: sizeOf(f), ...guideNums(withFlavor(f, fl)) }); up('servings', '1');
@@ -96,10 +97,11 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
     const entry: FoodEntry = { id: edit?.id || uid(), name: v.name.trim().slice(0, 80), meal: v.meal, servings: Math.max(0.1, +v.servings || 1), size: v.size.trim().slice(0, 40), at: edit?.at || new Date().toISOString(), ...Object.fromEntries(NUTS.map(([f]) => [f, numOr(v[f])])) };
     const l = log[day] || [];
     saveDay(day, edit ? l.map((x) => (x.id === edit.id ? entry : x)) : [...l, entry]);
-    const rb = pick?.rb || mine.find((m) => m.name.toLowerCase() === entry.name.toLowerCase())?.rb;
+    const known = mine.find((m) => m.name.toLowerCase() === entry.name.toLowerCase());
+    const rb = pick?.rb || known?.rb;
     remember({ ...entry, rb }); if (!edit) tickRb(day, rb);
     setV({ ...blank, meal: v.meal }); setPick(null); setSel(''); setFlavor(''); if (compact) setMore(false);
-    toast(edit ? t('Food updated') : t('Added {x}', { x: entry.name }));
+    toast(edit ? t('Food updated') : known || pick ? t('Added {x}', { x: entry.name }) : t('Added {x}. Saved to My foods for next time.', { x: entry.name }));
     onDone?.();
   };
   const numField = (f: keyof Nut, label: string, unit: string) => (
@@ -110,6 +112,7 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
         <label className="food-pick"><span>{t('Choose a common food')} <span className="sub">{t('(optional)')}</span></span>
           <select value={sel} onChange={(e) => pickGuide(e.target.value)}>
             <option value="">{t('Pick from the list, or type your own below')}</option>
+            {mine.length > 0 && <optgroup label={t('My foods')}>{[...mine].map((m, i) => ({ m, i })).sort((a, b) => a.m.name.localeCompare(b.m.name)).map(({ m, i }) => <option key={'m' + m.name} value={`m:${i}`}>{m.name}</option>)}</optgroup>}
             {GUIDE.map((c, ci) => <optgroup key={c.id} label={t(c.name)}>{c.foods.map((f, fi) => <option key={f.name} value={`${ci}:${fi}`}>{t(f.name)}</option>)}</optgroup>)}
           </select></label>)}
       {pick && (
