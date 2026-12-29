@@ -1043,3 +1043,8 @@ nav.tabs .in{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:
 nav.tabs button{white-space:normal;line-height:1.2;text-align:center}
 .food-hide{display:grid;gap:12px}
 .food-hide .hint{margin:0}
+.food-out{display:grid;gap:10px;background:color-mix(in srgb,var(--plum) 6%,var(--surface));border-radius:12px;padding:12px}
+.food-out .hint{margin:0}
+.food-out>*{min-width:0}
+.food-out select{width:100%}
+.food-out .linkish{justify-self:start}

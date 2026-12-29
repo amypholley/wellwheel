@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { addDays, fmtDate, fromKey, key, today, uid } from '@/lib/core';
 import { loc, t } from '@/lib/i18n';
 import { GUIDE, GUIDE_GROUPS, GuideFood, withFlavor, hasLabel } from '@/lib/foods';
+import { findRestaurant, matchRestaurants, MenuItem } from '@/lib/restaurants';
 import { RAINBOW } from '@/lib/rainbow';
 import { BarcodeScanner, Scanned } from './Barcode';
 import { useWW } from './store';
@@ -72,19 +73,33 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
   const [sel, setSel] = useState('');
   const [flavor, setFlavor] = useState('');
   const [scan, setScan] = useState(false);
+  // Eating out: the restaurant chosen or typed, and the menu item picked there ("section:item")
+  const [out, setOut] = useState(false);
+  const [place, setPlace] = useState('');
+  const [dish, setDish] = useState('');
+  const rest = out ? findRestaurant(place) : undefined;
+  const dishOf = (val: string): MenuItem | undefined => { if (!rest || !val) return undefined; const [a, b] = val.split(':').map(Number); return rest.sections[a]?.items[b]; };
+  const picked = dishOf(dish);
+  const pickPlace = (x: string) => { setPlace(x); setDish(''); };
+  const pickDish = (val: string) => {
+    setDish(val); const m = dishOf(val); if (!m || !rest) return;
+    setPick(null); setSel(''); setFlavor(''); setCode('');
+    fill({ ...m, name: `${m.name} (${rest.name})`, size: m.serving }); up('servings', '1');
+  };
   const [code, setCode] = useState(edit?.code || '');
   const up = (k: string, x: string) => setV((o) => ({ ...o, [k]: x }));
   const fill = (o: Nut & { name: string; size?: string }) => setV((p) => ({ ...p, name: o.name, size: o.size || '', ...Object.fromEntries(NUTS.map(([f]) => [f, o[f] == null ? '' : String(o[f])])) }));
   // Picking a food you've logged before fills in its numbers
   const pickName = (name: string) => {
     up('name', name); if (code && !v.name) setCode('');
+    if (picked && rest && name !== `${picked.name} (${rest.name})`) setDish('');
     if (pick && name !== nameOf(pick, flavor)) { setPick(null); setSel(''); }
     const m = mine.find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
     if (m) fill(m);
   };
   // Picking from the list of common foods fills in its approximate numbers
   const pickGuide = (val: string) => {
-    setSel(val);
+    setSel(val); setDish('');
     if (!val) { setPick(null); return; }
     setCode('');
     if (val.startsWith('m:')) { const m = mine[+val.slice(2)]; setPick(null); setFlavor(''); if (m) { fill(m); up('servings', '1'); if (m.code) setCode(m.code); } return; }
@@ -98,20 +113,23 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
   // A scanned barcode: foods scanned before come straight from My foods
   const scanLocal = (c: string): Scanned | null => { const m = mine.find((x) => x.code === c); return m ? { ...m, code: c } : null; };
   const onScan = (s: Scanned) => {
-    setScan(false); setPick(null); setSel(''); setFlavor(''); setCode(s.code);
+    setScan(false); setDish(''); setPick(null); setSel(''); setFlavor(''); setCode(s.code);
     fill(s); up('servings', '1'); setMore(true);
     toast(s.per100 ? t('Found {x}. Numbers are per 100 g, so set your servings to match.', { x: s.name }) : t('Found {x}', { x: s.name }));
   };
   const save = (e?: any) => {
     e?.preventDefault();
     if (!v.name.trim()) { toast(t('What did you eat?')); return; }
-    const entry: FoodEntry = { id: edit?.id || uid(), ...(code ? { code } : {}), name: v.name.trim().slice(0, 80), meal: v.meal, servings: Math.max(0.1, +v.servings || 1), size: v.size.trim().slice(0, 40), at: edit?.at || new Date().toISOString(), ...Object.fromEntries(NUTS.map(([f]) => [f, numOr(v[f])])) };
+    // At a restaurant we don't have a menu for, keep its name with the food
+    const at = out && !edit && !picked ? (rest?.name || place.trim()) : '';
+    const name = at && !v.name.toLowerCase().includes(at.toLowerCase()) ? `${v.name.trim()} (${at})` : v.name.trim();
+    const entry: FoodEntry = { id: edit?.id || uid(), ...(code ? { code } : {}), name: name.slice(0, 80), meal: v.meal, servings: Math.max(0.1, +v.servings || 1), size: v.size.trim().slice(0, 40), at: edit?.at || new Date().toISOString(), ...Object.fromEntries(NUTS.map(([f]) => [f, numOr(v[f])])) };
     const l = log[day] || [];
     saveDay(day, edit ? l.map((x) => (x.id === edit.id ? entry : x)) : [...l, entry]);
     const known = mine.find((m) => m.name.toLowerCase() === entry.name.toLowerCase());
     const rb = pick?.rb || known?.rb;
     remember({ ...entry, rb }); if (!edit) tickRb(day, rb);
-    setV({ ...blank, meal: v.meal }); setCode(''); setPick(null); setSel(''); setFlavor(''); if (compact) setMore(false);
+    setV({ ...blank, meal: v.meal }); setCode(''); setPick(null); setSel(''); setFlavor(''); setDish(''); if (compact) setMore(false);
     toast(edit ? t('Food updated') : known || pick ? t('Added {x}', { x: entry.name }) : t('Added {x}. Saved to My foods for next time.', { x: entry.name }));
     onDone?.();
   };
@@ -121,7 +139,25 @@ function FoodForm({ day, edit, onDone, compact }: { day: string; edit?: FoodEntr
     <form className="food-form" onSubmit={save}>
       {!edit && <button type="button" className="btn scan-btn" onClick={() => setScan(true)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg>{t('Scan a barcode')}</button>}
       {scan && <BarcodeScanner onFound={onScan} onClose={() => setScan(false)} local={scanLocal} />}
-      {!edit && (
+      {!edit && <button type="button" className="btn scan-btn" aria-expanded={out} onClick={() => { setOut(!out); setDish(''); }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 1-5 0V3M4.5 3v18M17 21v-7h-3V8c0-3 1.5-5 3-5z"/></svg>{out ? t('Hide restaurants') : t('Eating out? Choose a restaurant')}</button>}
+      {!edit && out && (
+        <div className="food-out">
+          <label>{t('Restaurant')}<input type="text" maxLength={40} value={place} autoComplete="off" placeholder={t('Tap one below, or type it in')} onChange={(e) => pickPlace(e.target.value)} /></label>
+          {!rest && <div className="chips" data-notr>{matchRestaurants(place).map((r) => <button type="button" key={r.id} className="chip" onClick={() => pickPlace(r.name)}>{r.name}</button>)}</div>}
+          {!rest && place.trim() && !matchRestaurants(place).length && <p className="hint">{t('We don’t have this menu yet. Type what you ate below, and we’ll save it with the restaurant’s name.')}</p>}
+          {rest && <>
+            <label>{t('Menu')}<select value={dish} onChange={(e) => pickDish(e.target.value)}>
+              <option value="">{t('Choose what you had')}</option>
+              {rest.sections.map((s, a) => <optgroup key={s.name} label={t(s.name)}>{s.items.map((m, b) => <option key={m.name} value={`${a}:${b}`}>{m.name}</option>)}</optgroup>)}
+            </select></label>
+            {rest.note && <p className="hint">{t(rest.note)}</p>}
+            {picked && <div className="food-info"><b data-notr>{picked.name}</b> · <span data-notr>{picked.serving}</span>
+              {!set.hide && <><div>{n0(picked.cal)} {t('calories')} · <b>{n1(picked.protein)} g</b> {t('protein')} · <b>{n1(picked.sugar)} g</b> {t('sugar')} · {n1(picked.fiber)} g {t('fiber')}</div>
+                <div className="sub">{t('Approximate, for a standard order. Sizes, extras, and recipes change the numbers, so check with the restaurant if you need them exact.')}</div></>}</div>}
+            <button type="button" className="linkish" onClick={() => pickPlace('')}>{t('Choose a different restaurant')}</button>
+          </>}
+        </div>)}
+      {!edit && !out && (
         <label className="food-pick"><span>{t('Choose a common food')} <span className="sub">{t('(optional)')}</span></span>
           <select value={sel} onChange={(e) => pickGuide(e.target.value)}>
             <option value="">{t('Pick from the list, or type your own below')}</option>
