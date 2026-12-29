@@ -1805,5 +1805,9 @@
 "Sides": "サイドメニュー",
 "Salads & soups": "サラダとスープ",
 "Desserts & shakes": "デザートとシェイク",
-"Sauces": "ソース"
+"Sauces": "ソース",
+"Main dishes": "メイン料理",
+"Pizza": "ピザ",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "ボウルはライス、豆、サルサ、サワークリーム、チーズ入りで計算しています。違う場合は数値を変えてください。",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "ピザの数値は 1 切れ分です。数量に食べた枚数を入れてください。"
 }

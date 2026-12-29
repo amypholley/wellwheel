@@ -1805,5 +1805,9 @@
 "Sides": "Гарниры",
 "Salads & soups": "Салаты и супы",
 "Desserts & shakes": "Десерты и коктейли",
-"Sauces": "Соусы"
+"Sauces": "Соусы",
+"Main dishes": "Основные блюда",
+"Pizza": "Пицца",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "Боулы посчитаны с рисом, фасолью, сальсой, сметаной и сыром. Измените цифры, если состав был другим.",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "Цифры для пиццы указаны на 1 кусок. В порциях укажите, сколько кусков вы съели."
 }

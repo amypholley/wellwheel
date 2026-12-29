@@ -1805,5 +1805,9 @@
 "Sides": "Dodatki",
 "Salads & soups": "Sałatki i zupy",
 "Desserts & shakes": "Desery i shaki",
-"Sauces": "Sosy"
+"Sauces": "Sosy",
+"Main dishes": "Dania główne",
+"Pizza": "Pizza",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "Miski są liczone z ryżem, fasolą, salsą, kwaśną śmietaną i serem. Zmień liczby, jeśli skład był inny.",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "Wartości pizzy dotyczą 1 kawałka. W porcjach ustaw liczbę zjedzonych kawałków."
 }

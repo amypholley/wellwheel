@@ -1805,5 +1805,9 @@
 "Sides": "الأطباق الجانبية",
 "Salads & soups": "السلطات والشوربات",
 "Desserts & shakes": "الحلويات والميلك شيك",
-"Sauces": "الصلصات"
+"Sauces": "الصلصات",
+"Main dishes": "الأطباق الرئيسية",
+"Pizza": "البيتزا",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "تُحسب الأطباق مع الأرز والفاصوليا والصلصة والكريمة الحامضة والجبن. غيّر الأرقام إذا كان طبقك مختلفًا.",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "أرقام البيتزا لشريحة واحدة. اكتب في الحصص عدد الشرائح التي أكلتها."
 }

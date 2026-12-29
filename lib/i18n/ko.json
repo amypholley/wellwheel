@@ -1805,5 +1805,9 @@
 "Sides": "사이드",
 "Salads & soups": "샐러드와 수프",
 "Desserts & shakes": "디저트와 셰이크",
-"Sauces": "소스"
+"Sauces": "소스",
+"Main dishes": "메인 요리",
+"Pizza": "피자",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "볼은 밥, 콩, 살사, 사워크림, 치즈를 포함해 계산했어요. 다르게 드셨다면 수치를 바꾸세요.",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "피자 수치는 1조각 기준이에요. 분량을 드신 조각 수로 설정하세요."
 }

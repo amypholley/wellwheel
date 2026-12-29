@@ -1805,5 +1805,9 @@
 "Sides": "Acompañamientos",
 "Salads & soups": "Ensaladas y sopas",
 "Desserts & shakes": "Postres y batidos",
-"Sauces": "Salsas"
+"Sauces": "Salsas",
+"Main dishes": "Platos principales",
+"Pizza": "Pizza",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "Los bowls incluyen arroz, frijoles, salsa, crema agria y queso. Cambia los números si el tuyo fue diferente.",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "Los números de la pizza son por 1 rebanada. Pon en porciones cuántas rebanadas comiste."
 }

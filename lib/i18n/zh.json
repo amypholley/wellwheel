@@ -1805,5 +1805,9 @@
 "Sides": "配餐",
 "Salads & soups": "沙拉和汤",
 "Desserts & shakes": "甜点和奶昔",
-"Sauces": "酱料"
+"Sauces": "酱料",
+"Main dishes": "主菜",
+"Pizza": "披萨",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "碗餐按含米饭、豆子、莎莎酱、酸奶油和奶酪计算。如果你的不同，请修改数值。",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "披萨数值按 1 片计算。请把份数设为你吃的片数。"
 }

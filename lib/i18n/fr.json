@@ -1805,5 +1805,9 @@
 "Sides": "Accompagnements",
 "Salads & soups": "Salades et soupes",
 "Desserts & shakes": "Desserts et milk-shakes",
-"Sauces": "Sauces"
+"Sauces": "Sauces",
+"Main dishes": "Plats principaux",
+"Pizza": "Pizza",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "Les bols comptent riz, haricots, salsa, crème aigre et fromage. Change les chiffres si le tien était différent.",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "Les chiffres de la pizza sont pour 1 part. Mets dans portions le nombre de parts que tu as mangées."
 }

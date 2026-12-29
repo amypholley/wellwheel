@@ -1805,5 +1805,9 @@
 "Sides": "साइड डिश",
 "Salads & soups": "सलाद और सूप",
 "Desserts & shakes": "मिठाइयाँ और शेक",
-"Sauces": "सॉस"
+"Sauces": "सॉस",
+"Main dishes": "मुख्य व्यंजन",
+"Pizza": "पिज़्ज़ा",
+"Bowls are counted with rice, beans, salsa, sour cream, and cheese. Change the numbers if yours was different.": "बाउल में चावल, बीन्स, साल्सा, सावर क्रीम और चीज़ गिने गए हैं। आपका अलग था तो संख्याएँ बदलें।",
+"Pizza numbers are for 1 slice. Set servings to how many slices you had.": "पिज़्ज़ा की संख्याएँ 1 स्लाइस की हैं। सर्विंग में लिखें कि आपने कितनी स्लाइस खाईं।"
 }
