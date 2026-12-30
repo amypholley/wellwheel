@@ -11,7 +11,7 @@ import { t } from '@/lib/i18n';
 // embed: show just the worksheet's body (no title or back link), for use inside another page.
 export function EngineView({ intent, home, portfolio = false, embed = false, onToolChange, openReact }:
   { intent: any; home: string | null; portfolio?: boolean; embed?: boolean; onToolChange?: (id: string | null) => void; openReact?: (id: string) => void }) {
-  const { S, act, toast, setWizard, profile, isPlus, setPlusOpen } = useWW();
+  const { S, act, toast, setWizard, profile, isPlus, setPlusOpen, mode, setAuthOpen } = useWW();
   const isLocked = (id: string) => !isPlus && (id === 'money' ? !FREE_FINANCE : !FREE_TOOLS.includes(id));
   const ref = useRef<HTMLDivElement>(null);
   const latest = useRef({ S, act, toast, openReact });
@@ -22,6 +22,8 @@ export function EngineView({ intent, home, portfolio = false, embed = false, onT
     const L = () => latest.current;
     const m = mountResources(ref.current!, {
       tools: L().S.tools, embed,
+      // Guests aren't saved: the save bar asks them to sign in
+      guest: mode === 'guest', signIn: () => setAuthOpen('login'),
       intent, home, couple: L().S.couple, coupleData: L().S.coupleData, myName: (profile?.display_name || 'You').split(' ')[0],
       partnerName: () => L().S.couple?.partner_name || '',
       persistCouple: (key: string, data: any) => L().act.saveCouple(key, data),

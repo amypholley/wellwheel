@@ -29,12 +29,16 @@ export function mountResources(root, api) {
   const fmtDate = (k, o) => (k ? fmtD(k, o) : '');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id, size = 22) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id]}</svg>`;
-  const toast = (m) => api.toast(m);
+  // A guest's work isn't saved: don't tell them it was
+  const toast = (m) => api.toast(api.guest && /^Saved\b|^Updated\b|saved$/i.test(m) ? 'Sign in to save your work' : m);
   const t2 = (m) => tdom(m) || m;
   const partnerName = () => api.partnerName ? api.partnerName() : '';
 
   /* ---------- saving ---------- */
-  const setSaveState = (txt, cls) => { const el = root.querySelector('[data-savestate]'); if (el) { el.textContent = txt; el.className = 'savestate ' + (cls || ''); } };
+  // Guests are looking around: nothing is saved, so the save bar asks them to sign in instead
+  const guest = !!api.guest;
+  const GUEST_SAVE = 'Sign in to save your work. Nothing is saved while you’re looking around.';
+  const setSaveState = (txt, cls) => { if (guest) return; const el = root.querySelector('[data-savestate]'); if (el) { el.textContent = txt; el.className = 'savestate ' + (cls || ''); } };
   const flush = () => { clearTimeout(timer); timer = null; dirty.forEach((k) => { if (k.startsWith('c:')) { const j = k.slice(2); if (jointTools[j] !== undefined) api.persistCouple(j, jointTools[j]); } else if (tools[k] !== undefined) api.persist(k, tools[k]); }); const had = dirty.size; dirty.clear(); if (had) setSaveState('✓ All changes saved', 'ok'); };
   const curKey = () => { const k = ui.tool === 'money' ? null : ui.tool ? STORE_KEY[ui.tool] || ui.tool : null; return k && rootFor(k) === jointTools ? 'c:' + k : k; };
   const save = () => { const k = curKey(); if (k) dirty.add(k); setSaveState('Saving…'); clearTimeout(timer); timer = setTimeout(flush, 800); };
@@ -327,7 +331,7 @@ export function mountResources(root, api) {
     <section class="card"><h2>Possible obstacles</h2><div class="rule"></div>${['What could slow me down?', 'How can I prepare for it?', 'What will I do if I miss a savings deposit?', 'Who can support or encourage me?'].map((q, i) => `<label class="lbl" style="margin-top:8px">${q}</label>${area(`efund.obs.${i}`, '', 2)}`).join('')}</section>
     <section class="card"><h2>Reflection</h2><div class="rule"></div>${area('efund.refl', 'How do I feel about my progress?', 4)}</section></div>`;
     },
-    outs() { const c = efCalc(), ess = num(getP('efund.ess')), mo = num(getP('efund.mo')) || 3; return { 'ef-long': ess ? money(ess * mo) : '$0', 'ef-need': money(c.need), 'ef-per': c.per ? money(Math.ceil(c.per)) : (c.need ? 'Pick a target date' : 'Goal reached!') }; },
+    outs() { const c = efCalc(), ess = num(getP('efund.ess')), mo = num(getP('efund.mo')) || 3; return { 'ef-long': ess ? money(ess * mo) : '$0', 'ef-need': money(c.need), 'ef-per': !c.goal ? 'Set a goal amount first' : c.per ? money(Math.ceil(c.per)) : (c.need ? 'Pick a target date' : 'Goal reached!') }; },
   };
 
   /* ---------- 4. Debt payoff ---------- */
@@ -880,11 +884,11 @@ export function mountResources(root, api) {
   function renderResources() {
     if (ui.tool) {
       const r = RES.find((x) => x.id === ui.tool);
-      const bar = r.noSave ? '' : `<div class="savebar"><span class="savestate ${dirty.size ? '' : 'ok'}" data-savestate>${dirty.size ? 'Saving…' : '✓ All changes saved'}</span><button class="btn primary small" data-r="savenow">Save</button></div>`;
+      const bar = r.noSave ? '' : guest ? `<div class="savebar"><span class="savestate warn" data-savestate>${GUEST_SAVE}</span><button class="btn primary small" data-r="signin">Sign in</button></div>` : `<div class="savebar"><span class="savestate ${dirty.size ? '' : 'ok'}" data-savestate>${dirty.size ? 'Saving…' : '✓ All changes saved'}</span><button class="btn primary small" data-r="savenow">Save</button></div>`;
       return toolHead(r) + bar + r.tool.render();
     }
     const groups = [['financial', 'Money'], ['physical', 'Body'], ['mental', 'Mind & coping'], ['emotional', 'Heart & stress'], ['relationships', 'Relationships'], ['spiritual', 'Spirit'], ['intellectual', 'Learning & growth'], ['environmental', 'Home & surroundings'], ['purpose', 'Purpose & vision']];
-    return `<header class="top"><div><div class="brand">Resources</div><h1>Tools & worksheets</h1><div class="sub">Interactive versions of The Holistic Ecosystem workbooks. Everything you type is saved.</div></div></header>
+    return `<header class="top"><div><div class="brand">Resources</div><h1>Tools & worksheets</h1><div class="sub">Interactive versions of The Holistic Ecosystem workbooks. ${guest ? 'Sign in to save what you type.' : 'Everything you type is saved.'}</div></div></header>
   <div class="stack">${groups.map(([pid, lbl]) => { const rs = RES.filter((r) => r.pillar === pid && !r.hidden); return `<section><div class="sec-l">${lbl}</div><div class="rgrid">${rs.map((r) => { const p = P[r.pillar]; const lock = api.isLocked && api.isLocked(r.id); return `<button class="tile rtile ${r.wide ? 'wide' : ''}" style="--c:${p.color}" data-r="opentool" data-v="${r.id}"><span class="ico">${icon(r.pillar)}</span><b>${esc(r.title)}${lock ? ' <span class="badge" style="vertical-align:2px">Plus</span>' : ''}</b><small>${esc(r.desc)}</small></button>`; }).join('')}</div>${pid === 'mental' ? `<div style="margin-top:12px">${hotlinesHTML(esc)}</div>` : ''}</section>`; }).join('')}
   ${!SOON.length ? '' : `<section><div class="sec-l">Coming soon</div><div class="chips">${SOON.map(([pid, t]) => `<span class="chip static soon" style="--c:${P[pid].color}"><span style="color:${P[pid].color};display:inline-flex;vertical-align:-3px;margin-right:4px">${icon(pid, 14)}</span>${t}</span>`).join('')}</div></section>`}</div>`;
   }
@@ -895,7 +899,7 @@ export function mountResources(root, api) {
     if (o.__html) Object.entries(o.__html).forEach(([k, v]) => root.querySelectorAll(`[data-oh="${k}"]`).forEach((e) => { if (!e.contains(document.activeElement)) e.innerHTML = v; }));
     if (r.tool.after) r.tool.after(root);
   }
-  function render() { root.innerHTML = renderResources(); updateOuts(); addSectionSaves(root, 'b', ['data-r', 'savenow']); }
+  function render() { root.innerHTML = renderResources(); updateOuts(); addSectionSaves(root, 'b', ['data-r', 'savenow'], guest); }
   function rerenderKeep() { const y = window.scrollY; render(); window.scrollTo(0, y); }
   const openTool = (id) => { flush(); ui.tool = id; render(); window.scrollTo(0, 0); api.onToolChange && api.onToolChange(id); };
 
@@ -915,6 +919,8 @@ export function mountResources(root, api) {
     if (more.click(a, b)) return;
     if (a === 'opentool') { if ((RES.find((r) => r.id === b.dataset.v) || {}).react) { flush(); api.openReact && api.openReact(b.dataset.v); return; } if (api.isLocked && api.isLocked(b.dataset.v)) { api.openPlus(b.dataset.v === 'money' ? 'portfolio' : 'tool'); return; } openTool(b.dataset.v); }
     else if (a === 'jump') { const el = root.querySelector('#' + b.dataset.v); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (a === 'signin') { api.signIn && api.signIn(); }
+    else if (a === 'savenow' && guest) { toast('Sign in to save your work'); api.signIn && api.signIn(); }
     else if (a === 'savenow') { const k = curKey(); if (k) dirty.add(k); flush(); setSaveState('✓ All changes saved', 'ok'); toast('Saved'); }
     else if (a === 'newgoal') api.newGoal && api.newGoal(b.dataset.v, ui.tool === 'money' && ui.joint);
     else if (a === 'plan') { flush(); ui.joint = b.dataset.v === 'us'; render(); window.scrollTo(0, 0); }

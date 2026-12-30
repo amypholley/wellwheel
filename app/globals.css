@@ -1069,3 +1069,5 @@ nav.tabs button{white-space:normal;line-height:1.2;text-align:center}
 /* Menus we haven't compared with the restaurant's own guide yet */
 .unchecked{display:inline-block;font-size:.78rem;line-height:1.35;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink2,var(--muted));background:var(--card2,transparent)}
 .out-group+.out-group{margin-top:10px}.out-group>.unchecked{margin-bottom:6px}
+.savestate.warn{color:var(--ink);font-weight:600}
+.savebar .savestate.warn{flex:1;min-width:0;line-height:1.35}
