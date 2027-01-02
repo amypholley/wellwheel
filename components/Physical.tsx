@@ -4,6 +4,7 @@
 //   Exercise – tools.walk (named "walk" from when it was walking only), drawn by Exercise.tsx
 //   Water    – tools.water = { unit, goal, log: { [date]: oz[] } }   (amounts stored in US fluid ounces)
 //   Sleep    – the Sleep Journal worksheet (tools.sleep), drawn by the worksheet engine
+import { CyclePage } from './Cycle';
 import { useEffect, useState } from 'react';
 import { addDays, fmtDate, fromKey, key, today, uid } from '@/lib/core';
 import { loc, t } from '@/lib/i18n';
@@ -13,10 +14,10 @@ import { FoodPage } from './Food';
 import { EngineView } from './resources/Resources';
 import { ExerciseTracker } from './Exercise';
 
-export type PhysTab = 'food' | 'move' | 'water' | 'sleep';
-const TABS: [PhysTab, string][] = [['food', 'Food'], ['move', 'Exercise'], ['water', 'Water'], ['sleep', 'Sleep']];
+export type PhysTab = 'food' | 'move' | 'water' | 'sleep' | 'cycle';
+const TABS: [PhysTab, string][] = [['food', 'Food'], ['move', 'Exercise'], ['water', 'Water'], ['sleep', 'Sleep'], ['cycle', 'Cycle']];
 export const PHYS_TAB_KEY = 'ww-phys-tab';
-const readTab = (): PhysTab => { try { const v = localStorage.getItem(PHYS_TAB_KEY); return v === 'move' || v === 'water' || v === 'sleep' ? v : v === 'walk' ? 'move' : 'food'; } catch { return 'food'; } };
+const readTab = (): PhysTab => { try { const v = localStorage.getItem(PHYS_TAB_KEY); return v === 'move' || v === 'water' || v === 'sleep' || v === 'cycle' ? v : v === 'walk' ? 'move' : 'food'; } catch { return 'food'; } };
 export const openPhysTab = (tab: PhysTab) => { try { localStorage.setItem(PHYS_TAB_KEY, tab); } catch {} };
 
 export const n = (x: string) => { const v = parseFloat(x); return isFinite(v) && v > 0 ? v : undefined; };
@@ -112,7 +113,7 @@ export function PhysicalPage() {
       <div className="seg phys-tabs no-print" role="tablist" aria-label={t('Physical Tracker')}>
         {TABS.map(([id, l]) => <button key={id} role="tab" aria-selected={tab === id} aria-pressed={tab === id} onClick={() => go(id)}>{t(l)}</button>)}
       </div>
-      {tab === 'food' ? <FoodPage embedded /> : tab === 'move' ? <ExerciseTracker /> : tab === 'water' ? <WaterTracker /> : <EngineView key="sleep" intent={{ tool: 'sleep' }} home="sleep" embed />}
+      {tab === 'food' ? <FoodPage embedded /> : tab === 'move' ? <ExerciseTracker /> : tab === 'water' ? <WaterTracker /> : tab === 'cycle' ? <CyclePage /> : <EngineView key="sleep" intent={{ tool: 'sleep' }} home="sleep" embed />}
     </>
   );
 }

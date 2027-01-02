@@ -223,6 +223,11 @@ function useStoreValue() {
       setS((s) => ({ ...s, tools: { ...s.tools, [tool]: data } }));
       persist(() => db.saveTool(tool, data));
     },
+    // Remove a tool's saved row completely (used for "delete all my period data")
+    deleteTool(tool: string) {
+      setS((s) => { const tools = { ...s.tools }; delete tools[tool]; return { ...s, tools }; });
+      persist(() => db.deleteTool(tool));
+    },
     removeExamples() {
       setS((s) => {
         const goals = s.goals.filter((g) => !g.example);

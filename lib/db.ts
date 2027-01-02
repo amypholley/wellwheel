@@ -103,6 +103,7 @@ export const db = {
   async saveTool(tool: string, data: any) {
     check(await supabase!.from('tool_data').upsert({ user_id: currentUserId, tool: storedName(tool), data: data ?? {}, updated_at: new Date().toISOString() }, { onConflict: 'user_id,tool' }));
   },
+  async deleteTool(tool: string) { check(await supabase!.from('tool_data').delete().eq('user_id', currentUserId).eq('tool', storedName(tool))); },
   async shareGoal(id: string, coupleId: string | null) { check(await supabase!.from('goals').update({ couple_id: coupleId }).eq('id', id)); },
   async saveCouple(coupleId: string, key: string, data: any) {
     check(await supabase!.from('couple_data').upsert({ couple_id: coupleId, key, data: data ?? {}, updated_by: currentUserId, updated_at: new Date().toISOString() }, { onConflict: 'couple_id,key' }));

@@ -33,6 +33,8 @@ export default function Privacy() {
         <h3 className="h3">Receipts</h3>
         <p>If you add receipts in Finance, we save what you review and save: the store, date, items, prices, categories, totals, and any note. Card and account numbers are hidden so only the last 4 digits are kept. WellWheel never connects to your bank.</p>
         <p>If you choose to have a receipt read for you (from a photo, PDF, or email), it is sent to Anthropic’s Claude AI service to be read, and the result comes back to you to check before anything is saved. We don’t keep the photo, PDF, or email. Anthropic doesn’t keep it after reading it, except when it’s flagged for misuse or the law requires it, and it isn’t used to train AI. You can always type a receipt in instead, and you can delete any receipt, or all of them, at any time.</p>
+        <h3 className="h3">Period tracker</h3>
+        <p>The period tracker is optional and off unless you turn it on. If you use it, we save the dates, flow, symptoms, mood, cravings, and notes you enter. This information is only visible to you. It is never shared with anyone, including a partner you’ve connected with, never used for advertising, and never included in emails or notifications. Comparing your cycle with your spending and mood is a separate choice that is also off unless you turn it on, and it happens inside the app using only your own data. You can download all of your period data or delete all of it at any time from the tracker. Estimated dates are estimates only, not medical advice or birth control.</p>
         <h3 className="h3">Information collected automatically</h3>
         <ul>
           <li>Your device keeps you logged in using standard browser storage.</li>
