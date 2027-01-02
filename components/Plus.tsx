@@ -16,6 +16,8 @@ const REASONS: Record<string, string> = {
   portfolio: 'Bills and savings are free. The full Finance planner is part of Plus.',
   couple: 'Couple connection is part of Plus. The couples plan covers both of you.',
   report: 'The monthly pillar report is part of Plus.',
+  plans: 'Payment plans are part of Plus. Savings goals are free.',
+  hysa: 'The high-yield savings planner is part of Plus. Savings goals are free.',
   patterns: 'Spending patterns are part of Plus. Receipts, the wheel and categories are free.',
   receipts: 'Reading receipts from a photo, PDF or email is part of Plus. Typing them in is free.',
 };

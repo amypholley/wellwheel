@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { StoreProvider, useWW, View } from './store';
 import { Today, Goals, Progress, Journal, Gratitude , Pillars } from './screens';
 import { MoodPage } from './Mood';
+import { SavingsPage } from './Savings';
 import { SpendingPage } from './Spending';
 import { PhysicalPage } from './Physical';
 import { Wizard } from './Wizard';
@@ -33,7 +34,7 @@ const TABS: [View, string, string][] = [
 const GROUPS: [View, string][][] = [
   [['pillars', 'My pillars'], ['goals', 'Goals'], ['progress', 'Progress']],
   [['mood', 'Mood'], ['journal', 'Journal'], ['grateful', 'Gratitude']],
-  [['portfolio', 'Budget'], ['spending', 'Spending']],
+  [['portfolio', 'Budget'], ['spending', 'Spending'], ['savings', 'Savings']],
 ];
 const groupOf = (v: View) => GROUPS.find((g) => g.some(([id]) => id === v));
 // The main tab a page belongs to
@@ -113,7 +114,7 @@ function Shell() {
   const { mode, view, setView, isPlus, dayKey, lang } = useWW();
   if (mode === 'loading') return <div className="loading"><LogoWheel size={64} /></div>;
   const screen = view === 'today' ? <Today /> : view === 'pillars' ? <Pillars /> : view === 'goals' ? <Goals /> : view === 'progress' ? <Progress /> : view === 'mood' ? <MoodPage /> : view === 'food' ? <PhysicalPage />
-    : view === 'journal' ? <Journal /> : view === 'grateful' ? <Gratitude /> : view === 'portfolio' ? <Resources key={'portfolio' + isPlus} portfolio /> : view === 'spending' ? <SpendingPage /> : view === 'resources' ? <Resources key={'resources' + isPlus} /> : view === 'blog' ? <Blog /> : <Adventures />;
+    : view === 'journal' ? <Journal /> : view === 'grateful' ? <Gratitude /> : view === 'portfolio' ? <Resources key={'portfolio' + isPlus} portfolio /> : view === 'spending' ? <SpendingPage /> : view === 'savings' ? <SavingsPage /> : view === 'resources' ? <Resources key={'resources' + isPlus} /> : view === 'blog' ? <Blog /> : <Adventures />;
   return (
     <>
       {mode !== 'auth' && (<>
