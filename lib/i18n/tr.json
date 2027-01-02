@@ -2002,5 +2002,6 @@
 "Compared with the month before.": "Önceki aya göre.",
 "Compared with the 3 months before.": "Önceki 3 aya göre.",
 "Compared with the 6 months before.": "Önceki 6 aya göre.",
-"Compared with the year before.": "Önceki yıla göre."
+"Compared with the year before.": "Önceki yıla göre.",
+"Everything tagged {tag}: {n} receipts on {date}.": "{tag} etiketli her şey: {date} tarihinde {n} fiş."
 }

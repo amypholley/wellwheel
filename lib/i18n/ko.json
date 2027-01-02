@@ -2002,5 +2002,6 @@
 "Compared with the month before.": "이전 달과 비교.",
 "Compared with the 3 months before.": "이전 3개월과 비교.",
 "Compared with the 6 months before.": "이전 6개월과 비교.",
-"Compared with the year before.": "이전 1년과 비교."
+"Compared with the year before.": "이전 1년과 비교.",
+"Everything tagged {tag}: {n} receipts on {date}.": "{tag} 태그가 붙은 모든 것: {date} 영수증 {n}장"
 }

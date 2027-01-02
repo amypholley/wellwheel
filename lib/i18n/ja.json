@@ -2002,5 +2002,6 @@
 "Compared with the month before.": "前の月と比べて。",
 "Compared with the 3 months before.": "前の3か月と比べて。",
 "Compared with the 6 months before.": "前の6か月と比べて。",
-"Compared with the year before.": "前の年と比べて。"
+"Compared with the year before.": "前の年と比べて。",
+"Everything tagged {tag}: {n} receipts on {date}.": "{tag} のタグが付いたもの：{date} のレシート{n}枚"
 }

@@ -2002,5 +2002,6 @@
 "Compared with the month before.": "По сравнению с прошлым месяцем.",
 "Compared with the 3 months before.": "По сравнению с 3 месяцами до этого.",
 "Compared with the 6 months before.": "По сравнению с 6 месяцами до этого.",
-"Compared with the year before.": "По сравнению с прошлым годом."
+"Compared with the year before.": "По сравнению с прошлым годом.",
+"Everything tagged {tag}: {n} receipts on {date}.": "Всё с меткой {tag}: чеков: {n}, {date}."
 }

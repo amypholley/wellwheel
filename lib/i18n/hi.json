@@ -2002,5 +2002,6 @@
 "Compared with the month before.": "पिछले महीने की तुलना में।",
 "Compared with the 3 months before.": "पिछले 3 महीनों की तुलना में।",
 "Compared with the 6 months before.": "पिछले 6 महीनों की तुलना में।",
-"Compared with the year before.": "पिछले साल की तुलना में।"
+"Compared with the year before.": "पिछले साल की तुलना में।",
+"Everything tagged {tag}: {n} receipts on {date}.": "{tag} टैग वाली हर चीज़: {date} को {n} रसीदें।"
 }

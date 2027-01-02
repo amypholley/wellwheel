@@ -2002,5 +2002,6 @@
 "Compared with the month before.": "مقارنةً بالشهر السابق.",
 "Compared with the 3 months before.": "مقارنةً بالأشهر الثلاثة السابقة.",
 "Compared with the 6 months before.": "مقارنةً بالأشهر الستة السابقة.",
-"Compared with the year before.": "مقارنةً بالسنة السابقة."
+"Compared with the year before.": "مقارنةً بالسنة السابقة.",
+"Everything tagged {tag}: {n} receipts on {date}.": "كل ما عليه الوسم {tag}: عدد الإيصالات {n} في {date}."
 }

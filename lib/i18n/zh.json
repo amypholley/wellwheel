@@ -2002,5 +2002,6 @@
 "Compared with the month before.": "与上个月相比。",
 "Compared with the 3 months before.": "与之前 3 个月相比。",
 "Compared with the 6 months before.": "与之前 6 个月相比。",
-"Compared with the year before.": "与上一年相比。"
+"Compared with the year before.": "与上一年相比。",
+"Everything tagged {tag}: {n} receipts on {date}.": "带有 {tag} 标签的全部消费：{date} 共 {n} 张小票。"
 }

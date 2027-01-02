@@ -2107,5 +2107,6 @@
 "Compared with the month before.": "Comparado con el mes anterior.",
 "Compared with the 3 months before.": "Comparado con los 3 meses anteriores.",
 "Compared with the 6 months before.": "Comparado con los 6 meses anteriores.",
-"Compared with the year before.": "Comparado con el año anterior."
+"Compared with the year before.": "Comparado con el año anterior.",
+"Everything tagged {tag}: {n} receipts on {date}.": "Todo lo etiquetado {tag}: {n} recibos el {date}."
 }

@@ -119,7 +119,8 @@ export function SpendingWheel({ onEditPay }: { onEditPay?: () => void }) {
           {tags.map((g) => <button key={g} className={`chip${tag === g ? ' on' : ''}`} aria-pressed={tag === g} onClick={() => { setTag(g); setPath([]); setHi(null); }} data-notr>#{g}</button>)}
         </div>
       )}
-      {tag && span && <p className="hint" style={{ marginTop: 6 }}>{t('Everything tagged {tag}: {n} receipts, {from} to {to}.', { tag: '#' + tag, n: cur.length, from: fmtDate(span[0], { month: 'short', day: 'numeric' }), to: fmtDate(span[1], { month: 'short', day: 'numeric', year: 'numeric' }) })}</p>}
+      {tag && span && span[0] === span[1] && <p className="hint" style={{ marginTop: 6 }}>{t('Everything tagged {tag}: {n} receipts on {date}.', { tag: '#' + tag, n: cur.length, date: fmtDate(span[0], { month: 'short', day: 'numeric', year: 'numeric' }) })}</p>}
+      {tag && span && span[0] !== span[1] && <p className="hint" style={{ marginTop: 6 }}>{t('Everything tagged {tag}: {n} receipts, {from} to {to}.', { tag: '#' + tag, n: cur.length, from: fmtDate(span[0], { month: 'short', day: 'numeric' }), to: fmtDate(span[1], { month: 'short', day: 'numeric', year: 'numeric' }) })}</p>}
 
       {path.length > 0 && (
         <nav className="sw-crumbs" aria-label={t('Where you are')}>
@@ -147,7 +148,7 @@ export function SpendingWheel({ onEditPay }: { onEditPay?: () => void }) {
             <text x="110" y="134" textAnchor="middle" className="dn-k sw-hilabel">{hiSlice.n.label.length > 22 ? hiSlice.n.label.slice(0, 21) + '…' : hiSlice.n.label}</text>
           </> : <text x="110" y="126" textAnchor="middle" className="dn-k">{tag ? '#' + tag : level ? level.label.slice(0, 22) : t('spent')}</text>}
         </svg>
-        {!tag && <p className="sw-summary">{change(levelTotal, prevLevelTotal) || <span className="sw-chg">{t('Nothing to compare with yet.')}</span>} <span className="sub">{t(({ 1: 'Compared with the month before.', 3: 'Compared with the 3 months before.', 6: 'Compared with the 6 months before.', 12: 'Compared with the year before.' } as Record<number, string>)[months])}</span></p>}
+        {!tag && <p className="sw-summary">{change(levelTotal, prevLevelTotal) || <span className="sw-chg">{t('Nothing to compare with yet.')}</span>} {prevLevelTotal > 0 && <span className="sub">{t(({ 1: 'Compared with the month before.', 3: 'Compared with the 3 months before.', 6: 'Compared with the 6 months before.', 12: 'Compared with the year before.' } as Record<number, string>)[months])}</span>}</p>}
         {showPay && !level && <p className="sw-summary"><span className="sw-chg">{t('That’s {p}% of your pay for this time.', { p: pct(levelTotal, periodPay) })}</span></p>}
         <ul className="dlegend sw-legend">
           {[...slices].sort((a, b) => b.v - a.v).map((x) => (
