@@ -6,9 +6,10 @@ import { addMonths, fmtDate, fromKey, key, today, uid } from '@/lib/core';
 import { loc, t } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
 import {
-  Cat, Item, Receipt, SpendSettings, allReceipts, applyLearned, catPath, catTree, catsOf, findDuplicate, itemKey, maskCards, money2, monthKey, newItem,
+  Cat, Item, Receipt, catName, SpendSettings, allReceipts, applyLearned, catPath, catTree, catsOf, findDuplicate, itemKey, maskCards, money2, monthKey, newItem,
 } from '@/lib/spending';
 import { useWW } from './store';
+import { CategoriesSheet } from './SpendCats';
 
 const money = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const numOr0 = (s: string) => { const v = parseFloat(String(s).replace(/[$,\s]/g, '')); return isFinite(v) ? v : 0; };
@@ -61,10 +62,10 @@ function CatSelect({ cats, value, onChange, label }: { cats: Cat[]; value: strin
   // One group per main category; the options under it read "Groceries › Fruit"
   const groups: { top: Cat; opts: { id: string; text: string }[] }[] = [];
   tree.forEach(({ c, depth }) => {
-    if (depth === 0) groups.push({ top: c, opts: [{ id: c.id, text: t(c.name) }] });
+    if (depth === 0) groups.push({ top: c, opts: [{ id: c.id, text: catName(c, t) }] });
     else groups[groups.length - 1]?.opts.push({ id: c.id, text: catPath(cats, c.id, t).split(' › ').slice(1).join(' › ') });
   });
-  return <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>{groups.map((g) => <optgroup key={g.top.id} label={t(g.top.name)}>{g.opts.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}</optgroup>)}</select>;
+  return <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>{groups.map((g) => <optgroup key={g.top.id} label={catName(g.top, t)}>{g.opts.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}</optgroup>)}</select>;
 }
 
 function Review({ draft, cats, all, onSave, onCancel, onDelete }: { draft: Draft; cats: Cat[]; all: Receipt[]; onSave: (d: Draft) => void; onCancel: () => void; onDelete?: () => void }) {
@@ -139,6 +140,7 @@ export function SpendingPage() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
   const [delAll, setDelAll] = useState(false);
+  const [catsOpen, setCatsOpen] = useState(false);
   const camRef = useRef<HTMLInputElement>(null), fileRef = useRef<HTMLInputElement>(null), mailRef = useRef<HTMLInputElement>(null);
 
   const saveSet = (s: SpendSettings) => act.saveTool('spend', s);
@@ -238,6 +240,10 @@ export function SpendingPage() {
           )) : <p className="empty">{t('No receipts for this month yet.')}</p>}
         </section>
 
+        <button className="card rc-catbtn" onClick={() => setCatsOpen(true)}>
+          <span><b>{t('Your categories')}</b><span className="sub">{t('Add, rename or move categories so they fit how you spend.')}</span></span><span aria-hidden="true">›</span>
+        </button>
+
         <details className="card fold"><summary><b>{t('Privacy and your receipts')}</b></summary>
           <ul className="checks" style={{ marginTop: 10 }}>
             <li>{t('Your receipts are private to your account. No one else can see them.')}</li>
@@ -303,6 +309,7 @@ export function SpendingPage() {
 
       {busy && <div className="scan-back" role="status" aria-live="polite"><div className="scan-box rc-busy"><div className="rc-spin" aria-hidden="true" /><b>{busy}</b><span className="sub">{t('This usually takes 5 to 20 seconds.')}</span></div></div>}
 
+      {catsOpen && <CategoriesSheet onClose={() => setCatsOpen(false)} />}
       {draft && <Review key={draft.id} draft={draft} cats={cats} all={all} onSave={saveDraft} onCancel={() => setDraft(null)} onDelete={draft.isNew ? undefined : () => deleteReceipt(draft.id)} />}
     </>
   );

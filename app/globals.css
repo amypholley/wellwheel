@@ -1098,3 +1098,20 @@ nav.tabs button{white-space:normal;line-height:1.2;text-align:center}
 @keyframes rcspin{to{transform:rotate(360deg)}}
 .rc-sheet{z-index:40}
 @media (max-width:420px){.rc-grid{grid-template-columns:1fr}.rc-item{grid-template-columns:1fr 96px 32px}}
+/* Spending categories */
+.rc-catbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;border:1px solid var(--line)}
+.rc-catbtn > span:first-child{flex:1;display:flex;flex-direction:column;gap:3px}
+.rc-catbtn > span:last-child{font-size:24px;color:var(--muted)}
+.sc-list{padding-top:6px;padding-bottom:6px}
+.sc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0}
+.sc-row:first-child{border-top:0}
+.sc-row.d1{padding-left:18px}.sc-row.d2{padding-left:36px}
+.sc-row.d0 .sc-name > span:first-child{font-weight:700}
+.sc-name{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:9px 4px;cursor:pointer;border-radius:8px}
+.sc-name:hover{background:var(--chip)}
+.sc-name > span:first-child{overflow:hidden;text-overflow:ellipsis}
+.sc-name .sub{margin-left:auto;white-space:nowrap}
+.sc-pen{color:var(--muted);font-size:14px}
+.sc-addsub{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:19px;line-height:1;cursor:pointer;flex:none}
+.sc-edit{flex-basis:100%;padding:10px 2px}
+.sc-sub-new{flex-basis:100%;border-left:3px solid var(--good);padding-left:10px;margin:4px 0 6px}

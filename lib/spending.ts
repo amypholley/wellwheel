@@ -42,11 +42,14 @@ export const DEFAULT_CATS: Cat[] = [
   C('tickets', 'Tickets', 'fun', 'movies, concerts, events, parks'), C('daytrips', 'Day trips', 'fun'), C('funother', 'Other fun', 'fun', 'crafts, books, hobbies'),
   C('other', 'Other'),
 ];
+// Starting categories are translated; names people type themselves are shown exactly as typed
+const DEFAULT_NAME: Record<string, string> = Object.fromEntries(DEFAULT_CATS.map((c) => [c.id, c.name]));
+export const catName = (c: Cat, tr: (s: string) => string = (s) => s) => (DEFAULT_NAME[c.id] === c.name ? tr(c.name) : c.name);
 export const catsOf = (s: SpendSettings) => (s.cats && s.cats.length ? s.cats : DEFAULT_CATS);
 // "Food › Groceries › Fruit"
 export function catPath(cats: Cat[], id: string, tr: (s: string) => string = (s) => s): string {
   const out: string[] = []; let c = cats.find((x) => x.id === id); let guard = 0;
-  while (c && guard++ < 6) { out.unshift(tr(c.name)); c = c.parent ? cats.find((x) => x.id === c!.parent) : undefined; }
+  while (c && guard++ < 6) { out.unshift(catName(c, tr)); c = c.parent ? cats.find((x) => x.id === c!.parent) : undefined; }
   return out.join(' › ') || tr('Other');
 }
 // Categories in tree order, with their depth, for dropdowns
@@ -87,3 +90,23 @@ export const money2 = (n: number) => Math.round((+n || 0) * 100) / 100;
 
 // AI reading: the most receipts each person can have read in a month (the server enforces this)
 export const AI_MONTHLY_LIMIT_DEFAULT = 30;
+
+/* ---------- editing categories (Spending categories) ---------- */
+// Up to 3 levels: main category › subcategory › one more (like Food › Groceries › Fruit)
+export const MAX_DEPTH = 2;
+export const depthOf = (cats: Cat[], id: string) => { let d = 0, c = cats.find((x) => x.id === id); while (c?.parent && d < 6) { d++; c = cats.find((x) => x.id === c!.parent); } return d; };
+export const childrenOf = (cats: Cat[], id: string) => cats.filter((c) => c.parent === id);
+export function descendants(cats: Cat[], id: string): string[] { const out: string[] = []; const walk = (p: string) => childrenOf(cats, p).forEach((c) => { out.push(c.id); walk(c.id); }); walk(id); return out; }
+const heightOf = (cats: Cat[], id: string): number => { const k = childrenOf(cats, id); return k.length ? 1 + Math.max(...k.map((c) => heightOf(cats, c.id))) : 0; };
+// Where a category can go: not inside itself, and not so deep that it passes 3 levels
+export function allowedParents(cats: Cat[], id: string | null): Cat[] {
+  const bad = id ? new Set([id, ...descendants(cats, id)]) : new Set<string>();
+  const h = id ? heightOf(cats, id) : 0;
+  return catTree(cats).filter(({ c, depth }) => !bad.has(c.id) && c.id !== 'other' && depth + 1 + h <= MAX_DEPTH).map(({ c }) => c);
+}
+export const newCatId = () => 'c' + Math.random().toString(36).slice(2, 9);
+// Removing a category: its subcategories move up one level, and its purchases go to the category above it (or Other)
+export function removeCat(cats: Cat[], id: string): { cats: Cat[]; moveTo: string } {
+  const c = cats.find((x) => x.id === id); const moveTo = c?.parent || 'other';
+  return { cats: cats.filter((x) => x.id !== id).map((x) => (x.parent === id ? { ...x, parent: c?.parent ?? null } : x)), moveTo };
+}
