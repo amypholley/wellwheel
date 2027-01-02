@@ -16,6 +16,7 @@ const REASONS: Record<string, string> = {
   portfolio: 'Bills and savings are free. The full Finance planner is part of Plus.',
   couple: 'Couple connection is part of Plus. The couples plan covers both of you.',
   report: 'The monthly pillar report is part of Plus.',
+  receipts: 'Reading receipts from a photo, PDF or email is part of Plus. Typing them in is free.',
 };
 
 // Send the person to the Stripe payment page with their account attached, so Plus unlocks for the right account

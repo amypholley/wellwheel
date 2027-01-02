@@ -3,7 +3,7 @@ export const LEGAL = {
   business: 'The Holistic Ecosystem',
   state: 'Texas',
   contact: 'hello@theholisticecosystem.com',
-  effective: 'November 5, 2026',
+  effective: 'January 2, 2027',
 };
 
 export function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {

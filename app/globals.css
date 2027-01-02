@@ -1071,3 +1071,30 @@ nav.tabs button{white-space:normal;line-height:1.2;text-align:center}
 .out-group+.out-group{margin-top:10px}.out-group>.unchecked{margin-bottom:6px}
 .savestate.warn{color:var(--ink);font-weight:600}
 .savebar .savestate.warn{flex:1;min-width:0;line-height:1.35}
+/* Spending and receipts */
+.btn.danger{background:#B3261E;border-color:#B3261E;color:#fff}
+.rc-warn{background:color-mix(in srgb,var(--gold) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc-grid label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px;min-width:0}
+.rc-items{display:flex;flex-direction:column;gap:10px}
+.rc-item{display:grid;grid-template-columns:1fr 110px 32px;grid-template-areas:'name price x' 'cat cat x';gap:6px 8px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.rc-item:last-child{border-bottom:0;padding-bottom:0}
+.rc-item .rc-name{grid-area:name;min-width:0}.rc-item .rc-price{grid-area:price}.rc-item select{grid-area:cat;min-width:0;font-size:14px}.rc-item .x{grid-area:x}
+.rc-del{display:block;margin:4px auto 0;color:#B3261E}
+.rc-mtotal{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.rc-mtotal b{font-size:22px;font-variant-numeric:tabular-nums}
+.rc-row{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 2px;color:inherit;font:inherit;cursor:pointer}
+.rc-row:hover{background:var(--chip)}
+.rc-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rc-row-main b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-row-amt{font-variant-numeric:tabular-nums}
+.rc-menu{display:flex;flex-direction:column;gap:8px}
+.rc-opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:12px;color:inherit;font:inherit;cursor:pointer}
+.rc-opt > span:first-child{font-size:24px;width:32px;text-align:center}
+.rc-opt > span:last-child{display:flex;flex-direction:column;gap:2px}
+.rc-opt:hover{border-color:var(--ink)}
+.rc-busy{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:26px 16px}
+.rc-spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--good);animation:rcspin 0.9s linear infinite}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+.rc-sheet{z-index:40}
+@media (max-width:420px){.rc-grid{grid-template-columns:1fr}.rc-item{grid-template-columns:1fr 96px 32px}}

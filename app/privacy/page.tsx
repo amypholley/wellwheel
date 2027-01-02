@@ -30,6 +30,9 @@ export default function Privacy() {
         </ul>
         <h3 className="h3">Payment information</h3>
         <p>Payments for WellWheel Plus are handled by Stripe. We never see or store your full card number. Stripe tells us your subscription status and gives us customer and subscription ID numbers so we know whether you have Plus.</p>
+        <h3 className="h3">Receipts</h3>
+        <p>If you add receipts in Finance, we save what you review and save: the store, date, items, prices, categories, totals, and any note. Card and account numbers are hidden so only the last 4 digits are kept. WellWheel never connects to your bank.</p>
+        <p>If you choose to have a receipt read for you (from a photo, PDF, or email), it is sent to Anthropic’s Claude AI service to be read, and the result comes back to you to check before anything is saved. We don’t keep the photo, PDF, or email. Anthropic doesn’t keep it after reading it, except when it’s flagged for misuse or the law requires it, and it isn’t used to train AI. You can always type a receipt in instead, and you can delete any receipt, or all of them, at any time.</p>
         <h3 className="h3">Information collected automatically</h3>
         <ul>
           <li>Your device keeps you logged in using standard browser storage.</li>
@@ -66,7 +69,7 @@ export default function Privacy() {
       <Sec title="Who we share information with">
         <p>We don’t sell your personal information. We share it only with:</p>
         <ul>
-          <li><b>Service providers</b> who help run WellWheel: Supabase (accounts, database, and photo storage), Vercel (website hosting), Stripe (payments), and Resend (account emails). The app also loads its fonts from Google Fonts. These providers may only use your information to provide their services to us.</li>
+          <li><b>Service providers</b> who help run WellWheel: Supabase (accounts, database, and photo storage), Vercel (website hosting), Stripe (payments), Resend (account emails), and Anthropic (reading receipts you choose to have read). The app also loads its fonts from Google Fonts. These providers may only use your information to provide their services to us.</li>
           <li><b>Your partner,</b> only as described above, and only if you connect.</li>
           <li><b>When required by law,</b> or to protect the safety, rights, or property of our users, the public, or us.</li>
           <li><b>If the business changes hands,</b> such as a sale or merger. We’d require the new owner to honor this policy.</li>

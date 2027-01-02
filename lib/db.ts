@@ -23,7 +23,11 @@ let currentUserId = '';
 // (They used to be refused, so "Hide calories", "Hide weight", My foods and custom moods didn't stay saved.)
 const STORED: Record<string, string> = { foodSet: 'foodset', foodMine: 'foodmine', moodOwn: 'moodown' };
 const APP_NAME: Record<string, string> = Object.fromEntries(Object.entries(STORED).map(([app, db]) => [db, app]));
-const storedName = (tool: string) => STORED[tool] || tool;
+// Receipt months ('rcpt-2027-01') are stored with their digits written as letters ('rcptcachab')
+const D2L = (d: string) => d.replace(/\d/g, (c) => 'abcdefghij'[+c]);
+const L2D = (l: string) => l.replace(/[a-j]/g, (c) => String(c.charCodeAt(0) - 97));
+const storedName = (tool: string) => { const m = /^rcpt-(\d{4})-(\d{2})$/.exec(tool); return m ? 'rcpt' + D2L(m[1] + m[2]) : STORED[tool] || tool; };
+const appName = (db: string) => { const m = /^rcpt([a-j]{6})$/.exec(db); if (m) { const d = L2D(m[1]); return `rcpt-${d.slice(0, 4)}-${d.slice(4)}`; } return APP_NAME[db] || db; };
 function check<T extends { error: any }>(res: T): T { if (res.error) throw res.error; return res; }
 
 export async function loadProfile(): Promise<Profile | null> {
@@ -45,7 +49,7 @@ export async function loadState(): Promise<State> {
   ]);
   [goals, logs, grat, jr, tl].forEach(check);
   // Oldest first, so if a setting was ever stored under both names, the newest one is used. Nothing is deleted.
-  (tl.data || []).forEach((r: any) => (s.tools[APP_NAME[r.tool] || r.tool] = r.data));
+  (tl.data || []).forEach((r: any) => (s.tools[appName(r.tool)] = r.data));
   s.goals = (goals.data || []).map(rowToGoal);
   s.goals.forEach((g) => (s.logs[g.id] = {}));
   (logs.data || []).forEach((r: any) => {
