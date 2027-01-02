@@ -11,6 +11,7 @@ import {
 import { useWW } from './store';
 import { CategoriesSheet } from './SpendCats';
 import { SpendingWheel } from './SpendWheel';
+import { SpendingPatterns } from './SpendPatterns';
 
 const money = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const numOr0 = (s: string) => { const v = parseFloat(String(s).replace(/[$,\s]/g, '')); return isFinite(v) ? v : 0; };
@@ -238,6 +239,8 @@ export function SpendingPage() {
         </section>
 
         <SpendingWheel />
+
+        <SpendingPatterns />
 
         <section className="card">
           <div className="food-daynav" style={{ marginTop: 0 }}>

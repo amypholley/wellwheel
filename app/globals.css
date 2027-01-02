@@ -1145,3 +1145,17 @@ nav.tabs button{white-space:normal;line-height:1.2;text-align:center}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--dn8:#E0573A}}
 .dn8{fill:var(--dn8);background:var(--dn8)}
 .sw-donut text{pointer-events:none}
+/* Spending patterns */
+.sp-progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.sp-progress span{display:block;height:100%;background:var(--good);border-radius:99px}
+.sp-list{display:flex;flex-direction:column}
+.sp-item{border-top:1px solid var(--line);padding:12px 0}
+.sp-item:first-child{border-top:0;padding-top:4px}
+.sp-item p{margin:4px 0 8px;line-height:1.45}
+.sp-ask{display:flex;flex-direction:column;gap:8px;background:var(--chip);border-radius:12px;padding:10px 12px}
+.sp-ask > span{font-weight:600;font-size:14px}
+.sp-done{font-size:14px;color:var(--muted)}
+.sp-done .linkish{font-size:14px}
+.sp-workbook{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none}
+.sp-workbook > span:first-child{flex:1;display:flex;flex-direction:column;gap:2px}
+.sp-workbook > span:last-child{font-size:22px;color:var(--muted)}

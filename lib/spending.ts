@@ -10,7 +10,7 @@ export type Receipt = {
   id: string; store: string; date: string; total: number; tax?: number; subtotal?: number;
   items: Item[]; src: 'photo' | 'pdf' | 'email' | 'manual'; added: string; note?: string; tags?: string[];
 };
-export type SpendSettings = { cats?: Cat[]; learn?: Record<string, string>; aiOk?: boolean; pay?: number };
+export type SpendSettings = { cats?: Cat[]; learn?: Record<string, string>; aiOk?: boolean; pay?: number; answers?: Record<string, 'yes' | 'no' | 'unsure'> };
 
 // The starting categories. People can add, rename and move them (Spending categories).
 const C = (id: string, name: string, parent: string | null = null, hint?: string): Cat => ({ id, name, parent, ...(hint ? { hint } : {}) });
@@ -140,3 +140,96 @@ export function budgetPay(tools: Record<string, any>): number {
   return pays.reduce((a: number, x) => a + numv(x?.amt) * (per[x?.freq] || 0), 0);
 }
 export const allTags = (all: Receipt[]) => [...new Set(all.flatMap((r) => r.tags || []))].sort((a, b) => a.localeCompare(b));
+
+/* ---------- spending patterns ---------- */
+// The intentional spending workbook. Leave empty to keep its spot hidden; paste the link here when it's ready.
+export const WORKBOOK_URL = '';
+// Patterns only show once there's enough to go on
+export const PATTERN_MIN_RECEIPTS = 10;
+export const PATTERN_MIN_DAYS = 28;
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseDay = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+// Paydays between two dates, from the paychecks in the Budget
+export function paydaysBetween(tools: Record<string, any>, from: string, to: string): Set<string> {
+  const pays: any[] = Array.isArray(tools.monthly?.pays) && tools.monthly.pays.length ? tools.monthly.pays : tools.monthly?.pay ? [tools.monthly.pay] : [];
+  const out = new Set<string>(), a = parseDay(from), b = parseDay(to);
+  pays.forEach((p) => {
+    if (!p?.freq) return;
+    if ((p.freq === 'weekly' || p.freq === 'biweekly') && /^\d{4}-\d{2}-\d{2}$/.test(p.next || '')) {
+      const step = p.freq === 'weekly' ? 7 : 14; const d = parseDay(p.next);
+      while (d > a) d.setDate(d.getDate() - step);
+      for (; d <= b; d.setDate(d.getDate() + step)) if (d >= a) out.add(dayKey(d));
+    } else if (p.freq === 'twice' || p.freq === 'monthly') {
+      const days = [parseInt(p.d1, 10), p.freq === 'twice' ? parseInt(p.d2, 10) : NaN].filter((x) => x >= 1 && x <= 31);
+      for (const m = new Date(a.getFullYear(), a.getMonth(), 1); m <= b; m.setMonth(m.getMonth() + 1)) {
+        const last = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+        days.forEach((x) => { const d = new Date(m.getFullYear(), m.getMonth(), Math.min(x, last)); if (d >= a && d <= b) out.add(dayKey(d)); });
+      }
+    }
+  });
+  return out;
+}
+
+export type Pattern =
+  | { id: string; kind: 'weekday'; day: number; avg: number; overall: number }
+  | { id: string; kind: 'month'; part: 'early' | 'mid' | 'late'; share: number }
+  | { id: string; kind: 'payday'; after: number; other: number }
+  | { id: string; kind: 'eatout'; perWeek: number; perWeekAmt: number }
+  | { id: string; kind: 'item'; name: string; count: number; total: number; day?: number };
+
+// Look for gentle, useful patterns in the last 6 months of receipts
+export function findPatterns(all: Receipt[], cats: Cat[], tools: Record<string, any>, today = new Date()): { ready: boolean; have: number; days: number; list: Pattern[] } {
+  const end = dayKey(today); const s = new Date(today); s.setMonth(s.getMonth() - 6); const start = dayKey(s);
+  const rs = all.filter((r) => r.date >= start && r.date <= end && r.total > 0);
+  const first = rs.reduce((a, r) => (r.date < a ? r.date : a), end);
+  const days = Math.round((+parseDay(end) - +parseDay(first)) / 864e5) + 1;
+  if (rs.length < PATTERN_MIN_RECEIPTS || days < PATTERN_MIN_DAYS) return { ready: false, have: rs.length, days, list: [] };
+  const list: Pattern[] = [];
+  const total = rs.reduce((a, r) => a + r.total, 0);
+  const span: string[] = []; for (let d = parseDay(first); d <= parseDay(end); d.setDate(d.getDate() + 1)) span.push(dayKey(d));
+  const byDay: Record<string, number> = {}; rs.forEach((r) => (byDay[r.date] = (byDay[r.date] || 0) + r.total));
+
+  // days of the week: a typical one of that weekday compared with an average day
+  const wk = Array.from({ length: 7 }, () => ({ amt: 0, n: 0, rc: 0 }));
+  span.forEach((k) => { const w = parseDay(k).getDay(); wk[w].n++; wk[w].amt += byDay[k] || 0; });
+  rs.forEach((r) => wk[parseDay(r.date).getDay()].rc++);
+  const overall = total / span.length;
+  const top = wk.map((x, i) => ({ i, avg: x.n ? x.amt / x.n : 0, rc: x.rc })).sort((a, b) => b.avg - a.avg)[0];
+  if (top.rc >= 3 && top.avg >= overall * 1.5) list.push({ id: 'weekday:' + top.i, kind: 'weekday', day: top.i, avg: top.avg, overall });
+
+  // dates of the month
+  const parts = { early: 0, mid: 0, late: 0 };
+  rs.forEach((r) => { const d = +r.date.slice(8, 10); parts[d <= 10 ? 'early' : d <= 20 ? 'mid' : 'late'] += r.total; });
+  const bestPart = (Object.entries(parts) as ['early' | 'mid' | 'late', number][]).sort((a, b) => b[1] - a[1])[0];
+  if (days >= 45 && bestPart[1] / total >= 0.5) list.push({ id: 'month:' + bestPart[0], kind: 'month', part: bestPart[0], share: bestPart[1] / total });
+
+  // paydays: the payday and the 2 days after it, compared with other days
+  const pd = paydaysBetween(tools, first, end);
+  if (pd.size >= 2) {
+    const near = new Set<string>(); pd.forEach((k) => { for (let i = 0; i < 3; i++) { const d = parseDay(k); d.setDate(d.getDate() + i); near.add(dayKey(d)); } });
+    const nIn = span.filter((k) => near.has(k)), nOut = span.filter((k) => !near.has(k));
+    const after = nIn.reduce((a, k) => a + (byDay[k] || 0), 0) / Math.max(1, nIn.length);
+    const other = nOut.reduce((a, k) => a + (byDay[k] || 0), 0) / Math.max(1, nOut.length);
+    if (nIn.length && after >= Math.max(other * 1.5, 1)) list.push({ id: 'payday', kind: 'payday', after, other });
+  }
+
+  // how often they eat out
+  const eat = new Set(['eatout', ...descendants(cats, 'eatout')]);
+  const eatR = rs.filter((r) => r.items.some((it) => eat.has(it.cat)));
+  if (eatR.length >= 3) {
+    const weeks = span.length / 7;
+    const amt = eatR.reduce((a, r) => a + itemAmounts(r).filter((x) => eat.has(x.cat)).reduce((b, x) => b + x.amt, 0), 0);
+    list.push({ id: 'eatout', kind: 'eatout', perWeek: eatR.length / weeks, perWeekAmt: amt / weeks });
+  }
+
+  // things bought again and again (and on which day, if it's usually the same one)
+  const items: Record<string, { name: string; dates: string[]; total: number }> = {};
+  rs.forEach((r) => itemAmounts(r).forEach(({ item, amt }) => { const k = itemKey(item.name); if (!k || k.length < 3) return; const e = (items[k] ||= { name: item.name, dates: [], total: 0 }); if (!e.dates.includes(r.date)) e.dates.push(r.date); e.total += amt; }));
+  Object.entries(items).filter(([, e]) => e.dates.length >= 3).sort((a, b) => b[1].dates.length - a[1].dates.length || b[1].total - a[1].total).slice(0, 3).forEach(([k, e]) => {
+    const wd = Array(7).fill(0); e.dates.forEach((d) => wd[parseDay(d).getDay()]++);
+    const best = wd.indexOf(Math.max(...wd));
+    list.push({ id: 'item:' + k, kind: 'item', name: e.name, count: e.dates.length, total: e.total, ...(wd[best] >= 3 && wd[best] / e.dates.length >= 0.6 ? { day: best } : {}) });
+  });
+  return { ready: true, have: rs.length, days, list };
+}
