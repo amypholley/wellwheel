@@ -1,4 +1,5 @@
 'use client';
+import { RulesProgress, RulesToday } from './Rules';
 import { useEffect, useRef, useState } from 'react';
 import { P, PILLARS, PillarId, goalQuestion, promptIdeas, questionFor, rotatesDaily, ROTATE_KEY } from '@/lib/data';
 import { Goal, addDays, addMonths, dayFrac, dayVal, fmtDate, fmtNum, fromKey, goalWeekScore, key, pillarScore, smartSentence, today, todaysPrompt, goalStart, sumDays, sundayOf, total, uid, weekMet, weekSum } from '@/lib/core';
@@ -274,6 +275,7 @@ export function Today() {
             <><p className="empty">{t("No goals yet. Pick a pillar and start with one small goal.")}</p><button className="btn primary" onClick={() => setWizard({})}>{t("Set my first goal")}</button></>
           )}
         </section>
+        <RulesToday />
         </div>
         </div>
         {S.goals.filter((g) => !g.example).length < 3 && <WellnessPlans />}
@@ -550,6 +552,7 @@ export function Progress() {
       <header className="top"><div><div className="brand">{t("Progress")}</div><h1>{t("How it’s going")}</h1><div className="sub">{t("Your goals by week, month, and year")}</div></div></header>
       <div className="stack">
         <GoalHistory />
+        <RulesProgress />
         <MoodHistory />
         <section className="card"><div className="card-head"><h2>{t("Gratitude")}</h2></div><p style={{ margin: 0 }}>{t(thisMonth === 1 ? '{n} line this month, {all} all time.' : '{n} lines this month, {all} all time.', { n: thisMonth, all: S.gratitude.length })}</p></section>
         {isPlus ? <PillarReport /> : <PlusLock reason="report" title={t("Monthly pillar report")} text={t("See which pillars got your energy this month, which ones got left out, and a suggested focus for next month. Includes every 30-day challenge and all worksheets.")} />}

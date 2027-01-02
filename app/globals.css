@@ -1202,3 +1202,31 @@ nav.tabs button{white-space:normal;line-height:1.2;text-align:center}
 .cd-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cd-row > span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cd-row .sub{font-size:14px}
+/* My rules */
+.ru-day{display:inline-grid;grid-template-columns:1fr 1fr;margin-top:2px}
+.ru-list{display:flex;flex-direction:column}
+.ru-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.ru-list .ru-row:first-child{border-top:0}
+.ru-row input{width:24px;height:24px;accent-color:var(--good);flex:none}
+.ru-row.on b{color:var(--muted)}
+.ru-row.rest{opacity:.8}
+.ru-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ru-main .sub{font-size:14px}
+.ru-pills{display:flex;gap:3px}
+.ru-pills .dot,.ru-pchip .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ru-pchip{display:inline-flex;align-items:center;gap:6px}
+.ru-preset{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ru-list .ru-preset:first-child{border-top:0}
+.ru-water{margin-top:10px}
+.ru-water input{max-width:120px}
+.ru-water select{width:auto}
+.ru-n{gap:8px;align-items:center;margin-top:8px}
+.ru-n input{width:80px}
+.ru-hist{display:flex;flex-direction:column;gap:14px}
+.ru-htop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.ru-htop .sub{font-size:14px}
+.ru-dots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:6px;max-width:420px}
+.ru-d{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle}
+.ru-dots .ru-d{width:100%;height:auto;aspect-ratio:1;max-width:18px}
+.ru-d.kept{background:var(--good)}
+.ru-d.open,.ru-d.off{background:var(--line);opacity:.7}
