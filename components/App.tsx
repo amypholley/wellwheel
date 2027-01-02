@@ -4,6 +4,7 @@ import { StoreProvider, useWW, View } from './store';
 import { Today, Goals, Progress, Journal, Gratitude , Pillars } from './screens';
 import { MoodPage } from './Mood';
 import { SavingsPage } from './Savings';
+import { CountdownBar } from './Countdown';
 import { SpendingPage } from './Spending';
 import { PhysicalPage } from './Physical';
 import { Wizard } from './Wizard';
@@ -119,7 +120,7 @@ function Shell() {
     <>
       {mode !== 'auth' && (<>
         <MobileMenu />
-        <div className="app" key={dayKey + lang}><SubTabs />{screen}</div>
+        <div className="app" key={dayKey + lang}><CountdownBar /><SubTabs />{screen}</div>
         <nav className="tabs" aria-label={t("Main")}><div className="in">
           {TABS.map(([id, label, d]) => (
             <button key={id} aria-current={tabOf(view) === id ? 'page' : undefined} onClick={() => setView(id)}>

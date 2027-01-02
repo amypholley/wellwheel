@@ -5,6 +5,7 @@ import { fmtDate, key, today, uid } from '@/lib/core';
 import { loc, t } from '@/lib/i18n';
 import { Freq, PayPlan, Payment, SavingsData, SavingsGoal, budgetFreq, nextPayment, paychecksUntil, perPaycheck, planEnd, planLeft, planPaid, splitPayments } from '@/lib/savings';
 import { PlusLock } from './Plus';
+import { CountdownCard } from './Countdown';
 import { useWW } from './store';
 
 const money = (n: number, cents = false) => '$' + (cents && Math.round(n * 100) % 100 !== 0 ? n.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(n).toLocaleString(loc()));
@@ -253,6 +254,8 @@ export function SavingsPage() {
           <button className="btn primary" style={{ marginTop: 12 }} onClick={() => setPEdit('new')}>{t('+ Add a payment plan')}</button>
         </section>
       )}
+
+      <CountdownCard />
 
       {gEdit && <GoalSheet g={gEdit === 'new' ? null : gEdit} freq={freq} onCancel={() => setGEdit(null)} onSave={(g) => { putGoal(g); setGEdit(null); }}
         onDelete={gEdit === 'new' ? undefined : () => { save({ goals: goals.filter((x) => x.id !== (gEdit as SavingsGoal).id) }); setGEdit(null); }} />}
