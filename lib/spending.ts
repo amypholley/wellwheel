@@ -8,9 +8,9 @@ export type Cat = { id: string; name: string; parent: string | null; hint?: stri
 export type Item = { id: string; name: string; price: number; cat: string };
 export type Receipt = {
   id: string; store: string; date: string; total: number; tax?: number; subtotal?: number;
-  items: Item[]; src: 'photo' | 'pdf' | 'email' | 'manual'; added: string; note?: string;
+  items: Item[]; src: 'photo' | 'pdf' | 'email' | 'manual'; added: string; note?: string; tags?: string[];
 };
-export type SpendSettings = { cats?: Cat[]; learn?: Record<string, string>; aiOk?: boolean };
+export type SpendSettings = { cats?: Cat[]; learn?: Record<string, string>; aiOk?: boolean; pay?: number };
 
 // The starting categories. People can add, rename and move them (Spending categories).
 const C = (id: string, name: string, parent: string | null = null, hint?: string): Cat => ({ id, name, parent, ...(hint ? { hint } : {}) });
@@ -110,3 +110,33 @@ export function removeCat(cats: Cat[], id: string): { cats: Cat[]; moveTo: strin
   const c = cats.find((x) => x.id === id); const moveTo = c?.parent || 'other';
   return { cats: cats.filter((x) => x.id !== id).map((x) => (x.parent === id ? { ...x, parent: c?.parent ?? null } : x)), moveTo };
 }
+
+/* ---------- the spending wheel ---------- */
+// Each item's share of the receipt, with tax, tips and fees spread across the items so categories add up to what was paid
+export function itemAmounts(r: Receipt): { cat: string; amt: number; item: Item }[] {
+  const sum = r.items.reduce((a, it) => a + it.price, 0);
+  const k = sum > 0 && r.total > 0 ? r.total / sum : 1;
+  return r.items.map((it) => ({ cat: it.cat, amt: it.price * k, item: it }));
+}
+// Date windows: the last N months up to today, and the N months before that
+const addM = (d: Date, n: number) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
+const k10 = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export function windows(months: number, today = new Date()) {
+  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const start = addM(end, -months); start.setDate(start.getDate() + 1);
+  const pEnd = new Date(start); pEnd.setDate(pEnd.getDate() - 1);
+  const pStart = addM(start, -months);
+  return { cur: [k10(start), k10(end)] as [string, string], prev: [k10(pStart), k10(pEnd)] as [string, string] };
+}
+export const inRange = (r: Receipt, [a, b]: [string, string]) => r.date >= a && r.date <= b;
+// Monthly take-home pay: what the person typed here, else the income or paychecks in their Budget
+const numv = (v: any) => { const n = parseFloat(String(v ?? '').replace(/[$,\s]/g, '')); return isFinite(n) ? n : 0; };
+export function budgetPay(tools: Record<string, any>): number {
+  const inc = (Object.values(tools.monthly?.inc || {}) as any[]).reduce((a: number, v) => a + numv(v), 0);
+  if (inc > 0) return inc;
+  const old = numv(tools.spending?.income); if (old > 0) return old;
+  const pays: any[] = Array.isArray(tools.monthly?.pays) && tools.monthly.pays.length ? tools.monthly.pays : tools.monthly?.pay ? [tools.monthly.pay] : [];
+  const per: Record<string, number> = { weekly: 52 / 12, biweekly: 26 / 12, twice: 2, monthly: 1 };
+  return pays.reduce((a: number, x) => a + numv(x?.amt) * (per[x?.freq] || 0), 0);
+}
+export const allTags = (all: Receipt[]) => [...new Set(all.flatMap((r) => r.tags || []))].sort((a, b) => a.localeCompare(b));

@@ -6,10 +6,11 @@ import { addMonths, fmtDate, fromKey, key, today, uid } from '@/lib/core';
 import { loc, t } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
 import {
-  Cat, Item, Receipt, catName, SpendSettings, allReceipts, applyLearned, catPath, catTree, catsOf, findDuplicate, itemKey, maskCards, money2, monthKey, newItem,
+  Cat, Item, Receipt, catName, allTags, SpendSettings, allReceipts, applyLearned, catPath, catTree, catsOf, findDuplicate, itemKey, maskCards, money2, monthKey, newItem,
 } from '@/lib/spending';
 import { useWW } from './store';
 import { CategoriesSheet } from './SpendCats';
+import { SpendingWheel } from './SpendWheel';
 
 const money = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const numOr0 = (s: string) => { const v = parseFloat(String(s).replace(/[$,\s]/g, '')); return isFinite(v) ? v : 0; };
@@ -50,11 +51,11 @@ function emailText(raw: string): string {
 }
 
 /* ---------- the review screen ---------- */
-type Draft = { id: string; store: string; date: string; total: string; tax: string; items: (Item & { p: string; was?: string })[]; src: Receipt['src']; added?: string; note: string; isNew: boolean };
+type Draft = { id: string; store: string; date: string; total: string; tax: string; items: (Item & { p: string; was?: string })[]; src: Receipt['src']; added?: string; note: string; isNew: boolean; tags: string[] };
 const toDraft = (r: Partial<Receipt> & { src: Receipt['src'] }, isNew: boolean): Draft => ({
   id: r.id || uid(), store: r.store || '', date: r.date || today().T, total: r.total != null && r.total !== 0 ? String(r.total) : '', tax: r.tax != null ? String(r.tax) : '',
   items: (r.items && r.items.length ? r.items : [newItem()]).map((it) => ({ ...it, id: it.id || uid(), p: it.price ? String(it.price) : '', was: it.cat })),
-  src: r.src, added: r.added, note: r.note || '', isNew,
+  src: r.src, added: r.added, note: r.note || '', isNew, tags: r.tags || [],
 });
 
 function CatSelect({ cats, value, onChange, label }: { cats: Cat[]; value: string; onChange: (v: string) => void; label: string }) {
@@ -77,6 +78,8 @@ function Review({ draft, cats, all, onSave, onCancel, onDelete }: { draft: Draft
   const off = d.total.trim() && d.items.some((x) => x.p.trim()) ? money2(total - itemsSum - tax) : 0;
   const dup = findDuplicate({ id: d.id, store: d.store, date: d.date, total, items: [], src: d.src, added: '' }, all);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [tagIn, setTagIn] = useState('');
+  const addTag = () => { const g = tagIn.trim().replace(/^#+/, '').replace(/\s+/g, ' ').slice(0, 30); if (g && !d.tags.includes(g)) up('tags', [...d.tags, g]); setTagIn(''); };
   return (
     <div className="sheet rc-sheet" role="dialog" aria-modal="true" aria-label={t('Check your receipt')}>
       <div className="app">
@@ -114,8 +117,17 @@ function Review({ draft, cats, all, onSave, onCancel, onDelete }: { draft: Draft
             {Math.abs(off) >= 0.02 && <p className="hint">{t('The items and tax are {amt} {dir} the total. That’s fine if there were fees, tips or discounts; otherwise check the prices.', { amt: money(Math.abs(off)), dir: off > 0 ? t('less than') : t('more than') })}</p>}
             <label className="lbl" style={{ marginTop: 10 }}>{t('Note')} <span className="sub">{t('(optional)')}</span></label>
             <input type="text" maxLength={140} value={d.note} onChange={(e) => up('note', e.target.value)} />
+            <label className="lbl" style={{ marginTop: 12 }} htmlFor="rc-tag">{t('Tags')} <span className="sub">{t('(optional)')}</span></label>
+            <p className="hint" style={{ marginTop: 0 }}>{t('Group purchases from one outing or trip, like “Beach weekend”.')}</p>
+            <div className="sw-tags">
+              {[...new Set([...allTags(all), ...d.tags])].map((g) => <button key={g} type="button" className={`chip${d.tags.includes(g) ? ' on' : ''}`} aria-pressed={d.tags.includes(g)} onClick={() => up('tags', d.tags.includes(g) ? d.tags.filter((x) => x !== g) : [...d.tags, g])} data-notr>#{g}</button>)}
+            </div>
+            <div className="row" style={{ gap: 8, marginTop: 8 }}>
+              <input id="rc-tag" type="text" maxLength={30} value={tagIn} placeholder={t('New tag')} onChange={(e) => setTagIn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }} />
+              <button type="button" className="btn small" onClick={addTag}>{t('Add')}</button>
+            </div>
           </section>
-          <button className="btn primary wide" onClick={() => onSave({ ...d, total: String(total) })}>{t('Save')}</button>
+          <button className="btn primary wide" onClick={() => { const g = tagIn.trim().replace(/^#+/, '').replace(/\s+/g, ' ').slice(0, 30); onSave({ ...d, total: String(total), tags: g && !d.tags.includes(g) ? [...d.tags, g] : d.tags }); }}>{t('Save')}</button>
           {onDelete && (confirmDel
             ? <div className="rc-warn"><b>{t('Delete this receipt?')}</b> {t('This can’t be undone.')}<div className="row" style={{ gap: 8, marginTop: 8 }}><button className="btn small danger" onClick={onDelete}>{t('Delete')}</button><button className="btn small" onClick={() => setConfirmDel(false)}>{t('Keep it')}</button></div></div>
             : <button className="linkish rc-del" onClick={() => setConfirmDel(true)}>{t('Delete this receipt')}</button>)}
@@ -188,7 +200,7 @@ export function SpendingPage() {
     if (!items.length && !total) { toast(t('Add at least one item or a total first')); return; }
     const r: Receipt = { id: d.id, store: maskCards(d.store.trim()).slice(0, 80), date: d.date || today().T, total: total || money2(items.reduce((a, x) => a + x.price, 0) + numOr0(d.tax)),
       ...(d.tax.trim() ? { tax: money2(numOr0(d.tax)) } : {}), items: items.length ? items : [{ id: uid(), name: d.store.trim() || t('Purchase'), price: total, cat: 'other' }],
-      src: d.src, added: d.added || new Date().toISOString(), ...(d.note.trim() ? { note: maskCards(d.note.trim()).slice(0, 140) } : {}) };
+      src: d.src, added: d.added || new Date().toISOString(), ...(d.note.trim() ? { note: maskCards(d.note.trim()).slice(0, 140) } : {}), ...(d.tags.length ? { tags: d.tags.slice(0, 10) } : {}) };
     // remove the old copy (it may have moved to another month)
     const old = all.find((x) => x.id === r.id);
     if (old && monthKey(old.date) !== monthKey(r.date)) act.saveTool(monthKey(old.date), { list: ((S.tools[monthKey(old.date)]?.list || []) as Receipt[]).filter((x) => x.id !== r.id) });
@@ -225,6 +237,8 @@ export function SpendingPage() {
           {usage && <p className="hint" style={{ textAlign: 'center', marginTop: 0 }}>{t('{n} of {m} receipt reads left this month', { n: Math.max(0, usage.limit - usage.used), m: usage.limit })}</p>}
         </section>
 
+        <SpendingWheel />
+
         <section className="card">
           <div className="food-daynav" style={{ marginTop: 0 }}>
             <button className="btn small" onClick={() => shift(-1)} aria-label={t('Previous month')}>‹</button>
@@ -234,7 +248,7 @@ export function SpendingPage() {
           <div className="rc-mtotal"><span>{t('Spent this month')}</span><b>{money(mTotal)}</b><span className="sub">{list.length === 1 ? t('1 receipt') : t('{n} receipts', { n: list.length })}</span></div>
           {list.length ? list.map((r) => (
             <button key={r.id} className="rc-row" onClick={() => setDraft(toDraft(r, false))}>
-              <span className="rc-row-main"><b data-notr>{r.store || t('Receipt')}</b><span className="sub">{fmtDate(r.date, { weekday: 'short', month: 'short', day: 'numeric' })} · {r.items.length === 1 ? t('1 item') : t('{n} items', { n: r.items.length })}{r.src === 'manual' ? ' · ' + t('typed in') : ''}</span></span>
+              <span className="rc-row-main"><b data-notr>{r.store || t('Receipt')}</b><span className="sub">{fmtDate(r.date, { weekday: 'short', month: 'short', day: 'numeric' })} · {r.items.length === 1 ? t('1 item') : t('{n} items', { n: r.items.length })}{r.src === 'manual' ? ' · ' + t('typed in') : ''}{r.tags?.length ? <span data-notr>{' · ' + r.tags.map((g) => '#' + g).join(' ')}</span> : null}</span></span>
               <b className="rc-row-amt">{money(r.total)}</b>
             </button>
           )) : <p className="empty">{t('No receipts for this month yet.')}</p>}
